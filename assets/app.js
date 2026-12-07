@@ -45,13 +45,14 @@
       starts: num(o.Starts) || 0, wins: num(o.Wins) || 0, top5: num(o['Top 5']) || 0, top10: num(o['Top 10']) || 0,
       poles: num(o.Poles) || 0, fl: num(o['Fastest Laps']) || 0, dnf: num(o.DNFs) || 0, avg: num(o['Avg Finish']),
       pts: num(o['Season Pts']) || 0, prank: num(o['Points Rank']), chase: bool(o['Chase Status']), seed: num(o['Chase Seed Used']),
-      chasePts: num(o['Chase Pts']), pos: num(o.Pos), rating: num(o.Rating), stars: num(o.Stars), behind: num(o['Behind Leader'])
+      chasePts: num(o['Chase Pts']), pos: num(o.Pos), rating: num(o.Rating), stars: num(o.Stars), behind: num(o['Behind Leader']), stageWinsS: num(o['Stage Wins']), gainedS: num(o['Positions Gained'])
     }));
     const RES = objects(raw.results).filter(o => o['Race ID'] && o.Driver).map(o => ({
       race: o['Race ID'], driver: o.Driver, finish: num(o.Finish), s1: num(o['Stage 1']), s2: num(o['Stage 2']),
       pole: bool(o.Pole), fl: bool(o['Fastest Lap']), dnf: bool(o.DNF), series: (ser(o.Series) || {}).key || o.Series,
       week: num(o.Week), phase: o.Phase, finPts: num(o['Finish Pts']) || 0, stgPts: num(o['Stage Pts']) || 0,
-      bonus: num(o['Bonus Pts']) || 0, total: num(o['Total Pts']) || 0, notes: o.Notes || ''
+      bonus: num(o['Bonus Pts']) || 0, total: num(o['Total Pts']) || 0, notes: o.Notes || '',
+      start: num(o.Start ?? o['Start Pos'] ?? o['Starting Position'] ?? o.Started)
     }));
     const SCH = objects(raw.schedule).filter(o => o['Race ID'] && ser(o.Series)).map(o => ({
       race: o['Race ID'], series: ser(o.Series).key, week: num(o.Week), phase: o.Phase, track: o.Track, date: o.Date,
@@ -60,6 +61,13 @@
     const TMS = objects(raw.teams).filter(o => o.Team).map(o => ({
       team: o.Team, bySeries: Object.fromEntries(SER.map(s => [s.key, num(o[s.key]) || 0])), total: num(o.Total) || 0, rank: num(o.Rank), drivers: num(o.Drivers)
     })).sort((a, b) => (a.rank || 99) - (b.rank || 99) || b.total - a.total);
+    R.forEach(r => {
+      const mine = RES.filter(x => x.series === r.series && x.driver === r.driver);
+      r.stageWins = r.stageWinsS != null ? r.stageWinsS : mine.reduce((a, x) => a + (x.s1 === 1) + (x.s2 === 1), 0);
+      const g = mine.filter(x => x.start && x.finish);
+      r.gained = r.gainedS != null ? r.gainedS : g.reduce((a, x) => a + (x.start - x.finish), 0);
+      r.gainRaces = g.length;
+    });
     return { R, RES, SCH, TMS };
   }
   async function loadLive() {
@@ -104,6 +112,10 @@
   const dlink = (name, sub, row) => `<a class="drv" href="#/driver/${encodeURIComponent(name)}">${row ? tlogo(row.team) : ''}<div style="min-width:0"><div class="n">${esc(name)}</div>${sub ? `<div class="m">${sub}</div>` : ''}</div></a>`;
   const head = (eyebrow, title, sub) => `<div class=eyebrow>${eyebrow}</div><h1 class=pg>${title}</h1>${sub ? `<div class=sub>${sub}</div>` : ''}`;
   const rowsFor = k => D.R.filter(r => r.series === k).sort((a, b) => (a.pos || 999) - (b.pos || 999) || b.pts - a.pts);
+  const gainOf = x => (x.start && x.finish) ? x.start - x.finish : null;
+  const hardCharger = id => resultsOf(id).filter(x => gainOf(x) != null).sort((a, b) => gainOf(b) - gainOf(a) || a.finish - b.finish)[0] || null;
+  const fmtAvg = v => v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1);
+  const pm = n => n > 0 ? '+' + n : String(n);
   const shown = r => (ser(r.series).chase && r.chase && r.chasePts != null) ? r.chasePts : r.pts;
   const raceOf = id => D.SCH.find(s => s.race === id);
   const resultsOf = id => D.RES.filter(r => r.race === id);
@@ -170,7 +182,7 @@
       const wr = D.R.find(r => r.series === s.key && r.driver === l.winner);
       return `<a class=wcard style="--sc:${s.color}" href="#/race/${l.race}">${chip(s.key)} <span class=pill>${/chase/i.test(l.phase) ? 'Chase · ' : ''}Week ${l.week}</span>
         <div class=t>${esc(l.track)}</div><div class=wn><span class=tr>🏆</span>${esc(l.winner || 'Not recorded')}</div>
-        <div class=ex><span>Pole <b>${esc(l.pole || '–')}</b></span><span>Fast lap <b>${esc(l.fl || '–')}</b></span></div>
+        <div class=ex><span>Pole <b>${esc(l.pole || '–')}</b></span><span>Fast lap <b>${esc(l.fl || '–')}</b></span></div>${(hc => hc && gainOf(hc) > 0 ? `<div class=ex><span>🔥 Hard charger <b>${esc(hc.driver)}</b> (${ordinal(hc.start)} to ${ordinal(hc.finish)}, ${pm(gainOf(hc))})</span></div>` : '')(hardCharger(l.race))}
         ${wr && teamInfo(wr.team) ? `<img class=bg src="${teamInfo(wr.team).logo}?v=1" alt="">` : ''}</a>`;
     }).join('');
 
@@ -212,16 +224,17 @@
   function standings(arg) {
     const s = ser(arg) || SER[SER.length - 1], rows = rowsFor(s.key), co = chaseOn(s.key);
     const lastIn = co ? rows.map(r => r.chase).lastIndexOf(true) : -1;
-    const l = lastDone(s.key), n = nextUp(s.key);
+    const l = lastDone(s.key), n = nextUp(s.key), stg = s.key !== 'ARCA', hcOn = rows.some(r => r.gainRaces);
     const body = rows.map((r, i) => `<tr class="${i === 0 ? 'p1' : ''}${i === lastIn ? ' cut' : ''}${co && !r.chase ? ' out' : ''}">
         <td class="pos">${r.pos || ''}</td><td class="l sticky">${dlink(r.driver, meta(r), r)}</td>
         <td class=pts>${shown(r)}</td><td>${r.behind ? '-' + r.behind : '<span class="pill win">Leader</span>'}</td>
         ${co ? `<td>${r.chase ? `<span class="pill in">Seed ${r.seed || ''}</span>` : ''}</td><td>${r.pts}</td>` : ''}
-        <td>${r.wins || ''}</td><td>${r.poles || ''}</td><td>${r.fl || ''}</td><td>${stars(r.stars)}</td></tr>`).join('');
+        <td>${r.wins || ''}</td><td>${r.top5 || ''}</td><td>${r.top10 || ''}</td>${stg ? `<td>${r.stageWins || ''}</td>` : ''}<td>${r.poles || ''}</td><td>${r.fl || ''}</td><td>${r.starts || ''}</td><td>${fmtAvg(r.avg)}</td>${hcOn ? `<td>${r.gainRaces ? pm(r.gained) : ''}</td>` : ''}<td>${stars(r.stars)}</td></tr>`).join('');
     return head(`${esc(L.season)} · ${esc(s.name)}`, `${esc(s.short)} Standings`,
       `${co ? `<b>The Chase is on.</b> The top 15 were reset to 1,050 points (leader +4, then 2 apart) after Week 10. ` : s.chase ? 'Top 15 after Week 10 make the Chase. ' : '<b>No Chase in ARCA:</b> most points after 14 weeks takes the title. '}${l ? `Through Week ${l.week} (${esc(l.track)}).` : ''} ${n ? `Next: Week ${n.week} at ${esc(n.track)}, ${esc(s.night)} ${esc(L.raceTime)}.` : ''}`) +
       seriesTabs('standings', s.key) +
-      `<div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Driver</th><th>${co ? 'Chase pts' : 'Points'}</th><th>Behind</th>${co ? '<th>Chase</th><th>Season pts</th>' : ''}<th>Wins</th><th>Poles</th><th>Fast laps</th><th>Rating</th></tr></thead><tbody>${body}</tbody></table></div>
+      `<div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Driver</th><th>${co ? 'Chase pts' : 'Points'}</th><th>Behind</th>${co ? '<th>Chase</th><th>Season pts</th>' : ''}<th>Wins</th><th>Top 5</th><th>Top 10</th>${stg ? '<th>Stage wins</th>' : ''}<th>Poles</th><th>Fast laps</th><th>Starts</th><th>Avg fin</th>${hcOn ? '<th title="Positions gained from start to finish">Pos +/-</th>' : ''}<th>Rating</th></tr></thead><tbody>${body}</tbody></table></div>
+       <p class=note>Starts, average finish, top 5s, top 10s${stg ? ', stage wins' : ''} and positions gained count only races with full results in the league sheet. Most Season 2 races before the Chase only have the winner, pole and fastest lap recorded.</p>
        <div class=legend>${co ? '<span><span class=cutl></span>Chase cutoff</span>' : ''}<span>Points: 40 for a win down to 2 for 20th · +5 pole · +5 fastest lap${s.key === 'ARCA' ? '' : ' · stage points 10 to 1 for the top 10 in each of 2 stages'}</span><span>Rating stars come from the sheet's LBRL Rating.</span></div>`;
   }
 
@@ -247,11 +260,13 @@
     const row = x => D.R.find(y => y.series === r.series && y.driver === x.driver);
     const badges = x => `${x.pole ? '<span class="pill pole">Pole</span> ' : ''}${x.fl ? '<span class="pill fl">Fast lap</span> ' : ''}`;
     let body = '';
+    const hasStart = finished.some(x => x.start);
     if (finished.length >= 3) {
-      body = `<div class=tblwrap><table class=st><thead><tr><th>Fin</th><th class="l sticky">Driver</th>${s.key === 'ARCA' ? '' : '<th>Stage 1</th><th>Stage 2</th>'}<th class=l></th><th>Finish pts</th>${s.key === 'ARCA' ? '' : '<th>Stage pts</th>'}<th>Bonus</th><th>Total</th></tr></thead><tbody>
-        ${finished.map((x, i) => `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${x.finish}</td><td class="l sticky">${dlink(x.driver, row(x) ? meta(row(x)) : '', row(x))}</td>
+      body = `<div class=tblwrap><table class=st><thead><tr><th>Fin</th><th class="l sticky">Driver</th>${hasStart ? '<th>Start</th><th>+/-</th>' : ''}${s.key === 'ARCA' ? '' : '<th>Stage 1</th><th>Stage 2</th>'}<th class=l></th><th>Finish pts</th>${s.key === 'ARCA' ? '' : '<th>Stage pts</th>'}<th>Bonus</th><th>Total</th></tr></thead><tbody>
+        ${finished.map((x, i) => `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${x.finish}</td><td class="l sticky">${dlink(x.driver, row(x) ? meta(row(x)) : '', row(x))}</td>${hasStart ? `<td>${x.start || ''}</td><td>${gainOf(x) != null ? pm(gainOf(x)) : ''}</td>` : ''}
         ${s.key === 'ARCA' ? '' : `<td>${x.s1 ? ordinal(x.s1) : ''}</td><td>${x.s2 ? ordinal(x.s2) : ''}</td>`}<td class=l>${badges(x)}${x.dnf ? '<span class="pill dnf">DNF</span>' : ''}</td>
         <td>${x.finPts}</td>${s.key === 'ARCA' ? '' : `<td>${x.stgPts || ''}</td>`}<td>${x.bonus || ''}</td><td class=pts>${x.total}</td></tr>`).join('')}</tbody></table></div>
+        ${(hc => hc && gainOf(hc) > 0 ? `<p class=note>🔥 <b>Hard charger:</b> ${esc(hc.driver)}, ${ordinal(hc.start)} to ${ordinal(hc.finish)} (${pm(gainOf(hc))} positions).</p>` : '')(hardCharger(id))}
         ${rest.length ? `<p class=note><b>No finish recorded (0 pts):</b> ${rest.map(x => esc(x.driver) + (x.pole || x.fl ? ' (' + [x.pole ? 'pole' : '', x.fl ? 'fast lap' : ''].filter(Boolean).join(', ') + ')' : '')).join(', ')}.</p>` : ''}`;
     } else if (r.done) {
       body = `<div class=statrow><div class=stat><b>${esc(r.winner || '–')}</b><span>Winner</span></div><div class=stat><b>${esc(r.pole || '–')}</b><span>Pole</span></div><div class=stat><b>${esc(r.fl || '–')}</b><span>Fastest lap</span></div></div>
@@ -296,11 +311,11 @@
       const s = ser(r.series), co = chaseOn(r.series);
       return `<div class=scard style="--sc:${s.color}"><div class=top><div>${chip(r.series)} ${r.chase && s.chase ? `<span class="pill in">Chase seed ${r.seed || ''}</span>` : ''}<div class=note style="margin-top:6px">${meta(r) || 'No team'}</div></div>
         <div style="display:flex;align-items:center;gap:12px">${tlogo(r.team, 'md')}<div class=big>${r.pos ? ordinal(r.pos) : '–'}<small>${co && r.chase ? 'in the Chase' : 'in points'}</small></div></div></div>
-        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
+        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.top5}</b>top 5</span><span><b>${r.top10}</b>top 10</span>${r.series !== 'ARCA' ? `<span><b>${r.stageWins}</b>stage wins</span>` : ''}<span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.starts}</b>starts</span><span><b>${fmtAvg(r.avg)}</b>avg finish</span>${r.gainRaces ? `<span><b>${pm(r.gained)}</b>positions gained</span>` : ''}<span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
     }).join('');
-    const log = res.length ? `<div class=tblwrap><table class=st><thead><tr><th class=l>Race</th><th class=l>Track</th><th>Finish</th><th class=l></th><th>Points</th></tr></thead><tbody>
-      ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>
-      <td class=l>${r.finish === 1 ? '<span class="pill win">Win</span> ' : ''}${r.pole ? '<span class="pill pole">Pole</span> ' : ''}${r.fl ? '<span class="pill fl">Fast lap</span> ' : ''}${r.dnf && !r.finish ? '<span class="pill dnf">No finish</span>' : ''}</td><td>${r.total}</td></tr>`).join('')}</tbody></table></div>
+    const log = res.length ? `<div class=tblwrap><table class=st><thead><tr><th class=l>Race</th><th class=l>Track</th><th>Start</th><th>Finish</th><th class=l></th><th>Points</th></tr></thead><tbody>
+      ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td>${r.start || '–'}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>
+      <td class=l>${r.finish === 1 ? '<span class="pill win">Win</span> ' : ''}${r.pole ? '<span class="pill pole">Pole</span> ' : ''}${r.fl ? '<span class="pill fl">Fast lap</span> ' : ''}${r.s1 === 1 || r.s2 === 1 ? '<span class=pill>Stage win' + (r.s1 === 1 && r.s2 === 1 ? ' x2' : '') + '</span> ' : ''}${r.dnf && !r.finish ? '<span class="pill dnf">No finish</span>' : ''}</td><td>${r.total}</td></tr>`).join('')}</tbody></table></div>
       <p class=note>Only races entered in the league sheet show here. For most Season 2 races before the Chase, the docs only recorded the winner, pole and fastest lap, so the totals above also include points from those older races.</p>` : '<div class=empty>No race-by-race results entered yet.</div>';
     return `<div class=phead>${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
       <div class=statrow><div class=stat><b>${me.rating}</b><span>Best rating ${stars(me.stars)}</span></div><div class=stat><b>${me.wins}</b><span>Wins</span></div><div class=stat><b>${me.poles}</b><span>Poles</span></div><div class=stat><b>${me.fl}</b><span>Fast laps</span></div><div class=stat><b>${me.pts.toLocaleString()}</b><span>Season pts (all series)</span></div></div>
