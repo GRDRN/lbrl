@@ -1,0 +1,5 @@
+[
+  { "id": "s2-w11-chase-opener", "file": "articles/s2-w11-chase-opener.md", "date": "2026-12-07", "order": 3, "dateLabel": "Dec 7, 2026 · Chase Week 1", "label": "Chase Week 1", "image": "" },
+  { "id": "s2-arca-title-fight", "file": "articles/s2-arca-title-fight.md", "date": "2026-12-07", "order": 2, "dateLabel": "Dec 7, 2026", "label": "ARCA title race", "series": "ARCA", "image": "" },
+  { "id": "s2-hub-launch", "file": "articles/s2-hub-launch.md", "date": "2026-12-07", "order": 1, "dateLabel": "Dec 7, 2026", "label": "League news", "image": "" }
+]

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>LBRL · Laid Back Racing League</title>
+<meta name="description" content="Standings, results, the Chase, teams and news from the Laid Back Racing League. Race Hard. Win Easy.">
+<meta name="theme-color" content="#05070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="LBRL">
+<meta property="og:title" content="LBRL · Laid Back Racing League">
+<meta property="og:description" content="Race Hard. Win Easy. Live standings, results and the Chase.">
+<meta property="og:image" content="assets/img/lbrl-logo.png">
+<link rel="icon" href="assets/img/favicon.png?v=1" type="image/png">
+<link rel="apple-touch-icon" href="assets/img/icon-180.png?v=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css?v=202612071800">
+</head>
+<body>
+<div class="sister" role="navigation" aria-label="League sites">
+  <span class="sl">League Hub</span>
+  <a href="https://justindsheffield.github.io/madden-league/"><span class="ic">🏈</span>GML <b>Football</b></a>
+  <a href="https://justindsheffield.github.io/lbrl/" class="on" aria-current="page"><span class="ic">🏁</span>LBRL <b>Racing</b></a>
+</div>
+<div class="topbar"><span>Season 2</span><span class="sep"></span><span id="status">Loading…</span></div>
+<header>
+  <div class="hwrap">
+    <a href="#/" class="brand" aria-label="LBRL home"><img src="assets/img/lbrl-logo.png?v=1" alt="LBRL" class="blogo"></a>
+    <nav id="nav">
+      <a href="#/" data-p="">Home</a>
+      <a href="#/standings" data-p="standings">Standings</a>
+      <a href="#/schedule" data-p="schedule">Schedule</a>
+      <a href="#/drivers" data-p="drivers">Drivers</a>
+      <a href="#/teams" data-p="teams">Teams</a>
+      <a href="#/news" data-p="news">News</a>
+      <a href="#/history" data-p="history">History</a>
+    </nav>
+  </div>
+</header>
+<div id="ticker" class="ticker" hidden></div>
+<main id="app"><div class="loading"><span class="spin"></span>Firing up the engines</div></main>
+<footer>
+  <div class="fwrap">
+    <img src="assets/img/lbrl-logo.png?v=1" alt="" class="flogo">
+    <div>
+      <div class="fname">Laid Back Racing League</div>
+      <div class="fsub">Race Hard. Win Easy. · Trucks Mon · ARCA Thu · O'Reilly Fri · Cup Sat · 8 PM ET</div>
+    </div>
+  </div>
+</footer>
+<script src="config.js?v=202612071800"></script>
+<script src="assets/app.js?v=202612071800"></script>
+</body>
+</html>

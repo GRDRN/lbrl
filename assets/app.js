@@ -1,0 +1,407 @@
+/* LBRL league hub. Reads the league Google Sheet live (gviz CSV) and falls back to data/fallback.json. */
+(function () {
+  const L = window.LEAGUE, SER = window.SERIES, TM = window.TEAMS || {};
+  const $app = document.getElementById('app');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const sheetIdOf = s => { const m = String(s || '').match(/\/d\/([a-zA-Z0-9_-]{20,})/); return m ? m[1] : String(s || '').trim(); };
+  const num = v => { const s = String(v ?? '').replace(/[,%]/g, '').trim(); return s === '' || isNaN(+s) ? null : +s; };
+  const bool = v => /^(true|yes|1|x)$/i.test(String(v ?? '').trim());
+  const ser = k => SER.find(s => s.key === k || s.slug === k) || null;
+  const sc = k => (ser(k) || {}).color || '#888';
+  const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
+  const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, LAST_SYNC = null;
+
+  /* ---------- data ---------- */
+  function parseCSV(txt) {
+    const rows = []; let row = [], f = '', q = false;
+    for (let i = 0; i < txt.length; i++) {
+      const c = txt[i];
+      if (q) { if (c === '"') { if (txt[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+      else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') { if (c === '\r' && txt[i + 1] === '\n') i++; row.push(f); rows.push(row); row = []; f = ''; }
+      else f += c;
+    }
+    if (f || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+  // rows (first row = headers) -> objects keyed by header text
+  function objects(rows) {
+    if (!rows.length) return [];
+    const h = rows[0].map(x => String(x).trim());
+    return rows.slice(1).map(r => { const o = {}; h.forEach((k, i) => { if (k) o[k] = String(r[i] ?? '').trim(); }); return o; });
+  }
+  const gv = (id, gid) => `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv&headers=1&gid=${gid}&_=${Date.now()}`;
+  async function fetchTab(id, gid) {
+    const t = await fetch(gv(id, gid), { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.text(); });
+    if (/<html/i.test(t.slice(0, 300))) throw new Error('sheet not shared');
+    return parseCSV(t);
+  }
+  function shape(raw) {
+    const R = objects(raw.rosters).filter(o => o.Driver && ser(o.Series)).map(o => ({
+      series: ser(o.Series).key, driver: o.Driver, car: String(o['Car #'] || '').replace(/^#/, ''), make: o.Make, team: o.Team,
+      starts: num(o.Starts) || 0, wins: num(o.Wins) || 0, top5: num(o['Top 5']) || 0, top10: num(o['Top 10']) || 0,
+      poles: num(o.Poles) || 0, fl: num(o['Fastest Laps']) || 0, dnf: num(o.DNFs) || 0, avg: num(o['Avg Finish']),
+      pts: num(o['Season Pts']) || 0, prank: num(o['Points Rank']), chase: bool(o['Chase Status']), seed: num(o['Chase Seed Used']),
+      chasePts: num(o['Chase Pts']), pos: num(o.Pos), rating: num(o.Rating), stars: num(o.Stars), behind: num(o['Behind Leader'])
+    }));
+    const RES = objects(raw.results).filter(o => o['Race ID'] && o.Driver).map(o => ({
+      race: o['Race ID'], driver: o.Driver, finish: num(o.Finish), s1: num(o['Stage 1']), s2: num(o['Stage 2']),
+      pole: bool(o.Pole), fl: bool(o['Fastest Lap']), dnf: bool(o.DNF), series: (ser(o.Series) || {}).key || o.Series,
+      week: num(o.Week), phase: o.Phase, finPts: num(o['Finish Pts']) || 0, stgPts: num(o['Stage Pts']) || 0,
+      bonus: num(o['Bonus Pts']) || 0, total: num(o['Total Pts']) || 0, notes: o.Notes || ''
+    }));
+    const SCH = objects(raw.schedule).filter(o => o['Race ID'] && ser(o.Series)).map(o => ({
+      race: o['Race ID'], series: ser(o.Series).key, week: num(o.Week), phase: o.Phase, track: o.Track, date: o.Date,
+      done: /done/i.test(o.Status), notes: o.Notes, winner: o.Winner, pole: o.Pole, fl: o['Fastest Lap']
+    })).sort((a, b) => a.week - b.week);
+    const TMS = objects(raw.teams).filter(o => o.Team).map(o => ({
+      team: o.Team, bySeries: Object.fromEntries(SER.map(s => [s.key, num(o[s.key]) || 0])), total: num(o.Total) || 0, rank: num(o.Rank), drivers: num(o.Drivers)
+    })).sort((a, b) => (a.rank || 99) - (b.rank || 99) || b.total - a.total);
+    return { R, RES, SCH, TMS };
+  }
+  async function loadLive() {
+    const id = sheetIdOf(L.sheet), t = L.tabs;
+    const [rosters, results, schedule, teams] = await Promise.all([t.rosters, t.results, t.schedule, t.teams].map(g => fetchTab(id, g)));
+    const d = shape({ rosters, results, schedule, teams });
+    if (!d.R.length) throw new Error('empty');
+    return d;
+  }
+  async function loadFallback() {
+    const f = await fetch('data/fallback.json', { cache: 'no-store' }).then(r => r.json());
+    SOURCE = 'backup (' + f.asOf + ')';
+    return shape(f.tabs);
+  }
+  async function loadHistory() {
+    const h = L.history || {};
+    try {
+      const rows = objects(await fetchTab(sheetIdOf(h.sheet || L.sheet), h.gid ?? 8));
+      HISTORY = rows.map(o => {
+        const g = k => { const key = Object.keys(o).find(x => x.toLowerCase() === k); return key ? o[key] : ''; };
+        return { season: g('season'), series: g('series'), award: g('award'), driver: g('winner') || g('driver'), team: g('team'), notes: g('notes') };
+      }).filter(x => x.award && x.driver);
+    } catch (e) { HISTORY = HISTORY || []; }
+  }
+  async function loadArticles() {
+    try {
+      const list = await fetch('data/articles.json', { cache: 'no-store' }).then(r => r.json());
+      ARTICLES = (await Promise.all(list.map(async a => {
+        const text = await fetch(a.file + '?v=' + (a.v || 1), { cache: 'no-store' }).then(r => r.text());
+        const title = (text.match(/^# (.+)$/m) || [, a.id])[1];
+        const blurb = (text.split('\n').find(l => l.trim() && !/^[#*!|-]/.test(l.trim())) || '').replace(/\*\*|__/g, '');
+        return { ...a, text, title, blurb: blurb.length > 210 ? blurb.slice(0, 207).replace(/\s+\S*$/, '') + '…' : blurb };
+      }))).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.order || 0) - (a.order || 0));
+    } catch (e) { ARTICLES = []; }
+  }
+
+  /* ---------- helpers ---------- */
+  const teamInfo = t => TM[t] || null;
+  const tlogo = (t, cls) => { const i = teamInfo(t); return i ? `<img class="tlogo ${cls || ''}" src="${i.logo}?v=1" alt="${esc(t)}" title="${esc(t)}" loading="lazy">` : `<span class="tlogo none ${cls || ''}"></span>`; };
+  const chip = k => { const s = ser(k); return `<span class="chip" style="--sc:${sc(k)}">${esc(s ? s.short : k)}</span>`; };
+  const stars = n => n ? `<span class="stars" title="${n} star driver">${'★'.repeat(n)}<i>${'★'.repeat(Math.max(0, 5 - n))}</i></span>` : '';
+  const dlink = (name, sub, row) => `<a class="drv" href="#/driver/${encodeURIComponent(name)}">${row ? tlogo(row.team) : ''}<div style="min-width:0"><div class="n">${esc(name)}</div>${sub ? `<div class="m">${sub}</div>` : ''}</div></a>`;
+  const head = (eyebrow, title, sub) => `<div class=eyebrow>${eyebrow}</div><h1 class=pg>${title}</h1>${sub ? `<div class=sub>${sub}</div>` : ''}`;
+  const rowsFor = k => D.R.filter(r => r.series === k).sort((a, b) => (a.pos || 999) - (b.pos || 999) || b.pts - a.pts);
+  const shown = r => (ser(r.series).chase && r.chase && r.chasePts != null) ? r.chasePts : r.pts;
+  const raceOf = id => D.SCH.find(s => s.race === id);
+  const resultsOf = id => D.RES.filter(r => r.race === id);
+  const fullResults = id => resultsOf(id).filter(r => r.finish != null).length >= 3;
+  const lastDone = k => D.SCH.filter(s => s.series === k && s.done).slice(-1)[0];
+  const nextUp = k => D.SCH.find(s => s.series === k && !s.done);
+  const chaseOn = k => { const s = ser(k); const l = lastDone(k); return s.chase && l && /chase/i.test(l.phase || '') || (s.chase && D.R.some(r => r.series === k && r.chasePts != null && r.chase)); };
+  const meta = r => [r.car ? '#' + r.car : '', r.make, r.team].filter(Boolean).map(esc).join(' · ');
+  const allDrivers = () => [...new Set(D.R.map(r => r.driver))];
+
+  function md(src) {
+    const inline = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/\*(.+?)\*/g, '<em>$1</em>')
+      .replace(/\[(.+?)\]\((#\/[^)]+)\)/g, '<a href="$2" style="color:var(--blue2)">$1</a>');
+    let out = '', list = false, tbl = null;
+    const flushT = () => { if (!tbl) return; out += '<div class=tblwrap><table class=st>' + tbl.map((r, i) => '<tr>' + r.map((c, j) => i === 0 ? `<th${j ? '' : ' class=l'}>${inline(c)}</th>` : `<td${j ? '' : ' class=l'}>${inline(c)}</td>`).join('') + '</tr>').join('') + '</table></div>'; tbl = null; };
+    src.split(/\n/).forEach(l => {
+      if (/^\s*\|/.test(l)) { if (/^\s*\|[\s|:-]+\|\s*$/.test(l)) return; (tbl = tbl || []).push(l.trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim())); return; }
+      flushT();
+      if (/^\s*[-*] /.test(l)) { if (!list) { out += '<ul>'; list = true; } out += '<li>' + inline(l.replace(/^\s*[-*] /, '')) + '</li>'; return; }
+      if (list) { out += '</ul>'; list = false; }
+      if (/^# /.test(l)) return; // title is rendered separately
+      if (/^## /.test(l)) out += '<h2>' + inline(l.slice(3)) + '</h2>';
+      else if (l.trim()) out += '<p>' + inline(l) + '</p>';
+    });
+    flushT();
+    return out + (list ? '</ul>' : '');
+  }
+  const cover = (a, cls) => a && a.image
+    ? `<div class="${cls}" style="background-image:url('${esc(a.image)}')"></div>`
+    : `<div class="flagcover" style="--fc:${a && a.series ? sc(a.series) + '88' : 'rgba(31,107,255,.45)'}"><img src="assets/img/lbrl-logo.png?v=1" alt=""></div>`;
+
+  /* ---------- ticker ---------- */
+  function ticker() {
+    const el = document.getElementById('ticker');
+    const items = [];
+    SER.forEach(s => {
+      const l = lastDone(s.key);
+      if (l && l.winner) items.push(`<a class=tk href="#/race/${l.race}"><div class=h style="color:${s.color}">${esc(s.short)} · Wk ${l.week} winner</div><div class=v>🏁 ${esc(l.winner)}</div><div class=s>${esc(l.track)}</div></a>`);
+    });
+    SER.forEach(s => {
+      const top = rowsFor(s.key)[0];
+      if (top) items.push(`<a class=tk href="#/standings/${s.slug}"><div class=h style="color:${s.color}">${esc(s.short)} · ${chaseOn(s.key) ? 'Chase leader' : 'Points leader'}</div><div class=v>${esc(top.driver)}</div><div class=s>${shown(top)} pts</div></a>`);
+    });
+    el.innerHTML = items.join(''); el.hidden = !items.length;
+  }
+
+  /* ---------- pages ---------- */
+  function home() {
+    const a = ARTICLES[0];
+    const leaders = SER.map(s => {
+      const r = rowsFor(s.key), top = r[0], two = r[1];
+      if (!top) return '';
+      const gap = two ? shown(top) - shown(two) : 0;
+      return `<div class=lead>${tlogo(top.team, 'md')}<div style="min-width:0">${chip(s.key)}<div style="margin-top:5px">${dlink(top.driver, '')}</div></div><div class=r><div class=p>${shown(top)}</div><div class=g>${two ? (gap > 0 ? '+' + gap + ' on ' + esc(two.driver) : 'tied with ' + esc(two.driver)) : ''}</div></div></div>`;
+    }).join('');
+    const hero = `<section class=hero><div class=main>${cover(a, 'cover')}<div class=txt>
+        <div class=eyebrow>${a ? esc(a.label || 'Feature') : 'Season 2'}</div>
+        <h2>${a ? esc(a.title) : 'The Chase is on'}</h2><p>${a ? esc(a.blurb) : 'Four series. Fourteen weeks. One championship each.'}</p>
+        ${a ? `<a class=more href="#/news/${a.id}"><span>Read the story ›</span></a>` : ''}</div></div>
+      <div class=side><h3>Who's on top</h3>${leaders}</div></section>`;
+
+    const wins = SER.map(s => {
+      const l = lastDone(s.key); if (!l) return '';
+      const wr = D.R.find(r => r.series === s.key && r.driver === l.winner);
+      return `<a class=wcard style="--sc:${s.color}" href="#/race/${l.race}">${chip(s.key)} <span class=pill>${/chase/i.test(l.phase) ? 'Chase · ' : ''}Week ${l.week}</span>
+        <div class=t>${esc(l.track)}</div><div class=wn><span class=tr>🏆</span>${esc(l.winner || 'Not recorded')}</div>
+        <div class=ex><span>Pole <b>${esc(l.pole || '–')}</b></span><span>Fast lap <b>${esc(l.fl || '–')}</b></span></div>
+        ${wr && teamInfo(wr.team) ? `<img class=bg src="${teamInfo(wr.team).logo}?v=1" alt="">` : ''}</a>`;
+    }).join('');
+
+    const minis = SER.map(s => {
+      const r = rowsFor(s.key).slice(0, 5), co = chaseOn(s.key);
+      return `<div class=mini style="--sc:${s.color}"><div class=hd><b>${esc(s.short)}${co ? ' · Chase' : ''}</b><a href="#/standings/${s.slug}">Full ›</a></div>
+        ${r.map(x => `<div class=row><span class=ps>${x.pos || ''}</span>${dlink(x.driver, meta(x), x)}<span class=pt>${shown(x)}<small>${x.behind ? '-' + x.behind : 'Leader'}</small></span></div>`).join('')}</div>`;
+    }).join('');
+
+    const max = Math.max(1, ...D.TMS.map(t => t.total));
+    const battle = D.TMS.map((t, i) => {
+      const inf = teamInfo(t.team) || {};
+      return `<a class=bt href="#/team/${inf.slug || slug(t.team)}" style="--tc:${inf.color || '#888'}">${tlogo(t.team, 'md')}<div><div class=nm>${esc(t.team)}<span>${t.total.toLocaleString()} pts</span></div>
+        <div class=bar><i style="width:${(100 * t.total / max).toFixed(1)}%"></i></div>
+        <div class=segs>${SER.map(s => `<span>${esc(s.short)} <b>${t.bySeries[s.key]}</b></span>`).join('')}</div></div></a>`;
+    }).join('');
+
+    const next = SER.map(s => {
+      const n = nextUp(s.key);
+      if (!n) return `<div class=nx style="--sc:${s.color}">${chip(s.key)}<div class=tr>Season complete</div></div>`;
+      return `<a class=nx style="--sc:${s.color}" href="#/schedule/${s.slug}">${chip(s.key)} <span class=pill${/chase/i.test(n.phase) ? ' in' : ''}>${/chase/i.test(n.phase) ? 'Chase · ' : ''}Week ${n.week}</span>
+        <div class=tr>${esc(n.track)}</div><div class=w><b>${esc(n.date || s.night)}</b> · Qualifying ${esc(L.qualTime)} · Green flag <b>${esc(L.raceTime)}</b></div>${n.notes ? `<div class=w style="margin-top:4px">${esc(n.notes)}</div>` : ''}</a>`;
+    }).join('');
+
+    const more = ARTICLES.slice(1, 4);
+    return hero +
+      `<h2 class=sec>Latest checkered flags <a href="#/schedule">Schedule ›</a></h2><div class=wins4>${wins}</div>
+       <h2 class=sec>Standings <a href="#/standings">All ›</a></h2><div class=mini4>${minis}</div>
+       <h2 class=sec>Team battle <a href="#/teams">Teams ›</a></h2><div class=battle>${battle}</div>
+       <p class=note>Team points add up every driver's season points in all four series.</p>
+       <h2 class=sec>Up next</h2><div class=next4>${next}</div>
+       ${more.length ? `<h2 class=sec>More from the garage <a href="#/news">News ›</a></h2><div class=news3>${more.map(newsCard).join('')}</div>` : ''}`;
+  }
+
+  function seriesTabs(base, cur) {
+    return `<div class=tabs>${SER.map(s => `<a href="#/${base}/${s.slug}" class="${s.key === cur ? 'on' : ''}" style="--sc:${s.color}">${esc(s.short)}</a>`).join('')}</div>`;
+  }
+
+  function standings(arg) {
+    const s = ser(arg) || SER[SER.length - 1], rows = rowsFor(s.key), co = chaseOn(s.key);
+    const lastIn = co ? rows.map(r => r.chase).lastIndexOf(true) : -1;
+    const l = lastDone(s.key), n = nextUp(s.key);
+    const body = rows.map((r, i) => `<tr class="${i === 0 ? 'p1' : ''}${i === lastIn ? ' cut' : ''}${co && !r.chase ? ' out' : ''}">
+        <td class="pos">${r.pos || ''}</td><td class="l sticky">${dlink(r.driver, meta(r), r)}</td>
+        <td class=pts>${shown(r)}</td><td>${r.behind ? '-' + r.behind : '<span class="pill win">Leader</span>'}</td>
+        ${co ? `<td>${r.chase ? `<span class="pill in">Seed ${r.seed || ''}</span>` : ''}</td><td>${r.pts}</td>` : ''}
+        <td>${r.wins || ''}</td><td>${r.poles || ''}</td><td>${r.fl || ''}</td><td>${stars(r.stars)}</td></tr>`).join('');
+    return head(`${esc(L.season)} · ${esc(s.name)}`, `${esc(s.short)} Standings`,
+      `${co ? `<b>The Chase is on.</b> The top 15 were reset to 1,050 points (leader +4, then 2 apart) after Week 10. ` : s.chase ? 'Top 15 after Week 10 make the Chase. ' : '<b>No Chase in ARCA:</b> most points after 14 weeks takes the title. '}${l ? `Through Week ${l.week} (${esc(l.track)}).` : ''} ${n ? `Next: Week ${n.week} at ${esc(n.track)}, ${esc(s.night)} ${esc(L.raceTime)}.` : ''}`) +
+      seriesTabs('standings', s.key) +
+      `<div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Driver</th><th>${co ? 'Chase pts' : 'Points'}</th><th>Behind</th>${co ? '<th>Chase</th><th>Season pts</th>' : ''}<th>Wins</th><th>Poles</th><th>Fast laps</th><th>Rating</th></tr></thead><tbody>${body}</tbody></table></div>
+       <div class=legend>${co ? '<span><span class=cutl></span>Chase cutoff</span>' : ''}<span>Points: 40 for a win down to 2 for 20th · +5 pole · +5 fastest lap${s.key === 'ARCA' ? '' : ' · stage points 10 to 1 for the top 10 in each of 2 stages'}</span><span>Rating stars come from the sheet's LBRL Rating.</span></div>`;
+  }
+
+  function raceRow(r) {
+    const s = ser(r.series);
+    return `<a class="rr${r.done ? '' : ' up'}${/chase/i.test(r.phase) ? ' chase' : ''}" href="#/race/${r.race}"><div class=wk><small>Week</small>${r.week}</div>
+      <div><div class=tr>${esc(r.track)}</div><div class=who>${r.done ? `🏆 <b>${esc(r.winner || 'Winner not recorded')}</b> · Pole ${esc(r.pole || '–')} · Fast lap ${esc(r.fl || '–')}` : `${esc(r.date || s.night)} · ${esc(L.raceTime)}`}${r.notes ? ' · ' + esc(r.notes) : ''}</div></div>
+      <div class=st8>${/chase/i.test(r.phase) ? '<span class="pill in">Chase</span> ' : ''}${r.done ? (fullResults(r.race) ? '<span class=pill>Full results</span>' : '<span class=pill>Final</span>') : '<span class=pill>Upcoming</span>'}</div></a>`;
+  }
+  function schedule(arg) {
+    const s = ser(arg) || SER[0];
+    const list = D.SCH.filter(r => r.series === s.key);
+    return head(`${esc(L.season)} · ${esc(s.name)}`, 'Schedule & Results', `${esc(s.name)} races <b>${esc(s.night)} nights</b>. Qualifying ${esc(L.qualTime)}, green flag ${esc(L.raceTime)}. Weeks 1-10 are the regular season${s.chase ? ', weeks 11-14 are the Chase' : ''}. Tap a race for its results.`) +
+      seriesTabs('schedule', s.key) + `<div class=rlist>${list.map(raceRow).join('')}</div>`;
+  }
+
+  function race(id) {
+    const r = raceOf(id);
+    if (!r) return head('Race', 'Not found', '<a href="#/schedule">Back to the schedule</a>');
+    const s = ser(r.series), res = resultsOf(id);
+    const finished = res.filter(x => x.finish != null).sort((a, b) => a.finish - b.finish);
+    const rest = res.filter(x => x.finish == null);
+    const row = x => D.R.find(y => y.series === r.series && y.driver === x.driver);
+    const badges = x => `${x.pole ? '<span class="pill pole">Pole</span> ' : ''}${x.fl ? '<span class="pill fl">Fast lap</span> ' : ''}`;
+    let body = '';
+    if (finished.length >= 3) {
+      body = `<div class=tblwrap><table class=st><thead><tr><th>Fin</th><th class="l sticky">Driver</th>${s.key === 'ARCA' ? '' : '<th>Stage 1</th><th>Stage 2</th>'}<th class=l></th><th>Finish pts</th>${s.key === 'ARCA' ? '' : '<th>Stage pts</th>'}<th>Bonus</th><th>Total</th></tr></thead><tbody>
+        ${finished.map((x, i) => `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${x.finish}</td><td class="l sticky">${dlink(x.driver, row(x) ? meta(row(x)) : '', row(x))}</td>
+        ${s.key === 'ARCA' ? '' : `<td>${x.s1 ? ordinal(x.s1) : ''}</td><td>${x.s2 ? ordinal(x.s2) : ''}</td>`}<td class=l>${badges(x)}${x.dnf ? '<span class="pill dnf">DNF</span>' : ''}</td>
+        <td>${x.finPts}</td>${s.key === 'ARCA' ? '' : `<td>${x.stgPts || ''}</td>`}<td>${x.bonus || ''}</td><td class=pts>${x.total}</td></tr>`).join('')}</tbody></table></div>
+        ${rest.length ? `<p class=note><b>No finish recorded (0 pts):</b> ${rest.map(x => esc(x.driver) + (x.pole || x.fl ? ' (' + [x.pole ? 'pole' : '', x.fl ? 'fast lap' : ''].filter(Boolean).join(', ') + ')' : '')).join(', ')}.</p>` : ''}`;
+    } else if (r.done) {
+      body = `<div class=statrow><div class=stat><b>${esc(r.winner || '–')}</b><span>Winner</span></div><div class=stat><b>${esc(r.pole || '–')}</b><span>Pole</span></div><div class=stat><b>${esc(r.fl || '–')}</b><span>Fastest lap</span></div></div>
+        <div class=empty>The full finishing order for this race hasn't been entered in the league sheet yet. Winner, pole and fastest lap come from the Season 2 docs.</div>`;
+    } else {
+      body = `<div class=empty>Green flag ${esc(r.date || s.night)} at ${esc(L.raceTime)} (qualifying ${esc(L.qualTime)}). Results show up here as soon as they're saved in the league sheet.</div>`;
+    }
+    return `<div class=racehd>${chip(s.key)}${/chase/i.test(r.phase) ? '<span class="pill in">Chase</span>' : ''}<span class=pill>Week ${r.week}</span></div>` +
+      head(`${esc(s.name)} · ${r.done ? 'Final' : 'Upcoming'}`, esc(r.track), r.done && r.winner ? `🏆 <b>${esc(r.winner)}</b> takes the checkered flag.` : '') + body +
+      `<p class=note style="margin-top:18px"><a href="#/schedule/${s.slug}" style="color:var(--blue2)">‹ ${esc(s.short)} schedule</a></p>`;
+  }
+
+  function driverAgg() {
+    return allDrivers().map(name => {
+      const rows = D.R.filter(r => r.driver === name);
+      const best = rows.slice().sort((a, b) => (b.rating || 0) - (a.rating || 0))[0];
+      const teams = [...new Set(rows.map(r => r.team).filter(Boolean))];
+      return { name, rows, best, teams, rating: best ? best.rating || 0 : 0, stars: best ? best.stars : 0,
+        wins: rows.reduce((a, r) => a + r.wins, 0), poles: rows.reduce((a, r) => a + r.poles, 0), fl: rows.reduce((a, r) => a + r.fl, 0),
+        pts: rows.reduce((a, r) => a + r.pts, 0), chases: rows.filter(r => r.chase && ser(r.series).chase).length };
+    }).sort((a, b) => b.rating - a.rating || b.pts - a.pts);
+  }
+  function drivers() {
+    const A = driverAgg();
+    const pod = A.slice(0, 3).map((d, i) => `<a class=pod href="#/driver/${encodeURIComponent(d.name)}"><div class=rk>${i + 1}</div><div class=rt>${d.rating}</div>${stars(d.stars)}
+      <div class=nm>${esc(d.name)}</div><div class=note style="margin:0">${chip(d.best.series)} best series · ${d.wins} win${d.wins === 1 ? '' : 's'} · ${d.poles} pole${d.poles === 1 ? '' : 's'}</div>
+      <div style="margin-top:10px;display:flex;gap:6px">${d.teams.map(t => tlogo(t, 'md')).join('')}</div></a>`).join('');
+    const body = A.map((d, i) => `<tr><td class=pos>${i + 1}</td><td class="l sticky">${dlink(d.name, d.teams.map(esc).join(' · ') || 'No team', { team: d.teams[0] })}</td>
+      <td class=pts>${d.rating}</td><td>${stars(d.stars)}</td><td class=l>${d.rows.map(r => chip(r.series)).join(' ')}</td><td>${d.wins || ''}</td><td>${d.poles || ''}</td><td>${d.fl || ''}</td><td>${d.chases || ''}</td></tr>`).join('');
+    return head(`${esc(L.season)} · ${allDrivers().length} drivers`, 'Drivers', 'Ranked by <b>LBRL Rating</b> (40-99), each driver\'s best series. Tap a driver for their full profile.') +
+      `<div class=podium>${pod}</div><div class=tblwrap><table class=st><thead><tr><th>#</th><th class="l sticky">Driver</th><th>Rating</th><th>Stars</th><th class=l>Series</th><th>Wins</th><th>Poles</th><th>Fast laps</th><th>Chases</th></tr></thead><tbody>${body}</tbody></table></div>
+      <div class=card style="padding:16px 18px;margin-top:18px"><b style="font:800 italic 18px var(--H);text-transform:uppercase;color:#fff">How the LBRL Rating works</b>
+      <p class=note>Every driver starts at 40. Up to 59 more points come from three things in each series: points scored compared with the series leader (60%), win rate (25%, full marks at a 50% win rate) and poles plus fastest laps (15%). Stars: 5★ 80-99, 4★ 70-79, 3★ 55-69, 2★ 40-54. The math lives in the league sheet, so the site always matches it.</p></div>`;
+  }
+
+  function driver(name) {
+    const rows = D.R.filter(r => r.driver === name);
+    if (!rows.length) return head('Driver', 'Not found', '<a href="#/drivers">Back to drivers</a>');
+    const A = driverAgg(), me = A.find(d => d.name === name), rank = A.indexOf(me) + 1;
+    const res = D.RES.filter(r => r.driver === name).map(r => ({ ...r, s: raceOf(r.race) })).filter(r => r.s).sort((a, b) => SER.findIndex(s => s.key === a.series) - SER.findIndex(s => s.key === b.series) || a.week - b.week);
+    const cards = rows.sort((a, b) => SER.findIndex(s => s.key === a.series) - SER.findIndex(s => s.key === b.series)).map(r => {
+      const s = ser(r.series), co = chaseOn(r.series);
+      return `<div class=scard style="--sc:${s.color}"><div class=top><div>${chip(r.series)} ${r.chase && s.chase ? `<span class="pill in">Chase seed ${r.seed || ''}</span>` : ''}<div class=note style="margin-top:6px">${meta(r) || 'No team'}</div></div>
+        <div style="display:flex;align-items:center;gap:12px">${tlogo(r.team, 'md')}<div class=big>${r.pos ? ordinal(r.pos) : '–'}<small>${co && r.chase ? 'in the Chase' : 'in points'}</small></div></div></div>
+        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
+    }).join('');
+    const log = res.length ? `<div class=tblwrap><table class=st><thead><tr><th class=l>Race</th><th class=l>Track</th><th>Finish</th><th class=l></th><th>Points</th></tr></thead><tbody>
+      ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>
+      <td class=l>${r.finish === 1 ? '<span class="pill win">Win</span> ' : ''}${r.pole ? '<span class="pill pole">Pole</span> ' : ''}${r.fl ? '<span class="pill fl">Fast lap</span> ' : ''}${r.dnf && !r.finish ? '<span class="pill dnf">No finish</span>' : ''}</td><td>${r.total}</td></tr>`).join('')}</tbody></table></div>
+      <p class=note>Only races entered in the league sheet show here. For most Season 2 races before the Chase, the docs only recorded the winner, pole and fastest lap, so the totals above also include points from those older races.</p>` : '<div class=empty>No race-by-race results entered yet.</div>';
+    return `<div class=phead>${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
+      <div class=statrow><div class=stat><b>${me.rating}</b><span>Best rating ${stars(me.stars)}</span></div><div class=stat><b>${me.wins}</b><span>Wins</span></div><div class=stat><b>${me.poles}</b><span>Poles</span></div><div class=stat><b>${me.fl}</b><span>Fast laps</span></div><div class=stat><b>${me.pts.toLocaleString()}</b><span>Season pts (all series)</span></div></div>
+      <h2 class=sec>By series</h2>${cards}<h2 class=sec>Race log</h2>${log}`;
+  }
+
+  function teams() {
+    const cards = D.TMS.map(t => { const inf = teamInfo(t.team) || {};
+      return `<a class=tcard style="--tc:${inf.color || '#888'}" href="#/team/${inf.slug || slug(t.team)}"><div class=rk>${t.rank || ''}</div>${tlogo(t.team, 'lg')}
+      <div class=tot>${t.total.toLocaleString()}</div><div class=lb>Team points</div>
+      <div class=sp>${SER.map(s => `<div><small>${esc(s.short)}</small>${t.bySeries[s.key]}</div>`).join('')}</div></a>`; }).join('');
+    const lead = D.TMS[0], two = D.TMS[1];
+    return head(`${esc(L.season)} · Team Championship`, 'Teams', lead && two ? `<b>${esc(lead.team)}</b> leads <b>${esc(two.team)}</b> by ${(lead.total - two.total).toLocaleString()} points. Team points add up every team driver's season points in all four series.` : '') + `<div class=teams3>${cards}</div>`;
+  }
+  function team(sl) {
+    const name = Object.keys(TM).find(k => TM[k].slug === sl) || D.TMS.map(t => t.team).find(t => slug(t) === sl);
+    const t = D.TMS.find(x => x.team === name);
+    if (!t) return head('Team', 'Not found', '<a href="#/teams">Back to teams</a>');
+    const inf = teamInfo(name) || {};
+    const blocks = SER.map(s => {
+      const rows = rowsFor(s.key).filter(r => r.team === name);
+      if (!rows.length) return '';
+      return `<div class=mini style="--sc:${s.color};margin-bottom:14px"><div class=hd><b>${esc(s.short)}</b><span class=note style="margin:0">${t.bySeries[s.key]} pts</span></div>
+        ${rows.map(x => `<div class=row><span class=ps>${x.pos || ''}</span>${dlink(x.driver, meta(x))}<span class=pt>${x.pts}<small>${x.wins ? x.wins + ' win' + (x.wins > 1 ? 's' : '') : 'season pts'}</small></span></div>`).join('')}</div>`;
+    }).join('');
+    return `<div class=phead>${tlogo(name, 'lg')}<div>` + head(`Team · ${t.rank ? ordinal(t.rank) + ' place' : ''}`, esc(name), '') + `</div></div>
+      <div class=statrow><div class=stat><b>${t.total.toLocaleString()}</b><span>Team points</span></div>${SER.map(s => `<div class=stat style="border-top:3px solid ${s.color}"><b>${t.bySeries[s.key]}</b><span>${esc(s.short)}</span></div>`).join('')}</div>
+      <h2 class=sec>Roster</h2><div class=mini4>${blocks}</div>`;
+  }
+
+  function newsCard(a) {
+    return `<a class=nc href="#/news/${a.id}"><div class=im ${a.image ? `style="background-image:url('${esc(a.image)}')"` : ''}>${a.image ? '' : cover(a)}</div>
+      <div class=bd>${a.series ? chip(a.series) : `<span class=chip style="--sc:var(--blue)">${esc(a.label || 'News')}</span>`}<h3>${esc(a.title)}</h3><p>${esc(a.blurb)}</p><div class=dt>${esc(a.dateLabel || a.date)}</div></div></a>`;
+  }
+  function news(id) {
+    if (id) {
+      const a = ARTICLES.find(x => x.id === id);
+      if (!a) return head('News', 'Story not found', '<a href="#/news">All stories</a>');
+      return `<article class=art><div class=eyebrow>${esc(a.label || 'News')}</div><h1>${esc(a.title)}</h1><div class=meta>${esc(a.dateLabel || a.date)} · LBRL Media</div>
+        <div class=cv ${a.image ? `style="background-image:url('${esc(a.image)}')"` : ''}>${a.image ? '' : cover(a)}</div>${md(a.text)}
+        <p class=note><a href="#/news" style="color:var(--blue2)">‹ All stories</a></p></article>`;
+    }
+    return head(esc(L.season), 'News', 'Race reports, Chase stories and everything else from the LBRL garage.') +
+      (ARTICLES.length ? `<div class=news3>${ARTICLES.map(newsCard).join('')}</div>` : '<div class=empty>No stories yet.</div>');
+  }
+
+  function history() {
+    const H = HISTORY || [];
+    const bySeason = {};
+    H.forEach(x => (bySeason[x.season || 'Unknown season'] = bySeason[x.season || 'Unknown season'] || []).push(x));
+    const seasons = Object.keys(bySeason).sort((a, b) => String(b).localeCompare(String(a), undefined, { numeric: true }));
+    const blocks = seasons.map(sn => {
+      const list = bySeason[sn];
+      return `<h2 class=sec>${esc(/^\d+$/.test(sn) ? 'Season ' + sn : sn)}</h2><div class=tblwrap><table class=st><thead><tr><th class=l>Series</th><th class=l>Award</th><th class="l">Winner</th><th class=l>Team</th><th class=l>Notes</th></tr></thead><tbody>
+        ${list.map(x => `<tr><td class=l>${x.series ? (ser(x.series) ? chip(x.series) : esc(x.series)) : 'League'}</td><td class=l><b style="color:#fff">${esc(x.award)}</b></td>
+        <td class=l>${allDrivers().includes(x.driver) ? `<a href="#/driver/${encodeURIComponent(x.driver)}" style="color:#fff;font-weight:600">${esc(x.driver)}</a>` : esc(x.driver)}</td><td class=l>${x.team ? tlogo(x.team) + ' ' + esc(x.team) : ''}</td><td class=l style="white-space:normal;color:var(--mut)">${esc(x.notes)}</td></tr>`).join('')}</tbody></table></div>`;
+    }).join('');
+    return head('Hall of fame', 'History', 'Champions and Awards Night winners from every LBRL season. This page reads the league sheet, so new entries show up on their own.') +
+      (blocks || `<div class=empty><b style="color:#fff">The record books are being written.</b><br>Season 1 champions and Awards Night winners will appear here as soon as they're added to the sheet. Season 2 is still racing: watch the Chase.</div>`) +
+      `<h2 class=sec>Awards Night</h2><div class=awardart><img src="assets/img/awards-most-underrated.jpg?v=1" alt="LBRL Awards Night: Most Underrated Driver" loading=lazy><img src="assets/img/season3-team-alliance.jpg?v=1" alt="LBRL Season 3 Team Alliance" loading=lazy></div>`;
+  }
+
+  /* ---------- router ---------- */
+  const parseHash = () => { const segs = (location.hash || '#/').replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { page: segs[0] || '', arg: segs[1] }; };
+  async function route(keepScroll) {
+    const { page, arg } = parseHash();
+    if (page === 'history' && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
+    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history };
+    const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
+    try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
+    if (keepScroll !== true) window.scrollTo(0, 0);
+    const sel = document.querySelector('nav a.on'); if (sel && sel.scrollIntoView && window.innerWidth < 860) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  function status() {
+    const st = document.getElementById('status');
+    st.textContent = SOURCE === 'live' ? 'Live' + (LAST_SYNC ? ' · updated ' + LAST_SYNC.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '') : 'Backup data';
+    st.classList.toggle('live', SOURCE === 'live');
+  }
+  async function load() {
+    try { const d = await loadLive(); SOURCE = 'live'; LAST_SYNC = new Date(); return d; }
+    catch (e) { console.warn('Live sheet unavailable, using backup', e); return await loadFallback(); }
+  }
+  async function init() {
+    const [d] = await Promise.all([load(), loadArticles()]);
+    D = d; status(); ticker();
+    window.addEventListener('hashchange', () => route());
+    await route();
+    // Live refresh: re-read the sheet every minute and redraw if anything changed
+    let busy = false;
+    const refresh = async () => {
+      if (busy || document.hidden || SOURCE !== 'live') return;
+      busy = true;
+      try {
+        const fresh = await loadLive(); LAST_SYNC = new Date();
+        if (JSON.stringify(fresh) !== JSON.stringify(D)) { D = fresh; ticker(); await route(true); }
+        status();
+      } catch (e) { console.warn('refresh failed', e); } finally { busy = false; }
+    };
+    setInterval(refresh, 60000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+  }
+  init();
+})();
