@@ -91,7 +91,7 @@
         const text = await fetch(a.file + '?v=' + (a.v || 1), { cache: 'no-store' }).then(r => r.text());
         const title = (text.match(/^# (.+)$/m) || [, a.id])[1];
         const blurb = (text.split('\n').find(l => l.trim() && !/^[#*!|-]/.test(l.trim())) || '').replace(/\*\*|__/g, '');
-        return { ...a, text, title, blurb: blurb.length > 210 ? blurb.slice(0, 207).replace(/\s+\S*$/, '') + '…' : blurb };
+        return { ...a, text, title, blurb: blurb.length > 210 ? blurb.slice(0, 207).replace(/\s+\S*$/, '').replace(/[.,;:]+$/, '') + '…' : blurb };
       }))).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.order || 0) - (a.order || 0));
     } catch (e) { ARTICLES = []; }
   }
