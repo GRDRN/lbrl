@@ -86,7 +86,7 @@
   }
   async function loadArticles() {
     try {
-      const list = await fetch('data/articles.json', { cache: 'no-store' }).then(r => r.json());
+      const list = await fetch('data/articles.json?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json());
       ARTICLES = (await Promise.all(list.map(async a => {
         const text = await fetch(a.file + '?v=' + (a.v || 1), { cache: 'no-store' }).then(r => r.text());
         const title = (text.match(/^# (.+)$/m) || [, a.id])[1];

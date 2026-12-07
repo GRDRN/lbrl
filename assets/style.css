@@ -54,6 +54,8 @@ nav a.on::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;hei
 /* ticker */
 .ticker{display:flex;overflow-x:auto;border-bottom:1px solid var(--line);background:#03050a;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .ticker::-webkit-scrollbar{display:none}
+.ticker>:first-child{margin-left:auto;border-left:1px solid var(--line)}
+.ticker>:last-child{margin-right:auto}
 .tk{flex:none;min-width:170px;padding:8px 16px;border-right:1px solid var(--line);font:700 15px/1.25 var(--H);letter-spacing:.6px;text-transform:uppercase}
 .tk:hover{background:#0a0f19}
 .tk .h{font-size:11px;letter-spacing:2px;margin-bottom:2px;display:flex;gap:6px;align-items:center}
