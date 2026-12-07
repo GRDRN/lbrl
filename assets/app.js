@@ -45,7 +45,7 @@
       starts: num(o.Starts) || 0, wins: num(o.Wins) || 0, top5: num(o['Top 5']) || 0, top10: num(o['Top 10']) || 0,
       poles: num(o.Poles) || 0, fl: num(o['Fastest Laps']) || 0, dnf: num(o.DNFs) || 0, avg: num(o['Avg Finish']),
       pts: num(o['Season Pts']) || 0, prank: num(o['Points Rank']), chase: bool(o['Chase Status']), seed: num(o['Chase Seed Used']),
-      chasePts: num(o['Chase Pts']), pos: num(o.Pos), rating: num(o.Rating), stars: num(o.Stars), behind: num(o['Behind Leader']), stageWinsS: num(o['Stage Wins']), gainedS: num(o['Positions Gained'])
+      chasePts: num(o['Chase Pts']), pos: num(o.Pos), rating: num(o.Rating), stars: num(o.Stars), behind: num(o['Behind Leader']), stageWinsS: num(o['Stage Wins']), gainedS: num(o['Positions Gained']), bestS: num(o['Best Charge'])
     }));
     const RES = objects(raw.results).filter(o => o['Race ID'] && o.Driver).map(o => ({
       race: o['Race ID'], driver: o.Driver, finish: num(o.Finish), s1: num(o['Stage 1']), s2: num(o['Stage 2']),
@@ -67,6 +67,7 @@
       const g = mine.filter(x => x.start && x.finish);
       r.gained = r.gainedS != null ? r.gainedS : g.reduce((a, x) => a + (x.start - x.finish), 0);
       r.gainRaces = g.length;
+      r.best = r.bestS != null ? r.bestS : (g.length ? Math.max(...g.map(x => x.start - x.finish)) : null);
     });
     return { R, RES, SCH, TMS };
   }
@@ -311,7 +312,7 @@
       const s = ser(r.series), co = chaseOn(r.series);
       return `<div class=scard style="--sc:${s.color}"><div class=top><div>${chip(r.series)} ${r.chase && s.chase ? `<span class="pill in">Chase seed ${r.seed || ''}</span>` : ''}<div class=note style="margin-top:6px">${meta(r) || 'No team'}</div></div>
         <div style="display:flex;align-items:center;gap:12px">${tlogo(r.team, 'md')}<div class=big>${r.pos ? ordinal(r.pos) : '–'}<small>${co && r.chase ? 'in the Chase' : 'in points'}</small></div></div></div>
-        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.top5}</b>top 5</span><span><b>${r.top10}</b>top 10</span>${r.series !== 'ARCA' ? `<span><b>${r.stageWins}</b>stage wins</span>` : ''}<span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.starts}</b>starts</span><span><b>${fmtAvg(r.avg)}</b>avg finish</span>${r.gainRaces ? `<span><b>${pm(r.gained)}</b>positions gained</span>` : ''}<span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
+        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.top5}</b>top 5</span><span><b>${r.top10}</b>top 10</span>${r.series !== 'ARCA' ? `<span><b>${r.stageWins}</b>stage wins</span>` : ''}<span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.starts}</b>starts</span><span><b>${fmtAvg(r.avg)}</b>avg finish</span>${r.gainRaces ? `<span><b>${pm(r.gained)}</b>positions gained</span>${r.best != null ? `<span><b>${pm(r.best)}</b>best charge</span>` : ''}` : ''}<span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
     }).join('');
     const log = res.length ? `<div class=tblwrap><table class=st><thead><tr><th class=l>Race</th><th class=l>Track</th><th>Start</th><th>Finish</th><th class=l></th><th>Points</th></tr></thead><tbody>
       ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td>${r.start || '–'}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>
