@@ -1,6 +1,6 @@
 # LBRL · Laid Back Racing League website
 
-Race Hard. Win Easy. The league site reads standings, results and the schedule live from the league Google Sheet ("LBRL Season 2 Tracker"), so there's nothing to update here when a race is saved. Sister site: the [GML Madden league](https://justindsheffield.github.io/madden-league/).
+Race Hard. Win Easy. The league site reads standings, results and the schedule live from the league Google Sheet ("LBRL Season 2 Tracker"), so there's nothing to update here when a race is saved. Sister site: the [GML Madden league](https://grdrn.github.io/madden-league/).
 
 - **Settings:** `config.js` (sheet link, tab numbers, series, teams and logos).
 - **Live data:** the browser reads the sheet's gviz CSV by tab number (gid): Rosters 2, Results 4, Schedule 3, Teams 6, Awards & History 8. Tabs can be renamed; the numbers never change. The sheet must be shared as "Anyone with the link: Viewer".
