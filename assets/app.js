@@ -52,7 +52,8 @@
       pole: bool(o.Pole), fl: bool(o['Fastest Lap']), dnf: bool(o.DNF), series: (ser(o.Series) || {}).key || o.Series,
       week: num(o.Week), phase: o.Phase, finPts: num(o['Finish Pts']) || 0, stgPts: num(o['Stage Pts']) || 0,
       bonus: num(o['Bonus Pts']) || 0, total: num(o['Total Pts']) || 0, notes: o.Notes || '',
-      start: num(o.Start ?? o['Start Pos'] ?? o['Starting Position'] ?? o.Started)
+      start: num(o.Start ?? o['Start Pos'] ?? o['Starting Position'] ?? o.Started),
+      qual: num(o['Qual Lap']), hc: bool(o['Hard Charger']), hcCol: 'Hard Charger' in o
     }));
     const SCH = objects(raw.schedule).filter(o => o['Race ID'] && ser(o.Series)).map(o => ({
       race: o['Race ID'], series: ser(o.Series).key, week: num(o.Week), phase: o.Phase, track: o.Track, date: o.Date,
@@ -68,6 +69,10 @@
       r.gained = r.gainedS != null ? r.gainedS : g.reduce((a, x) => a + (x.start - x.finish), 0);
       r.gainRaces = g.length;
       r.best = r.bestS != null ? r.bestS : (g.length ? Math.max(...g.map(x => x.start - x.finish)) : null);
+      const st = mine.filter(x => x.start);
+      r.qStarts = st.length; r.avgStart = st.length ? st.reduce((a, x) => a + x.start, 0) / st.length : null;
+      r.front = st.filter(x => x.start <= 2).length; r.hcWins = mine.filter(x => x.hc).length;
+      const q = mine.filter(x => x.qual); r.bestQual = q.length ? Math.min(...q.map(x => x.qual)) : null;
     });
     return { R, RES, SCH, TMS };
   }
@@ -114,7 +119,15 @@
   const head = (eyebrow, title, sub) => `<div class=eyebrow>${eyebrow}</div><h1 class=pg>${title}</h1>${sub ? `<div class=sub>${sub}</div>` : ''}`;
   const rowsFor = k => D.R.filter(r => r.series === k).sort((a, b) => (a.pos || 999) - (b.pos || 999) || b.pts - a.pts);
   const gainOf = x => (x.start && x.finish) ? x.start - x.finish : null;
-  const hardCharger = id => resultsOf(id).filter(x => gainOf(x) != null).sort((a, b) => gainOf(b) - gainOf(a) || a.finish - b.finish)[0] || null;
+  // Hard chargers: the sheet's Hard Charger column (ties all count); fall back to computing it for older data.
+  const hardChargers = id => {
+    const rs = resultsOf(id);
+    if (rs.some(x => x.hcCol)) return rs.filter(x => x.hc && gainOf(x) > 0);
+    const g = rs.filter(x => gainOf(x) > 0), top = g.length ? Math.max(...g.map(gainOf)) : 0;
+    return g.filter(x => gainOf(x) === top);
+  };
+  const hcText = id => hardChargers(id).map(x => `<b>${esc(x.driver)}</b> (${ordinal(x.start)} to ${ordinal(x.finish)}, ${pm(gainOf(x))})`).join(' & ');
+  const fmtLap = v => v == null ? '' : v.toFixed(3);
   const fmtAvg = v => v == null ? '–' : (Math.round(v * 10) / 10).toFixed(1);
   const pm = n => n > 0 ? '+' + n : String(n);
   const shown = r => (ser(r.series).chase && r.chase && r.chasePts != null) ? r.chasePts : r.pts;
@@ -183,7 +196,7 @@
       const wr = D.R.find(r => r.series === s.key && r.driver === l.winner);
       return `<a class=wcard style="--sc:${s.color}" href="#/race/${l.race}">${chip(s.key)} <span class=pill>${/chase/i.test(l.phase) ? 'Chase · ' : ''}Week ${l.week}</span>
         <div class=t>${esc(l.track)}</div><div class=wn><span class=tr>🏆</span>${esc(l.winner || 'Not recorded')}</div>
-        <div class=ex><span>Pole <b>${esc(l.pole || '–')}</b></span><span>Fast lap <b>${esc(l.fl || '–')}</b></span></div>${(hc => hc && gainOf(hc) > 0 ? `<div class=ex><span>🔥 Hard charger <b>${esc(hc.driver)}</b> (${ordinal(hc.start)} to ${ordinal(hc.finish)}, ${pm(gainOf(hc))})</span></div>` : '')(hardCharger(l.race))}
+        <div class=ex><span>Pole <b>${esc(l.pole || '–')}</b></span><span>Fast lap <b>${esc(l.fl || '–')}</b></span></div>${hcText(l.race) ? `<div class=ex><span>🔥 Hard charger ${hcText(l.race)}</span></div>` : ''}
         ${wr && teamInfo(wr.team) ? `<img class=bg src="${teamInfo(wr.team).logo}?v=1" alt="">` : ''}</a>`;
     }).join('');
 
@@ -236,7 +249,7 @@
       seriesTabs('standings', s.key) +
       `<div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Driver</th><th>${co ? 'Chase pts' : 'Points'}</th><th>Behind</th>${co ? '<th>Chase</th><th>Season pts</th>' : ''}<th>Wins</th><th>Top 5</th><th>Top 10</th>${stg ? '<th>Stage wins</th>' : ''}<th>Poles</th><th>Fast laps</th><th>Starts</th><th>Avg fin</th>${hcOn ? '<th title="Positions gained from start to finish">Pos +/-</th>' : ''}<th>Rating</th></tr></thead><tbody>${body}</tbody></table></div>
        <p class=note>Starts, average finish, top 5s, top 10s${stg ? ', stage wins' : ''} and positions gained count only races with full results in the league sheet. Most Season 2 races before the Chase only have the winner, pole and fastest lap recorded.</p>
-       <div class=legend>${co ? '<span><span class=cutl></span>Chase cutoff</span>' : ''}<span>Points: 40 for a win down to 2 for 20th · +5 pole · +5 fastest lap${s.key === 'ARCA' ? '' : ' · stage points 10 to 1 for the top 10 in each of 2 stages'}</span><span>Rating stars come from the sheet's LBRL Rating.</span></div>`;
+       <div class=legend>${co ? '<span><span class=cutl></span>Chase cutoff</span>' : ''}<span>Points: 40 for a win down to 2 for 20th · +5 pole · +5 fastest lap · +2 hard charger (most spots gained)${s.key === 'ARCA' ? '' : ' · stage points 10 to 1 for the top 10 in each of 2 stages'}</span><span>Rating stars come from the sheet's LBRL Rating.</span></div>`;
   }
 
   function raceRow(r) {
@@ -259,15 +272,24 @@
     const finished = res.filter(x => x.finish != null).sort((a, b) => a.finish - b.finish);
     const rest = res.filter(x => x.finish == null);
     const row = x => D.R.find(y => y.series === r.series && y.driver === x.driver);
-    const badges = x => `${x.pole ? '<span class="pill pole">Pole</span> ' : ''}${x.fl ? '<span class="pill fl">Fast lap</span> ' : ''}`;
+    const hcs = hardChargers(id);
+    const badges = x => `${x.pole ? '<span class="pill pole">Pole</span> ' : ''}${x.fl ? '<span class="pill fl">Fast lap</span> ' : ''}${hcs.includes(x) ? '<span class="pill hc">🔥 Charger</span> ' : ''}`;
     let body = '';
     const hasStart = finished.some(x => x.start);
+    const grid = res.filter(x => x.start).sort((a, b) => a.start - b.start);
+    const poleLap = Math.min(...grid.filter(x => x.qual).map(x => x.qual));
+    const hasQual = grid.some(x => x.qual);
+    const qualSec = grid.length >= 3 ? `<h2 class=sec>Qualifying</h2>
+      ${grid[0] ? `<div class=statrow><div class=stat><b>${esc((grid.find(x => x.pole) || grid[0]).driver)}</b><span>Pole${hasQual && isFinite(poleLap) ? ' · ' + fmtLap(poleLap) + 's' : ''}</span></div>${grid[1] ? `<div class=stat><b>${esc(grid[1].driver)}</b><span>Outside pole${grid[1].qual ? ' · ' + fmtLap(grid[1].qual) + 's' : ''}</span></div>` : ''}<div class=stat><b>${grid.length}</b><span>Cars qualified</span></div></div>` : ''}
+      <div class=tblwrap><table class="st qual"><thead><tr><th>Start</th><th class="l sticky">Driver</th>${hasQual ? '<th>Lap time</th><th>Gap</th>' : ''}<th>Finish</th><th>+/-</th></tr></thead><tbody>
+      ${grid.map(x => `<tr class="${x.pole ? 'p1' : ''}"><td class=pos>${x.start}</td><td class="l sticky">${dlink(x.driver, x.pole ? '<span class="pill pole">Pole</span>' : (row(x) ? meta(row(x)) : ''), row(x))}</td>${hasQual ? `<td class=pts>${x.qual ? fmtLap(x.qual) : '<span class=note>no time</span>'}</td><td>${x.qual && isFinite(poleLap) ? (x.qual === poleLap ? '–' : '+' + (x.qual - poleLap).toFixed(3)) : ''}</td>` : ''}<td>${x.finish ? ordinal(x.finish) : '–'}</td><td>${gainOf(x) != null ? pm(gainOf(x)) : ''}</td></tr>`).join('')}</tbody></table></div>
+      <p class=note>Qualifying runs at ${esc(L.qualTime)}. Pole is worth +5 points.${hasQual ? ' Lap times are in seconds.' : ''}</p>` : '';
     if (finished.length >= 3) {
       body = `<div class=tblwrap><table class=st><thead><tr><th>Fin</th><th class="l sticky">Driver</th>${hasStart ? '<th>Start</th><th>+/-</th>' : ''}${s.key === 'ARCA' ? '' : '<th>Stage 1</th><th>Stage 2</th>'}<th class=l></th><th>Finish pts</th>${s.key === 'ARCA' ? '' : '<th>Stage pts</th>'}<th>Bonus</th><th>Total</th></tr></thead><tbody>
         ${finished.map((x, i) => `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${x.finish}</td><td class="l sticky">${dlink(x.driver, row(x) ? meta(row(x)) : '', row(x))}</td>${hasStart ? `<td>${x.start || ''}</td><td>${gainOf(x) != null ? pm(gainOf(x)) : ''}</td>` : ''}
         ${s.key === 'ARCA' ? '' : `<td>${x.s1 ? ordinal(x.s1) : ''}</td><td>${x.s2 ? ordinal(x.s2) : ''}</td>`}<td class=l>${badges(x)}${x.dnf ? '<span class="pill dnf">DNF</span>' : ''}</td>
         <td>${x.finPts}</td>${s.key === 'ARCA' ? '' : `<td>${x.stgPts || ''}</td>`}<td>${x.bonus || ''}</td><td class=pts>${x.total}</td></tr>`).join('')}</tbody></table></div>
-        ${(hc => hc && gainOf(hc) > 0 ? `<p class=note>🔥 <b>Hard charger:</b> ${esc(hc.driver)}, ${ordinal(hc.start)} to ${ordinal(hc.finish)} (${pm(gainOf(hc))} positions).</p>` : '')(hardCharger(id))}
+        ${hcText(id) ? `<p class=note>🔥 Hard charger (+2 pts): ${hcText(id)}</p>` : ''}
         ${rest.length ? `<p class=note><b>No finish recorded (0 pts):</b> ${rest.map(x => esc(x.driver) + (x.pole || x.fl ? ' (' + [x.pole ? 'pole' : '', x.fl ? 'fast lap' : ''].filter(Boolean).join(', ') + ')' : '')).join(', ')}.</p>` : ''}`;
     } else if (r.done) {
       body = `<div class=statrow><div class=stat><b>${esc(r.winner || '–')}</b><span>Winner</span></div><div class=stat><b>${esc(r.pole || '–')}</b><span>Pole</span></div><div class=stat><b>${esc(r.fl || '–')}</b><span>Fastest lap</span></div></div>
@@ -276,7 +298,7 @@
       body = `<div class=empty>Green flag ${esc(r.date || s.night)} at ${esc(L.raceTime)} (qualifying ${esc(L.qualTime)}). Results show up here as soon as they're saved in the league sheet.</div>`;
     }
     return `<div class=racehd>${chip(s.key)}${/chase/i.test(r.phase) ? '<span class="pill in">Chase</span>' : ''}<span class=pill>Week ${r.week}</span></div>` +
-      head(`${esc(s.name)} · ${r.done ? 'Final' : 'Upcoming'}`, esc(r.track), r.done && r.winner ? `🏆 <b>${esc(r.winner)}</b> takes the checkered flag.` : '') + body +
+      head(`${esc(s.name)} · ${r.done ? 'Final' : 'Upcoming'}`, esc(r.track), r.done && r.winner ? `🏆 <b>${esc(r.winner)}</b> takes the checkered flag.` : '') + (qualSec ? `<h2 class=sec>Results</h2>` : '') + body + qualSec +
       `<p class=note style="margin-top:18px"><a href="#/schedule/${s.slug}" style="color:var(--blue2)">‹ ${esc(s.short)} schedule</a></p>`;
   }
 
@@ -312,7 +334,7 @@
       const s = ser(r.series), co = chaseOn(r.series);
       return `<div class=scard style="--sc:${s.color}"><div class=top><div>${chip(r.series)} ${r.chase && s.chase ? `<span class="pill in">Chase seed ${r.seed || ''}</span>` : ''}<div class=note style="margin-top:6px">${meta(r) || 'No team'}</div></div>
         <div style="display:flex;align-items:center;gap:12px">${tlogo(r.team, 'md')}<div class=big>${r.pos ? ordinal(r.pos) : '–'}<small>${co && r.chase ? 'in the Chase' : 'in points'}</small></div></div></div>
-        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.top5}</b>top 5</span><span><b>${r.top10}</b>top 10</span>${r.series !== 'ARCA' ? `<span><b>${r.stageWins}</b>stage wins</span>` : ''}<span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.starts}</b>starts</span><span><b>${fmtAvg(r.avg)}</b>avg finish</span>${r.gainRaces ? `<span><b>${pm(r.gained)}</b>positions gained</span>${r.best != null ? `<span><b>${pm(r.best)}</b>best charge</span>` : ''}` : ''}<span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
+        <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.top5}</b>top 5</span><span><b>${r.top10}</b>top 10</span>${r.series !== 'ARCA' ? `<span><b>${r.stageWins}</b>stage wins</span>` : ''}<span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.starts}</b>starts</span><span><b>${fmtAvg(r.avg)}</b>avg finish</span>${r.gainRaces ? `<span><b>${pm(r.gained)}</b>positions gained</span>${r.best != null ? `<span><b>${pm(r.best)}</b>best charge</span>` : ''}` : ''}${r.qStarts ? `<span><b>${fmtAvg(r.avgStart)}</b>avg start</span><span><b>${r.front}</b>front-row starts</span>` : ''}${r.bestQual ? `<span><b>${fmtLap(r.bestQual)}</b>best qual lap</span>` : ''}${r.hcWins ? `<span><b>${r.hcWins}</b>hard charger 🔥</span>` : ''}<span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
     }).join('');
     const log = res.length ? `<div class=tblwrap><table class=st><thead><tr><th class=l>Race</th><th class=l>Track</th><th>Start</th><th>Finish</th><th class=l></th><th>Points</th></tr></thead><tbody>
       ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td>${r.start || '–'}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>

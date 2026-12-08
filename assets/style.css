@@ -164,6 +164,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px}
 .pill.win{border-color:var(--gold);color:var(--gold)}
 .pill.pole{border-color:#6ad2ff;color:#6ad2ff}
 .pill.fl{border-color:#c77dff;color:#c77dff}
+.pill.hc{border-color:#ff8a3d;color:#ff8a3d}
 .pill.dnf{border-color:#5a2730;color:#ff8d97}
 .note{color:var(--mut);font-size:13px;margin-top:10px}
 .legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--mut);font-size:12.5px;margin-top:10px;align-items:center}
