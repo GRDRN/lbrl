@@ -406,7 +406,50 @@
       (ARTICLES.length ? `<div class=news3>${ARTICLES.map(newsCard).join('')}</div>` : '<div class=empty>No stories yet.</div>');
   }
 
-  function history() {
+  /* Week-by-week standings. Totals for a week are known when every race up to it has full results,
+     or the week is on/after the docs week (then we work back from today's totals). */
+  function progression(k) {
+    const s = ser(k), rows = D.R.filter(r => r.series === k);
+    const res = D.RES.filter(x => x.series === k && x.week);
+    const weeks = D.SCH.filter(x => x.series === k && x.done).map(x => x.week);
+    const full = new Set(D.SCH.filter(x => x.series === k && x.done && fullResults(x.race)).map(x => x.week));
+    const docsWeek = s.docsWeek || 0;
+    const chaseStart = Math.min(...D.SCH.filter(x => x.series === k && /chase/i.test(x.phase || '')).map(x => x.week));
+    const known = weeks.filter(w => w >= docsWeek || weeks.filter(v => v <= w).every(v => full.has(v)));
+    const sumR = (d, f) => res.filter(x => x.driver === d && f(x)).reduce((a, x) => a + x.total, 0);
+    const cols = known.map(w => {
+      const isChase = s.chase && w >= chaseStart;
+      const vals = rows.map(r => {
+        const season = w >= docsWeek ? r.pts - sumR(r.driver, x => x.week > w) : sumR(r.driver, x => x.week <= w);
+        const inChase = isChase && r.chase && r.chasePts != null;
+        const chase = inChase ? r.chasePts - sumR(r.driver, x => x.week > w && /chase/i.test(x.phase || '')) : null;
+        return { r, pts: inChase ? chase : season, inChase, season };
+      }).filter(v => v.pts > 0 || v.inChase);
+      vals.sort((a, b) => (b.inChase - a.inChase) || b.pts - a.pts || (a.r.pos || 999) - (b.r.pos || 999));
+      const pos = {}; vals.forEach((v, i) => { pos[v.r.driver] = { pos: i + 1, pts: v.pts, chase: v.inChase }; });
+      return { w, isChase, pos };
+    });
+    return { cols, weeks, known, chaseStart };
+  }
+  function weekByWeek(k) {
+    const s = ser(k), P = progression(k);
+    if (!P.cols.length) return `<div class=empty>No ${esc(s.short)} weeks are in the books yet.</div>`;
+    const last = P.cols[P.cols.length - 1];
+    const drivers = Object.keys(last.pos).sort((a, b) => last.pos[a].pos - last.pos[b].pos);
+    const row = d => D.R.find(r => r.series === k && r.driver === d);
+    const skipped = P.weeks.filter(w => !P.known.includes(w));
+    const cell = (c, i, d) => {
+      const me = c.pos[d]; if (!me) return '<td class=wk>–</td>';
+      const prev = i > 0 && P.cols[i - 1].pos[d], mv = prev && !(c.isChase && !P.cols[i - 1].isChase) ? prev.pos - me.pos : 0;
+      return `<td class="wk${me.pos === 1 ? ' ldr' : ''}" title="${me.pts} ${me.chase ? 'chase ' : ''}pts"><b>${me.pos}</b>${mv ? `<i class="${mv > 0 ? 'up' : 'dn'}">${mv > 0 ? '▲' : '▼'}${Math.abs(mv)}</i>` : ''}<small>${me.pts}</small></td>`;
+    };
+    return `<div class=tblwrap><table class="st wbw"><thead><tr><th class="l sticky">Driver</th>${P.cols.map((c, i) => `<th class="${c.isChase ? 'ch' : ''}">${c.isChase && i === P.cols.findIndex(x => x.isChase) ? '<span class=chm>Chase</span>' : ''}Wk ${c.w}</th>`).join('')}</tr></thead><tbody>
+      ${drivers.map(d => `<tr><td class="l sticky">${dlink(d, '', row(d))}</td>${P.cols.map((c, i) => cell(c, i, d)).join('')}</tr>`).join('')}</tbody></table></div>
+      <p class=note>Each box is the driver's place in the standings after that week, with points underneath and ▲▼ for spots gained or lost.${s.chase ? ' From the first Chase week on, Chase drivers are ranked on Chase points (reset to 1050).' : ''}${skipped.length ? ` Week${skipped.length > 1 ? 's' : ''} ${skipped.join(', ')} ${skipped.length > 1 ? "aren't" : "isn't"} shown because those races don't have full finishing orders in the sheet yet, so the standings after them can't be worked out.` : ''}</p>`;
+  }
+  function history(arg) {
+    const hs = SER.find(s => s.slug === arg) || SER[0];
+    const wbw = `<h2 class=sec id=wbw>Season 2 week by week</h2>${seriesTabs('history', hs.key)}${weekByWeek(hs.key)}`;
     const H = HISTORY || [];
     const bySeason = {};
     H.forEach(x => (bySeason[x.season || 'Unknown season'] = bySeason[x.season || 'Unknown season'] || []).push(x));
@@ -417,8 +460,8 @@
         ${list.map(x => `<tr><td class=l>${x.series ? (ser(x.series) ? chip(x.series) : esc(x.series)) : 'League'}</td><td class=l><b style="color:#fff">${esc(x.award)}</b></td>
         <td class=l>${allDrivers().includes(x.driver) ? `<a href="#/driver/${encodeURIComponent(x.driver)}" style="color:#fff;font-weight:600">${esc(x.driver)}</a>` : esc(x.driver)}</td><td class=l>${x.team ? tlogo(x.team) + ' ' + esc(x.team) : ''}</td><td class=l style="white-space:normal;color:var(--mut)">${esc(x.notes)}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('');
-    return head('Hall of fame', 'History', 'Champions and Awards Night winners from every LBRL season. This page reads the league sheet, so new entries show up on their own.') +
-      (blocks || `<div class=empty><b style="color:#fff">The record books are being written.</b><br>Season 1 champions and Awards Night winners will appear here as soon as they're added to the sheet. Season 2 is still racing: watch the Chase.</div>`) +
+    return head('Hall of fame', 'History', 'Season 2 standings week by week, plus champions and Awards Night winners from every LBRL season. This page reads the league sheet, so new entries show up on their own.') +
+      wbw + (blocks || `<div class=empty><b style="color:#fff">The record books are being written.</b><br>Season 1 champions and Awards Night winners will appear here as soon as they're added to the sheet. Season 2 is still racing: watch the Chase.</div>`) +
       `<h2 class=sec>Awards Night</h2><div class=awardart><img src="assets/img/awards-most-underrated.jpg?v=1" alt="LBRL Awards Night: Most Underrated Driver" loading=lazy><img src="assets/img/season3-team-alliance.jpg?v=1" alt="LBRL Season 3 Team Alliance" loading=lazy></div>`;
   }
 
@@ -428,10 +471,10 @@
     const { page, arg } = parseHash();
     if (page === 'history' && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
-    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history };
+    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg) };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
-    if (keepScroll !== true) window.scrollTo(0, 0);
+    if (keepScroll !== true) { const t = page === 'history' && arg && document.getElementById('wbw'); t ? t.scrollIntoView() : window.scrollTo(0, 0); }
     const sel = document.querySelector('nav a.on'); if (sel && sel.scrollIntoView && window.innerWidth < 860) sel.scrollIntoView({ inline: 'center', block: 'nearest' });
   }
   function status() {

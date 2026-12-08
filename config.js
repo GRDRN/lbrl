@@ -17,11 +17,12 @@ window.LEAGUE = {
 };
 
 // The four series, in the order they race each week.
+// docsWeek = last week the Season 2 docs cover (their totals fill in races without full results).
 window.SERIES = [
-  { key: "Trucks",   slug: "trucks",  name: "Truck Series",   short: "Trucks",   night: "Monday",   color: "#ff7a1a", chase: true },
-  { key: "ARCA",     slug: "arca",    name: "ARCA Series",    short: "ARCA",     night: "Thursday", color: "#19c6b4", chase: false },
-  { key: "O'Reilly", slug: "oreilly", name: "O'Reilly Series", short: "O'Reilly", night: "Friday",   color: "#3fcf5e", chase: true },
-  { key: "Cup",      slug: "cup",     name: "Cup Series",     short: "Cup",      night: "Saturday", color: "#3d8bff", chase: true }
+  { key: "Trucks",   slug: "trucks",  name: "Truck Series",   short: "Trucks",   night: "Monday",   color: "#ff7a1a", chase: true, docsWeek: 11 },
+  { key: "ARCA",     slug: "arca",    name: "ARCA Series",    short: "ARCA",     night: "Thursday", color: "#19c6b4", chase: false, docsWeek: 11 },
+  { key: "O'Reilly", slug: "oreilly", name: "O'Reilly Series", short: "O'Reilly", night: "Friday",   color: "#3fcf5e", chase: true, docsWeek: 10 },
+  { key: "Cup",      slug: "cup",     name: "Cup Series",     short: "Cup",      night: "Saturday", color: "#3d8bff", chase: true, docsWeek: 10 }
 ];
 
 // Teams: logo files live in assets/logos/. Names must match the sheet's Team column.

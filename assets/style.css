@@ -295,3 +295,13 @@ footer{border-top:1px solid var(--line2);background:#03050a}
 .car.big{grid-column:span 2;grid-row:span 2}.car.big img{height:calc(340px + 34px)}
 .car span{display:block;padding:7px 10px;font:700 12.5px var(--H);letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
 @media(max-width:800px){.cars{grid-template-columns:1fr 1fr}.car.big{grid-column:1/-1;grid-row:auto}.car.big img{height:auto;max-height:420px;object-fit:contain;background:#000}.cbio{padding:18px 16px}}
+/* week by week standings */
+.wbw td.wk{min-width:54px;line-height:1.1;padding:8px 6px}
+.wbw td.wk b{font:800 18px var(--H);color:#fff;display:block}
+.wbw td.wk small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.wbw td.wk i{font-style:normal;font-size:10px;font-weight:700;display:block}
+.wbw td.wk i.up{color:#3fcf5e}.wbw td.wk i.dn{color:#ff5a5a}
+.wbw td.wk.ldr b{color:#ffd166}
+.wbw th.ch{color:var(--blue2)}
+.wbw th .chm{display:block;font-size:9px;letter-spacing:1.5px;color:var(--blue2)}
+#wbw{scroll-margin-top:100px}
