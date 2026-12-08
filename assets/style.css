@@ -281,3 +281,16 @@ footer{border-top:1px solid var(--line2);background:#03050a}
   .st td.pos{width:30px;font-size:18px}
   .drv .n{font-size:16.5px}
 }
+
+/* driver write-ups + car gallery */
+.cbio{background:linear-gradient(160deg,#0e1628,#070a12);border:1px solid var(--line2);border-left:3px solid var(--blue);padding:22px 26px;margin:22px 0 6px}
+.cbio h2{font:900 italic clamp(26px,3.6vw,36px)/1 var(--H);text-transform:uppercase;color:#fff;margin:8px 0 12px}
+.cbio p{color:#d4dae5;font-size:15.5px;line-height:1.7;margin:0 0 12px;max-width:880px}
+.cstyle{border-left:3px solid var(--blue2);background:rgba(31,107,255,.08);padding:10px 14px;color:#d4dae5;font-size:14px;line-height:1.6;margin-top:8px;max-width:880px}
+.cstyle b{color:var(--blue2)}
+.cars{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.car{display:block;background:var(--card);border:1px solid var(--line);overflow:hidden}
+.car img{display:block;width:100%;height:170px;object-fit:cover}
+.car.big{grid-column:span 2;grid-row:span 2}.car.big img{height:calc(340px + 34px)}
+.car span{display:block;padding:7px 10px;font:700 12.5px var(--H);letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+@media(max-width:800px){.cars{grid-template-columns:1fr 1fr}.car.big{grid-column:1/-1;grid-row:auto}.car.big img{height:auto;max-height:420px;object-fit:contain;background:#000}.cbio{padding:18px 16px}}

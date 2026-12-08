@@ -1,0 +1,442 @@
+{
+ "BigKountry2040": [
+  {
+   "file": "assets/cars/bigkountry2040_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/bigkountry2040_throwback-arca-menards-series_2026-10-19.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/bigkountry2040_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/bigkountry2040_throwback-cup-series_2026-10-19.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/bigkountry2040_throwback-o-reilly-series_2026-10-19.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "Billybadboy9010": [
+  {
+   "file": "assets/cars/billybadboy9010_throwback-cup-series_2026-10-25.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-25",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "Brad53": [
+  {
+   "file": "assets/cars/brad53_car-of-the-week_2026-11-19.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-19",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/brad53_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/brad53_throwback-cup-series_2026-10-19.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "Dano351": [
+  {
+   "file": "assets/cars/dano351_car-of-the-week_2026-11-12.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-12",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/dano351_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/dano351_throwback-cup-series_2026-10-25.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-25",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/dano351_throwback-o-reilly-series_2026-10-25.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-25",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "FreeTisMs": [
+  {
+   "file": "assets/cars/freetisms_car-of-the-week_2026-11-18.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-18",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/freetisms_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  }
+ ],
+ "FuriousStone16": [
+  {
+   "file": "assets/cars/furiousstone16_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  }
+ ],
+ "GWD-90": [
+  {
+   "file": "assets/cars/gwd-90_car-of-the-week_2026-11-19.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-19",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/gwd-90_draft-card_2026-12-03.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-03",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/gwd-90_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/gwd-90_throwback-cup-series_2026-10-19.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/gwd-90_throwback-o-reilly-series_2026-10-19.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "HitEmUpGunzZ": [
+  {
+   "file": "assets/cars/hitemupgunzz_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/hitemupgunzz_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  }
+ ],
+ "JavierTheImpaler": [
+  {
+   "file": "assets/cars/javiertheimpaler_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  }
+ ],
+ "Jr_MasterTater": [
+  {
+   "file": "assets/cars/jr_mastertater_car-of-the-week_2026-11-19.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-19",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/jr_mastertater_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/jr_mastertater_throwback-cup-series_2026-11-14.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-11-14",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "Killa_K_Sho": [
+  {
+   "file": "assets/cars/killa_k_sho_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/killa_k_sho_throwback-arca-menards-series_2026-10-22.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/killa_k_sho_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/killa_k_sho_throwback-cup-series_2026-10-22.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/killa_k_sho_throwback-o-reilly-series_2026-10-22.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "Knighttrain41": [
+  {
+   "file": "assets/cars/knighttrain41_car-of-the-week_2026-11-14.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-14",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/knighttrain41_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/knighttrain41_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/knighttrain41_throwback-cup-series_2026-10-19.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "NWR_HellcatFin73": [
+  {
+   "file": "assets/cars/nwr_hellcatfin73_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/nwr_hellcatfin73_throwback-cup-series_2026-10-22.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "Nichols-N-Dimez": [
+  {
+   "file": "assets/cars/nichols-n-dimez_throwback-arca-menards-series_2026-10-22.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/nichols-n-dimez_throwback-cup-series_2026-10-19.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/nichols-n-dimez_throwback-o-reilly-series_2026-10-25.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-25",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "Tk_Shiesty": [
+  {
+   "file": "assets/cars/tk_shiesty_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/tk_shiesty_throwback-arca-menards-series_2026-10-22.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/tk_shiesty_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/tk_shiesty_throwback-cup-series_2026-10-19.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/tk_shiesty_throwback-o-reilly-series_2026-10-19.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "Uncbby": [
+  {
+   "file": "assets/cars/uncbby_throwback-arca-menards-series_2026-10-22.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/uncbby_throwback-cup-series_2026-10-22.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "Xdeedle84x": [
+  {
+   "file": "assets/cars/xdeedle84x_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/xdeedle84x_throwback-cup-series_2026-10-20.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-20",
+   "label": "Throwback Week: Cup Series"
+  }
+ ],
+ "ZenEthusiast": [
+  {
+   "file": "assets/cars/zenethusiast_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  }
+ ],
+ "b0ngr1p911": [
+  {
+   "file": "assets/cars/b0ngr1p911_throwback-arca-menards-series_2026-10-23.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-23",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/b0ngr1p911_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/b0ngr1p911_throwback-cup-series_2026-10-23.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-23",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/b0ngr1p911_throwback-o-reilly-series_2026-10-23.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-23",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "ofcitslogan": [
+  {
+   "file": "assets/cars/ofcitslogan_car-of-the-week_2026-11-20.jpg",
+   "kind": "car-of-the-week",
+   "date": "2026-11-20",
+   "label": "Car of the Week"
+  },
+  {
+   "file": "assets/cars/ofcitslogan_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/ofcitslogan_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/ofcitslogan_throwback-cup-series_2026-10-20.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-20",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/ofcitslogan_throwback-o-reilly-series_2026-10-22.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "xShefxBoyardeeX": [
+  {
+   "file": "assets/cars/xshefxboyardeex_draft-card_2026-12-02.jpg",
+   "kind": "draft-card",
+   "date": "2026-12-02",
+   "label": "Season 3 driver draft card"
+  },
+  {
+   "file": "assets/cars/xshefxboyardeex_throwback-arca-menards-series_2026-10-22.jpg",
+   "kind": "throwback-arca-menards-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: ARCA Menards Series"
+  },
+  {
+   "file": "assets/cars/xshefxboyardeex_throwback-craftsman-truck-series_2026-10-19.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: Craftsman Truck Series"
+  },
+  {
+   "file": "assets/cars/xshefxboyardeex_throwback-cup-series_2026-10-22.jpg",
+   "kind": "throwback-cup-series",
+   "date": "2026-10-22",
+   "label": "Throwback Week: Cup Series"
+  },
+  {
+   "file": "assets/cars/xshefxboyardeex_throwback-o-reilly-series_2026-10-19.jpg",
+   "kind": "throwback-o-reilly-series",
+   "date": "2026-10-19",
+   "label": "Throwback Week: O'Reilly Series"
+  }
+ ],
+ "Routine- Jett 93": [
+  {
+   "file": "assets/cars/routine-jett93_throwback-craftsman-truck-series_2026-11-02.jpg",
+   "kind": "throwback-craftsman-truck-series",
+   "date": "2026-11-02",
+   "label": "Throwback Week: Craftsman Truck Series"
+  }
+ ]
+}
