@@ -305,3 +305,14 @@ footer{border-top:1px solid var(--line2);background:#03050a}
 .wbw th.ch{color:var(--blue2)}
 .wbw th .chm{display:block;font-size:9px;letter-spacing:1.5px;color:var(--blue2)}
 #wbw{scroll-margin-top:100px}
+.roty{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.roty .rh{font:800 18px var(--H);letter-spacing:1.5px;text-transform:uppercase;color:var(--chrome);margin:0 0 8px}
+@media (max-width:860px){.roty{grid-template-columns:1fr}}
+.pill.rk{border-color:#7ee081;color:#7ee081}
+.s3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.s3card{background:var(--card);border:1px solid var(--line2);overflow:hidden}
+.s3card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#000}
+.s3b{padding:12px 14px 14px}
+.s3n{font:800 20px var(--H);letter-spacing:.5px;text-transform:uppercase;color:#fff}
+.s3n small{font-size:13px;color:var(--mut)}
+.s3m{color:var(--mut);font-size:14px;margin-top:4px}.s3m a{color:var(--blue2);font-weight:600}

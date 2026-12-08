@@ -12,6 +12,8 @@ window.LEAGUE = {
   // Points at the tracker's "Awards & History" tab for now. To use a separate archive sheet later,
   // paste its link in "sheet" and its tab number in "gid".
   history: { sheet: "", gid: 8 },
+  // "LBRL Archive" sheet: past seasons. Standings tab (one row per finishing spot) and Awards tab.
+  archive: { sheet: "https://docs.google.com/spreadsheets/d/1JujJ3f2Yn-Z-QNCdFZRNrY50u5O4gnkXtagbNga3Bns/edit", standings: 1, awards: 3 },
   raceTime: "8:00 PM ET",
   qualTime: "7:55 PM ET"
 };
@@ -31,3 +33,7 @@ window.TEAMS = {
   "Kamikaze Motorsports": { slug: "kamikaze-motorsports", logo: "assets/logos/kamikaze-motorsports.png", color: "#e8202a" },
   "Wake & Bake":          { slug: "wake-and-bake",        logo: "assets/logos/wake-and-bake.png",        color: "#7dff3a" }
 };
+
+// Rookie of the Year scoring (Hunter's rules, 8 Dec 2026). Each race the best-finishing rookie gets `top`,
+// the next rookie `drop` less, never below `min`. Bonuses stack on the overall finish.
+window.ROOKIE = { top: 10, drop: 1, min: 1, win: 10, top5: 5, top10: 2 };

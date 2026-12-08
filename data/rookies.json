@@ -1,9 +1,133 @@
 {
-  "source": "Season 2 rookie points standings docs (last updated Dec 6, 2026)",
-  "series": {
-    "Trucks":   [["Killa_K_Sho",129],["FuriousStone16",118],["Y2JTolbert",111],["Xdeedle84x",98],["Routine- Jett 93",73],["bigdawgty#26",11],["YK",11],["Boogieman3am",6]],
-    "ARCA":     [["Y2JTolbert",127],["Uncbby",91],["Routine- Jett 93",61],["Killa_K_Sho",56],["YK",51],["Xdeedle84x",32],["Plywood",23],["bigdawgty#26",6]],
-    "O'Reilly": [["Y2JTolbert",106],["Billybadboy9010",66],["Routine- Jett 93",38],["FuriousStone16",17],["YK",17],["Boogieman3am",11]],
-    "Cup":      [["Dripps4",121],["Killa_K_Sho",117],["Xdeedle84x",97],["Uncbby",75],["Y2JTolbert",58],["Routine- Jett 93",32],["Billybadboy9010",21],["Boogieman3am",7]]
-  }
+ "note": "Season 2 rookies per series, with the rookie points from the league's rookie standings docs (Dec 6, 2026). The site adds rookie points for every race after each series' docs week (config.js SERIES docsWeek).",
+ "docs": {
+  "Trucks": [
+   [
+    "Killa_K_Sho",
+    129
+   ],
+   [
+    "FuriousStone16",
+    118
+   ],
+   [
+    "Y2JTolbert",
+    111
+   ],
+   [
+    "Xdeedle84x",
+    98
+   ],
+   [
+    "Routine- Jett 93",
+    73
+   ],
+   [
+    "bigdawgty#26",
+    11
+   ],
+   [
+    "YK",
+    11
+   ],
+   [
+    "Boogieman3am",
+    6
+   ]
+  ],
+  "ARCA": [
+   [
+    "Y2JTolbert",
+    127
+   ],
+   [
+    "Uncbby",
+    91
+   ],
+   [
+    "Routine- Jett 93",
+    61
+   ],
+   [
+    "Killa_K_Sho",
+    56
+   ],
+   [
+    "YK",
+    51
+   ],
+   [
+    "Xdeedle84x",
+    32
+   ],
+   [
+    "Plywood",
+    23
+   ],
+   [
+    "bigdawgty#26",
+    6
+   ]
+  ],
+  "O'Reilly": [
+   [
+    "Y2JTolbert",
+    106
+   ],
+   [
+    "Billybadboy9010",
+    66
+   ],
+   [
+    "Routine- Jett 93",
+    38
+   ],
+   [
+    "FuriousStone16",
+    17
+   ],
+   [
+    "YK",
+    17
+   ],
+   [
+    "Boogieman3am",
+    11
+   ]
+  ],
+  "Cup": [
+   [
+    "Dripps4",
+    121
+   ],
+   [
+    "Killa_K_Sho",
+    117
+   ],
+   [
+    "Xdeedle84x",
+    97
+   ],
+   [
+    "Uncbby",
+    75
+   ],
+   [
+    "Y2JTolbert",
+    58
+   ],
+   [
+    "Routine- Jett 93",
+    32
+   ],
+   [
+    "Billybadboy9010",
+    21
+   ],
+   [
+    "Boogieman3am",
+    7
+   ]
+  ]
+ }
 }

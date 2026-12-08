@@ -11,7 +11,7 @@
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
   const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null;
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null;
 
   /* ---------- data ---------- */
   function parseCSV(txt) {
@@ -97,6 +97,13 @@
         return { season: g('season'), series: g('series'), award: g('award'), driver: g('winner') || g('driver'), team: g('team'), notes: g('notes') };
       }).filter(x => x.award && x.driver);
     } catch (e) { HISTORY = HISTORY || []; }
+    const A = L.archive;
+    if (A && A.sheet) {
+      const id = sheetIdOf(A.sheet);
+      const [st, aw] = await Promise.all([fetchTab(id, A.standings).then(objects).catch(() => []), fetchTab(id, A.awards).then(objects).catch(() => [])]);
+      ARCH = st.filter(o => o.Season && o.Series && o.Pos).map(o => ({ season: String(o.Season), series: o.Series, then: o['Series Name Then'] || o.Series, pos: num(o.Pos), shown: o['Name Shown'], driver: o.Driver || o['Name Shown'], check: o['Name Check'] || '', car: String(o['Car #'] || '').replace(/^#/, ''), make: o.Make, pts: num(o.Points), seed: num(o['Chase Seed']), wins: num(o.Wins) }));
+      aw.forEach(o => { const g = k => { const key = Object.keys(o).find(x => x.toLowerCase() === k); return key ? o[key] : ''; }; if (g('award') && (g('winner') || g('driver'))) HISTORY.push({ season: g('season'), series: g('series'), award: g('award'), driver: g('winner') || g('driver'), team: g('team'), notes: g('notes') }); });
+    } else ARCH = [];
   }
   async function loadArticles() {
     try {
@@ -235,13 +242,34 @@
     return `<div class=tabs>${SER.map(s => `<a href="#/${base}/${s.slug}" class="${s.key === cur ? 'on' : ''}" style="--sc:${s.color}">${esc(s.short)}</a>`).join('')}</div>`;
   }
 
+  /* Rookie points: docs total (covers races up to the series' docsWeek) + points from every later race with full results. */
+  function rookieTable(k) {
+    const docs = (ROOKIES && ROOKIES.docs && ROOKIES.docs[k]) || [];
+    if (!docs.length) return [];
+    const RS = window.ROOKIE || { top: 10, drop: 1, min: 1, win: 10, top5: 5, top10: 2 };
+    const names = docs.map(x => x[0]), dw = ser(k).docsWeek || 0;
+    const tot = Object.fromEntries(docs.map(([d, p]) => [d, { driver: d, docs: p, added: 0, races: 0, best: null }]));
+    D.SCH.filter(x => x.series === k && x.done && x.week > dw && fullResults(x.race)).forEach(x => {
+      resultsOf(x.race).filter(r => r.finish && names.includes(r.driver)).sort((a, b) => a.finish - b.finish).forEach((r, i) => {
+        const p = Math.max(RS.min, RS.top - RS.drop * i) + (r.finish === 1 ? RS.win : 0) + (r.finish <= 5 ? RS.top5 : 0) + (r.finish <= 10 ? RS.top10 : 0);
+        const t = tot[r.driver]; t.added += p; t.races++;
+      });
+    });
+    return Object.values(tot).map(t => ({ ...t, pts: t.docs + t.added })).sort((a, b) => b.pts - a.pts || b.docs - a.docs);
+  }
+  const isRookie = (k, d) => !!(ROOKIES && ROOKIES.docs && (ROOKIES.docs[k] || []).some(x => x[0] === d));
   function rookieBlock(k) {
-    const list = ROOKIES && ROOKIES.series && ROOKIES.series[k];
-    if (!list || !list.length) return '';
-    const top = list[0][1];
-    return `<h2 class=sec>Rookie of the Year race</h2><div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Rookie</th><th>Rookie pts</th><th>Behind</th><th>Season pts</th></tr></thead><tbody>
-      ${list.map(([d, p], i) => { const r = D.R.find(x => x.series === k && x.driver === d); return `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${i + 1}</td><td class="l sticky">${dlink(d, r ? meta(r) : '', r)}</td><td class=pts>${p}</td><td>${i ? top - p : '–'}</td><td>${r ? r.pts : '–'}</td></tr>`; }).join('')}</tbody></table></div>
-      <p class=note>🔰 Rookie points come from the league's ${esc(ROOKIES.source || 'rookie standings docs')}, so they don't update with new races yet.</p>`;
+    const list = rookieTable(k);
+    if (!list.length) return '';
+    const top = list[0].pts, RS = window.ROOKIE || {};
+    const all = {};
+    SER.forEach(s => rookieTable(s.key).forEach(t => { const a = all[t.driver] = all[t.driver] || { driver: t.driver, pts: 0, series: [] }; a.pts += t.pts; a.series.push(s.key); }));
+    const league = Object.values(all).sort((a, b) => b.pts - a.pts), ltop = league[0].pts;
+    const rk = (list, cols) => `<div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Rookie</th>${cols.h}</tr></thead><tbody>${list.map((t, i) => `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${i + 1}</td>${cols.r(t, i)}</tr>`).join('')}</tbody></table></div>`;
+    const anyRow = d => D.R.filter(r => r.driver === d).sort((a, b) => b.pts - a.pts)[0];
+    return `<h2 class=sec>🔰 Rookie of the Year race</h2><div class=roty><div><h3 class=rh>${esc(ser(k).short)}</h3>${rk(list, { h: '<th>Rookie pts</th><th>Behind</th>', r: (t, i) => { const r = D.R.find(x => x.series === k && x.driver === t.driver); return `<td class="l sticky">${dlink(t.driver, r ? meta(r) : '', r)}</td><td class=pts>${t.pts}</td><td>${i ? top - t.pts : '–'}</td>`; } })}</div>
+      <div><h3 class=rh>League (all series)</h3>${rk(league, { h: '<th>Rookie pts</th><th>Behind</th>', r: (t, i) => `<td class="l sticky">${dlink(t.driver, t.series.map(x => ser(x).short).join(' · '), anyRow(t.driver))}</td><td class=pts>${t.pts}</td><td>${i ? ltop - t.pts : '–'}</td>` })}</div></div>
+      <p class=note>Each race the best-finishing rookie scores ${RS.top}, the next rookie ${RS.drop} less and so on (minimum ${RS.min}). Bonuses stack on the overall finish: +${RS.win} for a win, +${RS.top5} for a top 5, +${RS.top10} for a top 10. Races through Week ${ser(k).docsWeek} come from the league's rookie standings docs; every race after that is scored here automatically. League Rookie of the Year adds up a rookie's points from all four series.</p>`;
   }
   function standings(arg) {
     const s = ser(arg) || SER[SER.length - 1], rows = rowsFor(s.key), co = chaseOn(s.key);
@@ -340,7 +368,7 @@
     const res = D.RES.filter(r => r.driver === name).map(r => ({ ...r, s: raceOf(r.race) })).filter(r => r.s).sort((a, b) => SER.findIndex(s => s.key === a.series) - SER.findIndex(s => s.key === b.series) || a.week - b.week);
     const cards = rows.filter(r => r.pts || r.starts || rows.length === 1).sort((a, b) => SER.findIndex(s => s.key === a.series) - SER.findIndex(s => s.key === b.series)).map(r => {
       const s = ser(r.series), co = chaseOn(r.series);
-      return `<div class=scard style="--sc:${s.color}"><div class=top><div>${chip(r.series)} ${r.chase && s.chase ? `<span class="pill in">Chase seed ${r.seed || ''}</span>` : ''}<div class=note style="margin-top:6px">${meta(r) || 'No team'}</div></div>
+      return `<div class=scard style="--sc:${s.color}"><div class=top><div>${chip(r.series)} ${r.chase && s.chase ? `<span class="pill in">Chase seed ${r.seed || ''}</span>` : ''}${isRookie(r.series, r.driver) ? ' <span class="pill rk">🔰 Rookie</span>' : ''}<div class=note style="margin-top:6px">${meta(r) || 'No team'}</div></div>
         <div style="display:flex;align-items:center;gap:12px">${tlogo(r.team, 'md')}<div class=big>${r.pos ? ordinal(r.pos) : '–'}<small>${co && r.chase ? 'in the Chase' : 'in points'}</small></div></div></div>
         <div class=kv><span><b>${shown(r)}</b>${co && r.chase ? 'chase pts' : 'pts'}</span>${co && r.chase ? `<span><b>${r.pts}</b>season pts</span>` : ''}<span><b>${r.behind || 0}</b>behind</span><span><b>${r.wins}</b>wins</span><span><b>${r.top5}</b>top 5</span><span><b>${r.top10}</b>top 10</span>${r.series !== 'ARCA' ? `<span><b>${r.stageWins}</b>stage wins</span>` : ''}<span><b>${r.poles}</b>poles</span><span><b>${r.fl}</b>fast laps</span><span><b>${r.starts}</b>starts</span><span><b>${fmtAvg(r.avg)}</b>avg finish</span>${r.gainRaces ? `<span><b>${pm(r.gained)}</b>positions gained</span>${r.best != null ? `<span><b>${pm(r.best)}</b>best charge</span>` : ''}` : ''}${r.qStarts ? `<span><b>${fmtAvg(r.avgStart)}</b>avg start</span><span><b>${r.front}</b>front-row starts</span>` : ''}${r.bestQual ? `<span><b>${fmtLap(r.bestQual)}</b>best qual lap</span>` : ''}${r.hcWins ? `<span><b>${r.hcWins}</b>hard charger 🔥</span>` : ''}<span><b>${r.rating || '–'}</b>rating ${stars(r.stars)}</span></div></div>`;
     }).join('');
@@ -380,7 +408,12 @@
       <div class=tot>${t.total.toLocaleString()}</div><div class=lb>Team points</div>
       <div class=sp>${SER.map(s => `<div><small>${esc(s.short)}</small>${t.bySeries[s.key]}</div>`).join('')}</div></a>`; }).join('');
     const lead = D.TMS[0], two = D.TMS[1];
-    return head(`${esc(L.season)} · Team Championship`, 'Teams', lead && two ? `<b>${esc(lead.team)}</b> leads <b>${esc(two.team)}</b> by ${(lead.total - two.total).toLocaleString()} points. Team points add up every team driver's season points in all four series.` : '') + `<div class=teams3>${cards}</div>`;
+    return head(`${esc(L.season)} · Team Championship`, 'Teams', lead && two ? `<b>${esc(lead.team)}</b> leads <b>${esc(two.team)}</b> by ${(lead.total - two.total).toLocaleString()} points. Team points add up every team driver's season points in all four series.` : '') + `<div class=teams3>${cards}</div>` + season3();
+  }
+  function season3() {
+    const T = S3 && S3.teams; if (!T || !T.length) return '';
+    return `<h2 class=sec>Season 3 teams</h2><p class=note style="margin-top:-6px">The teams lining up for Season 3, with their owners and home base.</p><div class=s3grid>${T.map(t => `<div class=s3card><img src="${t.logo}?v=1" alt="${esc(t.team)} logo" loading=lazy><div class=s3b><div class=s3n>${esc(t.team)}${t.short ? ` <small>(${esc(t.short)})</small>` : ''}</div>
+      <div class=s3m>Owner: ${allDrivers().includes(t.owner) ? `<a href="#/driver/${encodeURIComponent(t.owner)}">${esc(t.owner)}</a>` : esc(t.owner)}</div><div class=s3m>📍 ${esc(t.home)}</div></div></div>`).join('')}</div>`;
   }
   function team(sl) {
     const name = Object.keys(TM).find(k => TM[k].slug === sl) || D.TMS.map(t => t.team).find(t => slug(t) === sl);
@@ -420,7 +453,10 @@
     const s = ser(k), rows = D.R.filter(r => r.series === k);
     const res = D.RES.filter(x => x.series === k && x.week);
     const weeks = D.SCH.filter(x => x.series === k && x.done).map(x => x.week);
-    const full = new Set(D.SCH.filter(x => x.series === k && x.done && fullResults(x.race)).map(x => x.week));
+    // A week counts as fully recorded when its race has at least half the series' biggest recorded field.
+    const nFin = id => resultsOf(id).filter(r => r.finish != null).length;
+    const doneR = D.SCH.filter(x => x.series === k && x.done), maxF = Math.max(0, ...doneR.map(x => nFin(x.race)));
+    const full = new Set(doneR.filter(x => nFin(x.race) >= Math.max(5, maxF / 2)).map(x => x.week));
     const docsWeek = s.docsWeek || 0;
     const chaseStart = Math.min(...D.SCH.filter(x => x.series === k && /chase/i.test(x.phase || '')).map(x => x.week));
     const known = weeks.filter(w => w >= docsWeek || weeks.filter(v => v <= w).every(v => full.has(v)));
@@ -457,6 +493,19 @@
   }
   function history(arg) {
     const hs = SER.find(s => s.slug === arg) || SER[0];
+    const pastSeasons = [...new Set((ARCH || []).map(x => x.season))].sort((a, b) => b.localeCompare(a, undefined, { numeric: true }));
+    const pend = x => /pending/i.test(x.check) ? ' <span class=pill title="Still being confirmed">pending</span>' : '';
+    const nm = x => (allDrivers().includes(x.driver) ? `<a href="#/driver/${encodeURIComponent(x.driver)}" style="color:#fff;font-weight:700">${esc(x.driver)}</a>` : `<b style="color:#fff">${esc(x.driver)}</b>`) + pend(x);
+    const archive = pastSeasons.map(sn => {
+      const rows = ARCH.filter(x => x.season === sn);
+      const sers = SER.filter(s => rows.some(x => x.series === s.key));
+      const champs = sers.map(s => { const p1 = rows.filter(x => x.series === s.key && x.pos === 1), c = p1.some(x => !/pending/i.test(x.check)) ? p1.filter(x => !/pending/i.test(x.check)) : p1; const t = rows.find(x => x.series === s.key);
+        return `<div class=stat style="border-top:3px solid ${s.color}"><span>${esc(t.then)} champion</span><b>${c.length ? c.map(x => nm(x)).join(' / ') : '–'}</b>${c[0] && c[0].pts ? `<span>${c[0].pts.toLocaleString()} pts</span>` : ''}</div>`; }).join('');
+      const tables = sers.map(s => { const list = rows.filter(x => x.series === s.key).sort((a, b) => a.pos - b.pos); const t = list[0]; const hasSeed = list.some(x => x.seed);
+        return `<h3 class=rh style="margin-top:18px">${chip(s.key)} ${esc(t.then)}${list.length <= 3 ? ' · top ' + list.length : ' · final standings'}</h3><div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Driver</th><th>Car</th>${hasSeed ? '<th>Chase seed</th>' : ''}<th>Points</th></tr></thead><tbody>
+          ${list.map(x => `<tr class="${x.pos === 1 ? 'p1' : ''}"><td class=pos>${x.pos}</td><td class="l sticky">${nm(x)}${x.shown && x.shown.replace(/^#\d+\s*/, '') !== x.driver ? `<div class=note style="margin:0">shown as ${esc(x.shown)}</div>` : ''}</td><td>${x.car ? '#' + esc(x.car) : ''}${x.make ? ' ' + esc(x.make) : ''}</td>${hasSeed ? `<td>${x.seed || ''}</td>` : ''}<td class=pts>${x.pts != null ? x.pts.toLocaleString() : '–'}</td></tr>`).join('')}</tbody></table></div>`; }).join('');
+      return `<h2 class=sec>Season ${esc(sn)}</h2><div class=statrow>${champs}</div>${tables}`;
+    }).join('');
     const wbw = `<h2 class=sec id=wbw>Season 2 week by week</h2>${seriesTabs('history', hs.key)}${weekByWeek(hs.key)}`;
     const H = HISTORY || [];
     const bySeason = {};
@@ -469,7 +518,7 @@
         <td class=l>${allDrivers().includes(x.driver) ? `<a href="#/driver/${encodeURIComponent(x.driver)}" style="color:#fff;font-weight:600">${esc(x.driver)}</a>` : esc(x.driver)}</td><td class=l>${x.team ? tlogo(x.team) + ' ' + esc(x.team) : ''}</td><td class=l style="white-space:normal;color:var(--mut)">${esc(x.notes)}</td></tr>`).join('')}</tbody></table></div>`;
     }).join('');
     return head('Hall of fame', 'History', 'Season 2 standings week by week, plus champions and Awards Night winners from every LBRL season. This page reads the league sheet, so new entries show up on their own.') +
-      wbw + (blocks || `<div class=empty><b style="color:#fff">The record books are being written.</b><br>Season 1 champions and Awards Night winners will appear here as soon as they're added to the sheet. Season 2 is still racing: watch the Chase.</div>`) +
+      wbw + archive + (blocks || archive ? blocks : `<div class=empty><b style="color:#fff">The record books are being written.</b><br>Season 1 champions and Awards Night winners will appear here as soon as they're added to the sheet. Season 2 is still racing: watch the Chase.</div>`) +
       `<h2 class=sec>Awards Night</h2><div class=awardart><img src="assets/img/awards-most-underrated.jpg?v=1" alt="LBRL Awards Night: Most Underrated Driver" loading=lazy><img src="assets/img/season3-team-alliance.jpg?v=1" alt="LBRL Season 3 Team Alliance" loading=lazy></div>`;
   }
 
@@ -496,8 +545,8 @@
   }
   async function init() {
     const getJ = f => fetch(f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-    const [d, , bios, cars, rk] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json')]);
-    BIOS = bios; CARS = cars || {}; ROOKIES = rk;
+    const [d, , bios, cars, rk, s3] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json')]);
+    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3;
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();
