@@ -11,7 +11,7 @@
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
   const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, LAST_SYNC = null, BIOS = null, CARS = {};
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null;
 
   /* ---------- data ---------- */
   function parseCSV(txt) {
@@ -235,6 +235,14 @@
     return `<div class=tabs>${SER.map(s => `<a href="#/${base}/${s.slug}" class="${s.key === cur ? 'on' : ''}" style="--sc:${s.color}">${esc(s.short)}</a>`).join('')}</div>`;
   }
 
+  function rookieBlock(k) {
+    const list = ROOKIES && ROOKIES.series && ROOKIES.series[k];
+    if (!list || !list.length) return '';
+    const top = list[0][1];
+    return `<h2 class=sec>Rookie of the Year race</h2><div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Rookie</th><th>Rookie pts</th><th>Behind</th><th>Season pts</th></tr></thead><tbody>
+      ${list.map(([d, p], i) => { const r = D.R.find(x => x.series === k && x.driver === d); return `<tr class="${i === 0 ? 'p1' : ''}"><td class=pos>${i + 1}</td><td class="l sticky">${dlink(d, r ? meta(r) : '', r)}</td><td class=pts>${p}</td><td>${i ? top - p : '–'}</td><td>${r ? r.pts : '–'}</td></tr>`; }).join('')}</tbody></table></div>
+      <p class=note>🔰 Rookie points come from the league's ${esc(ROOKIES.source || 'rookie standings docs')}, so they don't update with new races yet.</p>`;
+  }
   function standings(arg) {
     const s = ser(arg) || SER[SER.length - 1], rows = rowsFor(s.key), co = chaseOn(s.key);
     const lastIn = co ? rows.map(r => r.chase).lastIndexOf(true) : -1;
@@ -249,7 +257,7 @@
       seriesTabs('standings', s.key) +
       `<div class=tblwrap><table class=st><thead><tr><th>Pos</th><th class="l sticky">Driver</th><th>${co ? 'Chase pts' : 'Points'}</th><th>Behind</th>${co ? '<th>Chase</th><th>Season pts</th>' : ''}<th>Wins</th><th>Top 5</th><th>Top 10</th>${stg ? '<th>Stage wins</th>' : ''}<th>Poles</th><th>Fast laps</th><th>Starts</th><th>Avg fin</th>${hcOn ? '<th title="Positions gained from start to finish">Pos +/-</th>' : ''}<th>Rating</th></tr></thead><tbody>${body}</tbody></table></div>
        <p class=note>Starts, average finish, top 5s, top 10s${stg ? ', stage wins' : ''} and positions gained count only races with full results in the league sheet. Most Season 2 races before the Chase only have the winner, pole and fastest lap recorded.</p>
-       <div class=legend>${co ? '<span><span class=cutl></span>Chase cutoff</span>' : ''}<span>Points: 40 for a win down to 2 for 20th · +5 pole · +5 fastest lap · +2 hard charger (most spots gained)${s.key === 'ARCA' ? '' : ' · stage points 10 to 1 for the top 10 in each of 2 stages'}</span><span>Rating stars come from the sheet's LBRL Rating.</span></div>`;
+       <div class=legend>${co ? '<span><span class=cutl></span>Chase cutoff</span>' : ''}<span>Points: 40 for a win down to 2 for 20th · +5 pole · +5 fastest lap · +2 hard charger (most spots gained)${s.key === 'ARCA' ? '' : ' · stage points 10 to 1 for the top 10 in each of 2 stages'}</span><span>Rating stars come from the sheet's LBRL Rating.</span></div>${rookieBlock(s.key)}`;
   }
 
   function raceRow(r) {
@@ -488,8 +496,8 @@
   }
   async function init() {
     const getJ = f => fetch(f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-    const [d, , bios, cars] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json')]);
-    BIOS = bios; CARS = cars || {};
+    const [d, , bios, cars, rk] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json')]);
+    BIOS = bios; CARS = cars || {}; ROOKIES = rk;
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();
