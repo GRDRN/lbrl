@@ -1,6 +1,6 @@
-# Post-Race with Mike Honcho: Knighttrain41 Makes It Three Straight at IRP
+# Post-Race with Mike Honcho: Knighttrain41, Tk_Shiesty and Brad53 at IRP
 
-The LBRL's Official League Spokesman, **Mike Honcho**, caught up with the drivers after Week 12 of the Craftsman Truck Series Chase at Lucas Oil Indianapolis Raceway Park. First up: race winner **Knighttrain41**, who just made it three Truck wins in a row (Charlotte, San Diego and now IRP).
+The LBRL's Official League Spokesman, **Mike Honcho**, caught up with the drivers after Week 12 of the Craftsman Truck Series Chase at Lucas Oil Indianapolis Raceway Park. He talked to the top three: race winner **Knighttrain41**, who just made it three Truck wins in a row (Charlotte, San Diego and now IRP), runner-up **Tk_Shiesty** and third-place **Brad53**.
 
 ## The race in numbers
 
@@ -24,6 +24,26 @@ ZenEthusiast took the pole and won Stage 1. Brad53 set the fastest lap. Xdeedle8
 
 **Knighttrain41:** "With the guys at the top of the standings you can never let your guard down at all. 33 points is nothing. That could be erased quickly with stage points should I have a bad race. Talladega is coming up."
 
+## Tk_Shiesty talks to Honcho
+
+**Honcho:** "Second place tonight. Is this a result you're happy with, or do you feel like you left a win on the table?"
+
+**Tk_Shiesty:** "I definitely think I left a win on the table. I was consistently top 5 all night long and had my car feeling the best it had all day on the final run, but couldn't put the pressure on Train long enough. It faded about 10 laps too early."
+
+**Honcho:** "You're tied with Zen for fourth in the standings. Is that becoming a rivalry worth keeping an eye on?"
+
+**Tk_Shiesty:** "I don't see a rivalry with Zen. There's a lot of respect between us and we both love battling it out every week."
+
+## Brad53 talks to Honcho
+
+**Honcho:** "When the season ends, what would make you consider this year a success? A championship, multiple wins, or simply proving you belong at the top?"
+
+**Brad53:** "I mean, is anything less than a championship not a success? As long as we were consistent and at the top week in and week out and gave it all we had, then I'd say it was a success no matter where we finish. Train and G are two very tough competitors and the rest of the field is getting stronger each week. Getting a win is a real accomplishment in the league."
+
+**Honcho:** "What's your message to the two drivers sitting ahead of you in the championship standings?"
+
+**Brad53:** "Look out boys, 'cause I'm comin' for ya!"
+
 ## The Truck Chase after Week 12
 
 | Pos | Driver | Chase Pts | Behind |
@@ -36,4 +56,4 @@ ZenEthusiast took the pole and won Stage 1. Brad53 set the fastest lap. Xdeedle8
 
 Knighttrain41 is right to be nervous. Talladega is next in Week 13, then the title gets settled at Michigan in Week 14. A wreck at the superspeedway could flip the whole thing.
 
-*More interviews from Mike Honcho as they come in. If it's fast, loud, or downright stupid, he's gonna talk about it.*
+*If it's fast, loud, or downright stupid, Mike Honcho is gonna talk about it. More post-race interviews coming.*
