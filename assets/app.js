@@ -164,8 +164,9 @@
     flushT();
     return out + (list ? '</ul>' : '');
   }
+  const bgImg = a => `background-image:url('${esc(a.image)}')${a.imagePos ? ';background-position:' + esc(a.imagePos) : ''}`;
   const cover = (a, cls) => a && a.image
-    ? `<div class="${cls}" style="background-image:url('${esc(a.image)}')"></div>`
+    ? `<div class="${cls}" style="${bgImg(a)}"></div>`
     : `<div class="flagcover" style="--fc:${a && a.series ? sc(a.series) + '88' : 'rgba(31,107,255,.45)'}"><img src="assets/img/lbrl-logo.png?v=1" alt=""></div>`;
 
   /* ---------- ticker ---------- */
@@ -432,7 +433,7 @@
   }
 
   function newsCard(a) {
-    return `<a class=nc href="#/news/${a.id}"><div class=im ${a.image ? `style="background-image:url('${esc(a.image)}')"` : ''}>${a.image ? '' : cover(a)}</div>
+    return `<a class=nc href="#/news/${a.id}"><div class=im ${a.image ? `style="${bgImg(a)}"` : ''}>${a.image ? '' : cover(a)}</div>
       <div class=bd>${a.series ? chip(a.series) : `<span class=chip style="--sc:var(--blue)">${esc(a.label || 'News')}</span>`}<h3>${esc(a.title)}</h3><p>${esc(a.blurb)}</p><div class=dt>${esc(a.dateLabel || a.date)}</div></div></a>`;
   }
   function news(id) {
@@ -440,7 +441,7 @@
       const a = ARTICLES.find(x => x.id === id);
       if (!a) return head('News', 'Story not found', '<a href="#/news">All stories</a>');
       return `<article class=art><div class=eyebrow>${esc(a.label || 'News')}</div><h1>${esc(a.title)}</h1><div class=meta>${esc(a.dateLabel || a.date)} · LBRL Media</div>
-        <div class=cv ${a.image ? `style="background-image:url('${esc(a.image)}')"` : ''}>${a.image ? '' : cover(a)}</div>${md(a.text)}
+        ${a.fullImage ? `<img class=cvfull src="${esc(a.fullImage)}" alt="">` : `<div class=cv ${a.image ? `style="${bgImg(a)}"` : ''}>${a.image ? '' : cover(a)}</div>`}${md(a.text)}
         <p class=note><a href="#/news" style="color:var(--blue2)">‹ All stories</a></p></article>`;
     }
     return head(esc(L.season), 'News', 'Race reports, Chase stories and everything else from the LBRL garage.') +

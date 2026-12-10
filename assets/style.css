@@ -217,6 +217,7 @@ table.st{width:100%;border-collapse:collapse;font-size:14px}
 .nc p{color:var(--mut);font-size:13.5px}
 .nc .dt{font-size:12px;color:var(--dim);margin-top:8px}
 .art{max-width:820px}
+.art .cvfull{display:block;width:100%;height:auto;border:1px solid var(--line2);margin:8px 0 26px}
 .art .cv{height:min(52vw,440px);position:relative;background-size:cover;background-position:center;border:1px solid var(--line2);margin:8px 0 26px}
 .art h1{font:900 italic clamp(36px,6vw,62px)/.95 var(--H);text-transform:uppercase;color:#fff;margin:12px 0 10px}
 .art h2{font:800 italic 26px var(--H);text-transform:uppercase;color:#fff;margin:30px 0 10px;letter-spacing:.8px}
