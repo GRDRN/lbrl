@@ -1,10 +1,20 @@
 [
   {
+    "id": "s2-w12-trk-honcho-knighttrain",
+    "file": "articles/s2-w12-trk-honcho-knighttrain.md",
+    "date": "2026-12-09",
+    "order": 4,
+    "dateLabel": "Dec 9, 2026 · Trucks Chase Week 2",
+    "label": "Post-Race with Mike Honcho",
+    "series": "Trucks",
+    "image": "assets/news/s2-w12-trk-honcho-knighttrain.jpg?v=1"
+  },
+  {
     "id": "s2-w11-chase-opener",
     "file": "articles/s2-w11-chase-opener.md",
     "date": "2026-12-07",
     "order": 3,
-    "dateLabel": "Dec 7, 2026 \u00b7 Chase Week 1",
+    "dateLabel": "Dec 7, 2026 · Chase Week 1",
     "label": "Chase Week 1",
     "image": "assets/news/s2-w11-chase-opener.jpg?v=1"
   },
