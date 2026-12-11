@@ -7,7 +7,8 @@ window.LEAGUE = {
   // The league Google Sheet ("LBRL Season 2 Tracker"). It must be shared as "Anyone with the link: Viewer".
   sheet: "https://docs.google.com/spreadsheets/d/1Xwd4DW9gyS_k-EvWre8emhAT7d0nc7N5lu8x4nQ3YO4/edit",
   // Tab numbers (gid) inside the sheet. Tabs can be renamed freely; these numbers never change.
-  tabs: { rosters: 2, results: 4, schedule: 3, teams: 6 },
+  tabs: { rosters: 2, results: 4, schedule: 3, teams: 6, draft: 30 },
+  // "S3 Draft" tab (gid 30): Pick, Round, Team, Owner, Driver + a Draft Pool column. Type each pick's driver in Driver.
   // Season history / awards. Columns: Season, Series, Award, Winner (or Driver), Team, Notes.
   // Points at the tracker's "Awards & History" tab for now. To use a separate archive sheet later,
   // paste its link in "sheet" and its tab number in "gid".

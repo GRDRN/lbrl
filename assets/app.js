@@ -11,7 +11,7 @@
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
   const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null;
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null;
 
   /* ---------- data ---------- */
   function parseCSV(txt) {
@@ -104,6 +104,15 @@
       ARCH = st.filter(o => o.Season && o.Series && o.Pos).map(o => ({ season: String(o.Season), series: o.Series, then: o['Series Name Then'] || o.Series, pos: num(o.Pos), shown: o['Name Shown'], driver: o.Driver || o['Name Shown'], check: o['Name Check'] || '', car: String(o['Car #'] || '').replace(/^#/, ''), make: o.Make, pts: num(o.Points), seed: num(o['Chase Seed']), wins: num(o.Wins) }));
       aw.forEach(o => { const g = k => { const key = Object.keys(o).find(x => x.toLowerCase() === k); return key ? o[key] : ''; }; if (g('award') && (g('winner') || g('driver'))) HISTORY.push({ season: g('season'), series: g('series'), award: g('award'), driver: g('winner') || g('driver'), team: g('team'), notes: g('notes') }); });
     } else ARCH = [];
+  }
+  async function loadDraft() {
+    const g = (L.tabs || {}).draft; if (g == null) return null;
+    try {
+      const rows = objects(await fetchTab(sheetIdOf(L.sheet), g));
+      const picks = rows.filter(o => num(o.Pick)).map(o => ({ pick: num(o.Pick), round: num(o.Round), team: o.Team, owner: o.Owner, driver: o.Driver || '' }));
+      const pool = rows.map(o => o['Draft Pool']).filter(Boolean);
+      return picks.length ? { picks, pool } : null;
+    } catch (e) { return null; }
   }
   async function loadArticles() {
     try {
@@ -413,8 +422,22 @@
   }
   function season3() {
     const T = S3 && S3.teams; if (!T || !T.length) return '';
-    return `<h2 class=sec>Season 3 teams</h2><p class=note style="margin-top:-6px">The teams lining up for Season 3, with their owners and home base.</p><div class=s3grid>${T.map(t => `<div class=s3card><img src="${t.logo}?v=1" alt="${esc(t.team)} logo" loading=lazy><div class=s3b><div class=s3n>${esc(t.team)}${t.short ? ` <small>(${esc(t.short)})</small>` : ''}</div>
+    return draftBoard(T) + `<h2 class=sec>Season 3 teams</h2><p class=note style="margin-top:-6px">The teams lining up for Season 3, with their owners and home base.</p><div class=s3grid>${T.map(t => `<div class=s3card><img src="${t.logo}?v=1" alt="${esc(t.team)} logo" loading=lazy><div class=s3b><div class=s3n>${esc(t.team)}${t.short ? ` <small>(${esc(t.short)})</small>` : ''}</div>
       <div class=s3m>Owner: ${allDrivers().includes(t.owner) ? `<a href="#/driver/${encodeURIComponent(t.owner)}">${esc(t.owner)}</a>` : esc(t.owner)}</div><div class=s3m>📍 ${esc(t.home)}</div></div></div>`).join('')}</div>`;
+  }
+  function draftBoard(T) {
+    if (!DRAFT) return '';
+    const P = DRAFT.picks, made = P.filter(p => p.driver), next = P.find(p => !p.driver);
+    const logo = n => { const t = T.find(x => x.team === n); return t ? `<img class=dblogo src="${t.logo}?v=1" alt="">` : ''; };
+    const dname = d => allDrivers().includes(d) ? `<a href="#/driver/${encodeURIComponent(d)}">${esc(d)}</a>` : esc(d);
+    const order = [...new Set(P.filter(p => p.round === 1).sort((a, b) => a.pick - b.pick).map(p => p.team))];
+    const cols = order.map((tm, i) => `<div class=dbcol><div class=dbhd>${logo(tm)}<div><div class=dbn>${i + 1}. ${esc(tm)}</div><div class=s3m>${esc((P.find(p => p.team === tm) || {}).owner || '')}</div></div></div>
+      ${P.filter(p => p.team === tm).map(p => `<div class="dbpk${p.driver ? '' : ' open'}${next && next.pick === p.pick ? ' now' : ''}"><span class=dbno>#${p.pick}</span>${p.driver ? dname(p.driver) : (next && next.pick === p.pick ? 'On the clock' : '—')}</div>`).join('')}</div>`).join('');
+    const taken = new Set(made.map(p => p.driver.toLowerCase()));
+    const left = DRAFT.pool.filter(d => !taken.has(d.toLowerCase()));
+    const status = next ? `<b>${made.length}</b> of ${P.length} picks made · On the clock: <b>Pick ${next.pick}, ${esc(next.team)}</b>` : `Draft complete! ${left.length ? 'Undrafted drivers become Free Agents.' : ''}`;
+    return `<h2 class=sec>Season 3 Draft Board</h2><p class=note style="margin-top:-6px">Snake draft, ${Math.max(...P.map(p => p.round))} rounds. ${status}</p>
+      <div class=dbgrid>${cols}</div>${left.length ? `<h3 class=dbsub>${next ? 'Still available' : 'Free Agents'} (${left.length})</h3><div class=dbpool>${left.map(d => `<span>${dname(d)}</span>`).join('')}</div>` : ''}`;
   }
   function team(sl) {
     const name = Object.keys(TM).find(k => TM[k].slug === sl) || D.TMS.map(t => t.team).find(t => slug(t) === sl);
@@ -547,7 +570,7 @@
   async function init() {
     const getJ = f => fetch(f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
     const [d, , bios, cars, rk, s3] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json')]);
-    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3;
+    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; DRAFT = await loadDraft();
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();
@@ -558,7 +581,8 @@
       busy = true;
       try {
         const fresh = await loadLive(); LAST_SYNC = new Date();
-        if (JSON.stringify(fresh) !== JSON.stringify(D)) { D = fresh; ticker(); await route(true); }
+        const fd = await loadDraft(); const dc = JSON.stringify(fd) !== JSON.stringify(DRAFT); if (fd) DRAFT = fd;
+        if (JSON.stringify(fresh) !== JSON.stringify(D)) { D = fresh; ticker(); await route(true); } else if (dc) await route(true);
         status();
       } catch (e) { console.warn('refresh failed', e); } finally { busy = false; }
     };
