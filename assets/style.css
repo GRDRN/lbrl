@@ -311,6 +311,16 @@ footer{border-top:1px solid var(--line2);background:#03050a}
 .roty .rh{font:800 18px var(--H);letter-spacing:1.5px;text-transform:uppercase;color:var(--chrome);margin:0 0 8px}
 @media (max-width:860px){.roty{grid-template-columns:1fr}}
 .pill.rk{border-color:#7ee081;color:#7ee081}
+.dbgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:14px}
+.dbcol{background:var(--card);border:1px solid var(--line2);padding:10px}
+.dbhd{display:flex;gap:10px;align-items:center;margin-bottom:8px;min-width:0}.dbhd>div{min-width:0}
+.dblogo{width:54px;height:36px;object-fit:cover;flex:none;background:#000}
+.dbn{font:800 15px var(--H);text-transform:uppercase;color:#fff;letter-spacing:.4px}
+.dbpk{display:flex;gap:8px;align-items:center;padding:7px 8px;border-top:1px solid var(--line);font-weight:600}
+.dbpk a{color:#fff}.dbpk.open{color:var(--mut);font-weight:400}.dbpk.now{color:var(--gold);font-weight:700;background:rgba(255,200,0,.07)}
+.dbno{font:700 12px var(--H);color:var(--mut);min-width:28px}
+.dbsub{font:800 italic 17px var(--H);text-transform:uppercase;color:#fff;margin:8px 0}
+.dbpool{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}.dbpool span{border:1px solid var(--line2);padding:5px 9px;font-size:14px}.dbpool a{color:var(--blue2)}
 .s3grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
 .s3card{background:var(--card);border:1px solid var(--line2);overflow:hidden}
 .s3card img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;background:#000}
