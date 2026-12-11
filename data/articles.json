@@ -1,5 +1,14 @@
 [
   {
+    "id": "s3-mock-draft",
+    "file": "articles/s3-mock-draft.md",
+    "date": "2026-12-11",
+    "order": 6,
+    "dateLabel": "Dec 11, 2026 · Season 3 Draft",
+    "label": "Season 3 Mock Draft",
+    "image": "assets/news/s3-mock-draft.jpg?v=1"
+  },
+  {
     "id": "s2-w12-arca-honcho-prerace",
     "file": "articles/s2-w12-arca-honcho-prerace.md",
     "date": "2026-12-10",
