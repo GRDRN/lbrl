@@ -1,5 +1,24 @@
 [
   {
+    "id": "s3-mock-draft-2",
+    "file": "articles/s3-mock-draft-2.md",
+    "date": "2026-12-16",
+    "order": 9,
+    "dateLabel": "Dec 16, 2026 · Season 3 Draft",
+    "label": "Season 3 Mock Draft",
+    "image": "assets/news/s3-mock-draft.jpg?v=1"
+  },
+  {
+    "id": "s3-trade-tp-hr",
+    "file": "articles/s3-trade-tp-hr.md",
+    "date": "2026-12-16",
+    "order": 8,
+    "dateLabel": "Dec 16, 2026 · Season 3 Draft",
+    "label": "Trade Alert",
+    "image": "assets/news/s3-trade-tp-hr-crop.jpg?v=1",
+    "fullImage": "assets/news/s3-trade-tp-hr.jpg?v=1"
+  },
+  {
     "id": "s2-w12-arca-honcho-postrace",
     "file": "articles/s2-w12-arca-honcho-postrace.md",
     "date": "2026-12-12",
@@ -19,7 +38,7 @@
     "dateLabel": "Dec 11, 2026 · Season 3 Draft",
     "label": "Season 3 Mock Draft",
     "image": "assets/news/s3-mock-draft.jpg?v=1",
-    "v": 3
+    "v": 4
   },
   {
     "id": "s2-w12-arca-honcho-prerace",
