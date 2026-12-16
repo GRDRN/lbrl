@@ -2,6 +2,8 @@
 
 Five team owners, 24 drivers, 20 picks. The **LBRL Season 3 team draft** is a four-round snake draft, so every team walks away with four drivers and four drivers walk away as Free Agents. LBRL Media ran the numbers from Season 2 and took a swing at how it plays out. Nothing here is official. The owners make the picks.
 
+*Update, Dec 16: this mock is out of date. YellowHammer Racing (owner FuriousStone16, Ford) joined as a sixth team, DeadlyJustic and Rgrayja joined the pool, and the draft order was redrawn. The new order is on the [Season 3 Draft Board](#/teams).*
+
 ## The rules that shape everything
 
 - **Draft order (randomized):** High Rollerz, Two Pump, Nitro Knights, Wake N Bake, Robb Brothers. Then it snakes back.
