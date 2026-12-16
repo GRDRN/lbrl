@@ -423,7 +423,7 @@
   function season3() {
     const T = S3 && S3.teams; if (!T || !T.length) return '';
     return draftBoard(T) + `<h2 class=sec>Season 3 teams</h2><p class=note style="margin-top:-6px">The teams lining up for Season 3, with their owners and home base.</p><div class=s3grid>${T.map(t => `<div class=s3card><img src="${t.logo}?v=1" alt="${esc(t.team)} logo" loading=lazy><div class=s3b><div class=s3n>${esc(t.team)}${t.short ? ` <small>(${esc(t.short)})</small>` : ''}</div>
-      <div class=s3m>Owner: ${allDrivers().includes(t.owner) ? `<a href="#/driver/${encodeURIComponent(t.owner)}">${esc(t.owner)}</a>` : esc(t.owner)}</div><div class=s3m>📍 ${esc(t.home)}</div></div></div>`).join('')}</div>`;
+      <div class=s3m>Owner: ${allDrivers().includes(t.owner) ? `<a href="#/driver/${encodeURIComponent(t.owner)}">${esc(t.owner)}</a>` : esc(t.owner)}</div>${t.home ? `<div class=s3m>📍 ${esc(t.home)}</div>` : ''}</div></div>`).join('')}</div>`;
   }
   function draftBoard(T) {
     if (!DRAFT) return '';
