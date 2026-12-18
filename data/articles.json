@@ -1,12 +1,32 @@
 [
   {
+    "id": "s3-mock-draft-3",
+    "file": "articles/s3-mock-draft-3.md",
+    "date": "2026-12-18",
+    "order": 11,
+    "dateLabel": "Dec 18, 2026 · Season 3 Draft",
+    "label": "Season 3 Mock Draft",
+    "image": "assets/news/s3-mock-draft.jpg?v=1"
+  },
+  {
+    "id": "s3-trades-round3-4",
+    "file": "articles/s3-trades-round3-4.md",
+    "date": "2026-12-18",
+    "order": 10,
+    "dateLabel": "Dec 18, 2026 · Season 3 Draft",
+    "label": "Trade Alert",
+    "image": "assets/news/s3-trade-tp-rbr-crop.jpg?v=1",
+    "fullImage": "assets/news/s3-trade-tp-rbr.jpg?v=1"
+  },
+  {
     "id": "s3-mock-draft-2",
     "file": "articles/s3-mock-draft-2.md",
     "date": "2026-12-16",
     "order": 9,
     "dateLabel": "Dec 16, 2026 · Season 3 Draft",
     "label": "Season 3 Mock Draft",
-    "image": "assets/news/s3-mock-draft.jpg?v=1"
+    "image": "assets/news/s3-mock-draft.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s3-trade-tp-hr",

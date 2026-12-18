@@ -2,6 +2,8 @@
 
 The Season 3 draft just got bigger. YellowHammer Racing joined as the sixth team, two new drivers entered the pool, the order was redrawn, and Two Pump and High Rollerz already made a trade. LBRL Media took another swing at how the 24 picks could fall. Nothing here is official. The owners make the picks.
 
+*Update, Dec 18: two more trades changed Rounds 3 and 4. See [Mock Draft 3.0](#/news/s3-mock-draft-3) for the latest.*
+
 ## The rules that shape everything
 
 - **Draft order (randomized, then traded):** Nitro Knights, Robb Brothers, Two Pump, Wake N Bake, High Rollerz, YellowHammer in Round 1. Round 2 runs YellowHammer, High Rollerz, Wake N Bake, Two Pump, Robb Brothers, Nitro Knights. Rounds 3 and 4 repeat that snake.
