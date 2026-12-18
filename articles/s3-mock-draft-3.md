@@ -4,7 +4,7 @@ Three trades have reshuffled the Season 3 draft order, so LBRL Media is taking a
 
 ## The rules that shape everything
 
-- **Four drivers per team, 24 picks, 25 drivers.** One driver ends up a Free Agent.
+- **Four drivers per team, 24 picks, 24 drivers.** Every driver in the pool gets drafted. (Updated Dec 18: DeadlyJustic is no longer in the pool.)
 - **Six drivers can't share a team.** Knighttrain41, Tk_Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54 can't be on the same team. Tk_Shiesty owns Wake N Bake, so Wake N Bake can't draft the other five.
 - **Make breaks the tie.** Two Pump, Wake N Bake and High Rollerz run Chevy. Nitro Knights and YellowHammer run Ford. Robb Brothers run Toyota.
 
@@ -46,12 +46,8 @@ After 12 picks, four of the six restricted drivers have teams (Knighttrain41, GW
 | 20 | Robb Brothers | **Humble6550** | Chevy | The pick Robb Brothers moved up for, three spots after 17. |
 | 21 | Wake N Bake | **Timbo_Slice** | Chevy ✓ | A Season 2 regular to fill out the roster. |
 | 22 | Nitro Knights | **Rgrayja** | New | New to the LBRL. Nitro Knights uses the earlier Round 4 pick it got in the trade on a flyer. |
-| 23 | Two Pump | **DeadlyJustic** | New | New to the LBRL. The cost of Two Pump's trade-up in Round 3. |
+| 23 | Two Pump | **FreeTisMs** | Chevy ✓ | The last driver on the board, and not a bad one: 4th at Talladega in Trucks this week. |
 | 24 | High Rollerz | **TheCrusier54** | Chevy ✓ | Exactly why High Rollerz could give up 22. Nobody else could take TheCrusier54, so it falls to them at the last pick. |
-
-## Free Agent in this mock
-
-FreeTisMs. Any team could still sign FreeTisMs after the draft.
 
 ## How the teams would stack up
 
@@ -59,7 +55,7 @@ FreeTisMs. Any team could still sign FreeTisMs after the draft.
 |---|---|---|---|
 | Nitro Knights | HitEmUpGunzZ | Ford | Knighttrain41, Dripps4, Dano351, Rgrayja |
 | Robb Brothers | JavierTheImpaler | Toyota | GWD-90, Xdeedle84x, Billybadboy9010, Humble6550 |
-| Two Pump | ofcitslogan | Chevy | ZenEthusiast, NWR_HellcatFin73, Jr_MasterTater, DeadlyJustic |
+| Two Pump | ofcitslogan | Chevy | ZenEthusiast, NWR_HellcatFin73, Jr_MasterTater, FreeTisMs |
 | Wake N Bake | Tk_Shiesty | Chevy | Nichols-N-Dimez, BigKountry2040, Routine- Jett 93, Timbo_Slice |
 | High Rollerz | Killa_K_Sho | Chevy | Y2JTolbert, xShefxBoyardeeX, Sunshine542454, TheCrusier54 |
 | YellowHammer | FuriousStone16 | Ford | b0ngr1p911, Uncbby, Ghostracer388, MexicanFrog23 |
@@ -68,6 +64,6 @@ FreeTisMs. Any team could still sign FreeTisMs after the draft.
 
 **Smart patience:** Nitro Knights. It slid back two spots and still landed a Ford driver, because the only Ford rival was stuck at 18.
 
-**Biggest gamble:** Two Pump. It moved up twice for proven talent, and paid for it with a Round 4 driver who has no LBRL stats yet.
+**Biggest gamble:** Two Pump. It moved up twice for proven talent, and gave up its say in Round 4. It takes whoever is left at 23.
 
-Stats are from the Season 2 tracker, all four series combined. Ghostracer388, TheCrusier54, DeadlyJustic and Rgrayja are new to the LBRL, so they have no stats yet. Follow the real picks live on the [Season 3 Draft Board](#/teams).
+Stats are from the Season 2 tracker, all four series combined. Ghostracer388, TheCrusier54 and Rgrayja are new to the LBRL, so they have no stats yet. Follow the real picks live on the [Season 3 Draft Board](#/teams).
