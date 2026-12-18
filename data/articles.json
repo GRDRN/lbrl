@@ -6,7 +6,8 @@
     "order": 11,
     "dateLabel": "Dec 18, 2026 · Season 3 Draft",
     "label": "Season 3 Mock Draft",
-    "image": "assets/news/s3-mock-draft.jpg?v=1"
+    "image": "assets/news/s3-mock-draft.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s3-trades-round3-4",
