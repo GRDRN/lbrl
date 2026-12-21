@@ -11,7 +11,7 @@
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
   const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null;
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null, NUMS = [];
 
   /* ---------- data ---------- */
   function parseCSV(txt) {
@@ -131,7 +131,11 @@
   const tlogo = (t, cls) => { const i = teamInfo(t); return i ? `<img class="tlogo ${cls || ''}" src="${i.logo}?v=1" alt="${esc(t)}" title="${esc(t)}" loading="lazy">` : `<span class="tlogo none ${cls || ''}"></span>`; };
   const chip = k => { const s = ser(k); return `<span class="chip" style="--sc:${sc(k)}">${esc(s ? s.short : k)}</span>`; };
   const stars = n => n ? `<span class="stars" title="${n} star driver">${'★'.repeat(n)}<i>${'★'.repeat(Math.max(0, 5 - n))}</i></span>` : '';
-  const dlink = (name, sub, row) => `<a class="drv" href="#/driver/${encodeURIComponent(name)}">${row ? tlogo(row.team) : ''}<div style="min-width:0"><div class="n">${esc(name)}</div>${sub ? `<div class="m">${sub}</div>` : ''}</div></a>`;
+  // Driver number art (data/number-art.json): matched by driver + car number in that series, else team logo.
+  const numArt = (driver, car) => { if (!driver) return null; const dn = String(driver).toLowerCase(), c = String(car ?? '').replace(/^#/, '');
+    return NUMS.find(n => String(n.driver).toLowerCase() === dn && (c ? String(n.number) === c : true)) || null; };
+  const badge = (row, cls) => { const n = row && numArt(row.driver, row.car); return n ? `<img class="tlogo numart ${cls || ''}" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}" title="#${esc(n.number)}${row.team ? ' · ' + esc(row.team) : ''}" loading="lazy">` : tlogo(row && row.team, cls); };
+  const dlink = (name, sub, row) => `<a class="drv" href="#/driver/${encodeURIComponent(name)}">${row ? badge({ driver: name, ...row }) : ''}<div style="min-width:0"><div class="n">${esc(name)}</div>${sub ? `<div class="m">${sub}</div>` : ''}</div></a>`;
   const head = (eyebrow, title, sub) => `<div class=eyebrow>${eyebrow}</div><h1 class=pg>${title}</h1>${sub ? `<div class=sub>${sub}</div>` : ''}`;
   const rowsFor = k => D.R.filter(r => r.series === k).sort((a, b) => (a.pos || 999) - (b.pos || 999) || b.pts - a.pts);
   const gainOf = x => (x.start && x.finish) ? x.start - x.finish : null;
@@ -200,7 +204,7 @@
       const r = rowsFor(s.key), top = r[0], two = r[1];
       if (!top) return '';
       const gap = two ? shown(top) - shown(two) : 0;
-      return `<div class=lead>${tlogo(top.team, 'md')}<div style="min-width:0">${chip(s.key)}<div style="margin-top:5px">${dlink(top.driver, '')}</div></div><div class=r><div class=p>${shown(top)}</div><div class=g>${two ? (gap > 0 ? '+' + gap + ' on ' + esc(two.driver) : 'tied with ' + esc(two.driver)) : ''}</div></div></div>`;
+      return `<div class=lead>${badge(top, 'md')}<div style="min-width:0">${chip(s.key)}<div style="margin-top:5px">${dlink(top.driver, '')}</div></div><div class=r><div class=p>${shown(top)}</div><div class=g>${two ? (gap > 0 ? '+' + gap + ' on ' + esc(two.driver) : 'tied with ' + esc(two.driver)) : ''}</div></div></div>`;
     }).join('');
     const hero = `<section class=hero><div class=main>${cover(a, 'cover')}<div class=txt>
         <div class=eyebrow>${a ? esc(a.label || 'Feature') : 'Season 2'}</div>
@@ -363,7 +367,7 @@
     const pod = A.slice(0, 3).map((d, i) => `<a class=pod href="#/driver/${encodeURIComponent(d.name)}"><div class=rk>${i + 1}</div><div class=rt>${d.rating}</div>${stars(d.stars)}
       <div class=nm>${esc(d.name)}</div><div class=note style="margin:0">${chip(d.best.series)} best series · ${d.wins} win${d.wins === 1 ? '' : 's'} · ${d.poles} pole${d.poles === 1 ? '' : 's'}</div>
       <div style="margin-top:10px;display:flex;gap:6px">${d.teams.map(t => tlogo(t, 'md')).join('')}</div></a>`).join('');
-    const body = A.map((d, i) => `<tr><td class=pos>${i + 1}</td><td class="l sticky">${dlink(d.name, d.teams.map(esc).join(' · ') || 'No team', { team: d.teams[0] })}</td>
+    const body = A.map((d, i) => `<tr><td class=pos>${i + 1}</td><td class="l sticky">${dlink(d.name, d.teams.map(esc).join(' · ') || 'No team', { team: d.teams[0], car: (d.rows[0] || {}).car })}</td>
       <td class=pts>${d.rating}</td><td>${stars(d.stars)}</td><td class=l>${d.rows.map(r => chip(r.series)).join(' ')}</td><td>${d.wins || ''}</td><td>${d.poles || ''}</td><td>${d.fl || ''}</td><td>${d.chases || ''}</td></tr>`).join('');
     return head(`${esc(L.season)} · ${allDrivers().length} drivers`, 'Drivers', 'Ranked by <b>LBRL Rating</b> (40-99), each driver\'s best series. Tap a driver for their full profile.') +
       `<div class=podium>${pod}</div><div class=tblwrap><table class=st><thead><tr><th>#</th><th class="l sticky">Driver</th><th>Rating</th><th>Stars</th><th class=l>Series</th><th>Wins</th><th>Poles</th><th>Fast laps</th><th>Chases</th></tr></thead><tbody>${body}</tbody></table></div>
@@ -386,7 +390,7 @@
       ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td>${r.start || '–'}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>
       <td class=l>${r.finish === 1 ? '<span class="pill win">Win</span> ' : ''}${r.pole ? '<span class="pill pole">Pole</span> ' : ''}${r.fl ? '<span class="pill fl">Fast lap</span> ' : ''}${r.s1 === 1 || r.s2 === 1 ? '<span class=pill>Stage win' + (r.s1 === 1 && r.s2 === 1 ? ' x2' : '') + '</span> ' : ''}${r.dnf && !r.finish ? '<span class="pill dnf">No finish</span>' : ''}</td><td>${r.total}</td></tr>`).join('')}</tbody></table></div>
       <p class=note>Only races entered in the league sheet show here. For most Season 2 races before the Chase, the docs only recorded the winner, pole and fastest lap, so the totals above also include points from those older races.</p>` : '<div class=empty>No race-by-race results entered yet.</div>';
-    return `<div class=phead>${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
+    return `<div class=phead>${(n => n ? `<img class="tlogo numart lg" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}">` : '')(numArt(name))}${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
       <div class=statrow><div class=stat><b>${me.rating}</b><span>Best rating ${stars(me.stars)}</span></div><div class=stat><b>${me.wins}</b><span>Wins</span></div><div class=stat><b>${me.poles}</b><span>Poles</span></div><div class=stat><b>${me.fl}</b><span>Fast laps</span></div><div class=stat><b>${me.pts.toLocaleString()}</b><span>Season pts (all series)</span></div></div>
       ${report(name, me, rows)}
       <h2 class=sec>By series</h2>${cards}${gallery(name)}<h2 class=sec>Race log</h2>${log}`;
@@ -569,8 +573,8 @@
   }
   async function init() {
     const getJ = f => fetch(f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-    const [d, , bios, cars, rk, s3] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json')]);
-    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; DRAFT = await loadDraft();
+    const [d, , bios, cars, rk, s3, nums] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json'), getJ('data/number-art.json')]);
+    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; NUMS = Array.isArray(nums) ? nums : []; DRAFT = await loadDraft();
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();
