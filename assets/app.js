@@ -133,7 +133,7 @@
   const stars = n => n ? `<span class="stars" title="${n} star driver">${'★'.repeat(n)}<i>${'★'.repeat(Math.max(0, 5 - n))}</i></span>` : '';
   // Driver number art (data/number-art.json): matched by driver + car number in that series, else team logo.
   const numArt = (driver, car) => { if (!driver) return null; const dn = String(driver).toLowerCase(), c = String(car ?? '').replace(/^#/, '');
-    return NUMS.find(n => String(n.driver).toLowerCase() === dn && (c ? String(n.number) === c : true)) || null; };
+    return NUMS.find(n => String(n.driver).toLowerCase() === dn && (n.any || !c || String(n.number) === c)) || null; };
   const badge = (row, cls) => { const n = row && numArt(row.driver, row.car); return n ? `<img class="tlogo numart ${cls || ''}" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}" title="#${esc(n.number)}${row.team ? ' · ' + esc(row.team) : ''}" loading="lazy">` : tlogo(row && row.team, cls); };
   const dlink = (name, sub, row) => `<a class="drv" href="#/driver/${encodeURIComponent(name)}">${row ? badge({ driver: name, ...row }) : ''}<div style="min-width:0"><div class="n">${esc(name)}</div>${sub ? `<div class="m">${sub}</div>` : ''}</div></a>`;
   const head = (eyebrow, title, sub) => `<div class=eyebrow>${eyebrow}</div><h1 class=pg>${title}</h1>${sub ? `<div class=sub>${sub}</div>` : ''}`;
