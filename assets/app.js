@@ -392,6 +392,7 @@
       <p class=note>Only races entered in the league sheet show here. For most Season 2 races before the Chase, the docs only recorded the winner, pole and fastest lap, so the totals above also include points from those older races.</p>` : '<div class=empty>No race-by-race results entered yet.</div>';
     return `<div class=phead>${(n => n ? `<img class="tlogo numart lg" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}">` : '')(numArt(name))}${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
       <div class=statrow><div class=stat><b>${me.rating}</b><span>Best rating ${stars(me.stars)}</span></div><div class=stat><b>${me.wins}</b><span>Wins</span></div><div class=stat><b>${me.poles}</b><span>Poles</span></div><div class=stat><b>${me.fl}</b><span>Fast laps</span></div><div class=stat><b>${me.pts.toLocaleString()}</b><span>Season pts (all series)</span></div></div>
+      ${(t => t && (t.items.length || Object.keys(t.wins).length) ? `<h2 class=sec>Trophy case</h2><div class="card tcase">${trophyCase(t)}</div>` : '')(trophyData().find(t => t.name === name))}
       ${report(name, me, rows)}
       <h2 class=sec>By series</h2>${cards}${gallery(name)}<h2 class=sec>Race log</h2>${log}`;
   }
@@ -550,13 +551,55 @@
       `<h2 class=sec>Awards Night</h2><div class=awardart><img src="assets/img/awards-most-underrated.jpg?v=1" alt="LBRL Awards Night: Most Underrated Driver" loading=lazy><img src="assets/img/season3-team-alliance.jpg?v=1" alt="LBRL Season 3 Team Alliance" loading=lazy></div>`;
   }
 
+  /* ---------- trophy room ---------- */
+  // A series' season is over once every race on its schedule is marked Done.
+  const seriesDone = k => { const s = D.SCH.filter(x => x.series === k); return s.length >= 10 && s.every(x => x.done); };
+  const TCOL = { title: '#f2c14e', p2: '#c9d1dc', p3: '#cd8a4f', award: '#5aa0ff' };
+  const cupSvg = c => `<svg class=cup viewBox="0 0 24 24" aria-hidden=true><path fill="${c}" d="M7 2h10v2h4v3a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 3.9V18h3v2H8v-2h3v-2.1A5 5 0 0 1 7.6 12 5 5 0 0 1 3 7V4h4V2Zm-2 4v1a3 3 0 0 0 2 2.8V6H5Zm12 0v3.8A3 3 0 0 0 19 7V6h-2Z"/><rect x="6" y="20.5" width="12" height="2" rx=".5" fill="${c}"/></svg>`;
+  function trophyData() {
+    const T = {}, get = d => (T[d] = T[d] || { name: d, items: [], wins: {} });
+    const podium = (sn, key, then, rows) => {
+      const p1 = rows.filter(x => x.pos === 1), ok = p1.filter(x => !/pending/i.test(x.check || ''));
+      ok.forEach(x => get(x.driver).items.push({ kind: 'title', season: sn, series: key, label: then + ' Champion', note: x.pts ? x.pts.toLocaleString() + ' pts' : '' }));
+      if (p1.some(x => /pending/i.test(x.check || ''))) return; // champion still being confirmed: don't hand out the other podium spots yet
+      [[2, 'p2', 'Runner-up'], [3, 'p3', '3rd place']].forEach(([p, kind, word]) => rows.filter(x => x.pos === p && !/pending/i.test(x.check || '')).forEach(x => get(x.driver).items.push({ kind, season: sn, series: key, label: then + ' ' + word, note: x.pts ? x.pts.toLocaleString() + ' pts' : '' })));
+    };
+    [...new Set((ARCH || []).map(x => x.season))].forEach(sn => SER.forEach(s => { const rows = ARCH.filter(x => x.season === sn && x.series === s.key); if (rows.length) podium(sn, s.key, rows[0].then, rows); }));
+    const cur = (String(L.season).match(/\d+/) || [''])[0];
+    if (!(ARCH || []).some(x => x.season === cur)) SER.filter(s => seriesDone(s.key)).forEach(s => podium(cur, s.key, s.name, rowsFor(s.key).filter(r => r.pos && r.pos <= 3).map(r => ({ driver: r.driver, pos: r.pos, pts: s.chase && r.chase ? r.chasePts : r.pts }))));
+    (HISTORY || []).forEach(x => get(x.driver).items.push({ kind: 'award', season: x.season, series: ser(x.series) ? ser(x.series).key : '', label: x.award, note: x.notes || '' }));
+    D.RES.filter(r => r.finish === 1).forEach(r => { const w = get(r.driver).wins; w[r.series] = (w[r.series] || 0) + 1; });
+    const n = (t, k) => t.items.filter(x => x.kind === k).length, wins = t => Object.values(t.wins).reduce((a, b) => a + b, 0);
+    return Object.values(T).sort((a, b) => n(b, 'title') - n(a, 'title') || n(b, 'p2') - n(a, 'p2') || n(b, 'p3') - n(a, 'p3') || n(b, 'award') - n(a, 'award') || wins(b) - wins(a) || a.name.localeCompare(b.name));
+  }
+  function trophyCase(t) {
+    const ord = { title: 0, p2: 1, p3: 2, award: 3 };
+    const items = t.items.slice().sort((a, b) => ord[a.kind] - ord[b.kind] || String(b.season).localeCompare(String(a.season), undefined, { numeric: true }));
+    const plq = items.map(x => `<div class="plq ${x.kind}" style="--sc:${x.series ? sc(x.series) : 'var(--blue2)'}">${cupSvg(TCOL[x.kind])}<div><b>${esc(x.label)}</b><span>Season ${esc(x.season)}${x.series ? ' · ' + esc(ser(x.series).short) : ''}${x.note ? ' · ' + esc(x.note) : ''}</span></div></div>`).join('');
+    const w = SER.filter(s => t.wins[s.key]).map(s => `<em>${chip(s.key)} <b>${t.wins[s.key]}</b></em>`).join('');
+    return (plq ? `<div class=plqs>${plq}</div>` : '') + (w ? `<div class=twins><span>${esc(L.season)} race wins</span>${w}</div>` : '');
+  }
+  function trophies() {
+    const list = trophyData(), all = list.flatMap(t => t.items), c = k => all.filter(x => x.kind === k).length;
+    const wins = t => Object.values(t.wins).reduce((a, b) => a + b, 0), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+    const cards = list.map(t => {
+      const r = D.R.find(x => x.driver === t.name), ti = t.items.filter(x => x.kind === 'title').length, po = t.items.filter(x => x.kind === 'p2' || x.kind === 'p3').length, aw = t.items.filter(x => x.kind === 'award').length;
+      const sub = [ti ? pl(ti, 'title') : '', po ? pl(po, 'podium') : '', aw ? pl(aw, 'award') : '', wins(t) ? pl(wins(t), 'win') : ''].filter(Boolean).join(' · ');
+      const who = r ? dlink(t.name, sub, { team: r.team, car: r.car }) : `<div class=drv><div style="min-width:0"><div class=n>${esc(t.name)}</div><div class=m>${sub}</div></div></div>`;
+      return `<div class="card tcase${ti ? ' champ' : ''}"><div class=tch>${who}${ti ? `<span class=tcn>${cupSvg(TCOL.title)}${ti > 1 ? '×' + ti : ''}</span>` : ''}</div>${trophyCase(t)}</div>`;
+    }).join('');
+    return head('Hall of fame', 'Trophy Room', 'Every championship, podium, award and race win, driver by driver. It reads the league sheets, so new trophies show up on their own.') +
+      `<div class=statrow><div class=stat><b>${c('title')}</b><span>Championships</span></div><div class=stat><b>${c('p2') + c('p3')}</b><span>Podium finishes</span></div><div class=stat><b>${c('award')}</b><span>Awards</span></div><div class=stat><b>${list.reduce((a, t) => a + wins(t), 0)}</b><span>${esc(L.season)} wins</span></div></div>` +
+      `<div class=tgrid>${cards}</div><p class=note>Championships and podiums come from final standings: the Season 1 archive, plus each ${esc(L.season)} series once its last race is in. Season 1 race-by-race results weren't saved, so race wins count ${esc(L.season)} only. Awards Night winners show up once they're added to the sheet.</p>`;
+  }
+
   /* ---------- router ---------- */
   const parseHash = () => { const segs = (location.hash || '#/').replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { page: segs[0] || '', arg: segs[1] }; };
   async function route(keepScroll) {
     const { page, arg } = parseHash();
-    if (page === 'history' && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
+    if ((page === 'history' || page === 'trophies') && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
-    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg) };
+    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
     if (keepScroll !== true) { const t = page === 'history' && arg && document.getElementById('wbw'); t ? t.scrollIntoView() : window.scrollTo(0, 0); }
@@ -578,6 +621,7 @@
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();
+    if (!HISTORY) loadHistory().then(() => { if (/^#\/driver\//.test(location.hash)) route(true); }).catch(() => {});
     // Live refresh: re-read the sheet every minute and redraw if anything changed
     let busy = false;
     const refresh = async () => {
