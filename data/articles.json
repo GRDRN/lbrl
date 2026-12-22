@@ -1,5 +1,16 @@
 [
   {
+    "id": "s2-trk-roty-killa",
+    "file": "articles/s2-trk-roty-killa.md",
+    "date": "2026-12-22",
+    "order": 13,
+    "dateLabel": "Dec 22, 2026 · Trucks Season 2 Awards",
+    "label": "Rookie of the Year",
+    "series": "Trucks",
+    "image": "assets/news/s2-trk-roty-killa.jpg?v=1",
+    "imagePos": "center 45%"
+  },
+  {
     "id": "s2-trk-champion-knighttrain",
     "file": "articles/s2-trk-champion-knighttrain.md",
     "date": "2026-12-22",
