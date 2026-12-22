@@ -6,7 +6,7 @@ It came down to the very last race, and the #1 delivered. **Killa_K_Sho** is the
 
 Killa_K_Sho went into the Chase finale at Michigan International Speedway 1 point behind FuriousStone16 in the rookie standings, 139 to 140, with Xdeedle84x lurking at 127. There was no room for a quiet night.
 
-Killa_K_Sho didn't have one. The #1 won Stage 1, ran up front all race and came home 4th, the best finish of any rookie except Xdeedle84x (3rd). That was worth 16 rookie points. FuriousStone16 finished 7th for 10, and the title swung to Killa_K_Sho by 5.
+Killa_K_Sho didn't have one. The #1 won Stage 1 and came home 4th, the best finish of any rookie except Xdeedle84x (3rd). That was worth 16 rookie points. FuriousStone16 finished 7th for 10, and the title swung to Killa_K_Sho by 5.
 
 ## Final rookie standings
 
