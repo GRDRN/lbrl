@@ -8,8 +8,8 @@
   {"driver": "GWD-90", "number": "90", "img": "assets/numbers/90.png", "v": 2},
   {"driver": "NWR_HellcatFin73", "number": "5", "img": "assets/numbers/5.png", "v": 1},
   {"driver": "Killa_K_Sho", "number": "1", "img": "assets/numbers/1.png", "v": 1},
-  {"driver": "Dano351", "number": "36", "img": "assets/numbers/36.png", "v": 1},
+  {"driver": "Dano351", "number": "36", "img": "assets/numbers/36.png", "v": 2},
   {"driver": "Billybadboy9010", "number": "07", "img": "assets/numbers/07.png", "v": 1},
-  {"driver": "MexicanFrog23", "number": "17", "img": "assets/numbers/17.png", "v": 1, "any": true},
+  {"driver": "MexicanFrog23", "number": "17", "img": "assets/numbers/17.png", "v": 1},
   {"driver": "Jr_MasterTater", "number": "20", "img": "assets/numbers/20.png", "v": 1}
 ]
