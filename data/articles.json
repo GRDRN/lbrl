@@ -1,5 +1,16 @@
 [
   {
+    "id": "s2-trk-champion-knighttrain",
+    "file": "articles/s2-trk-champion-knighttrain.md",
+    "date": "2026-12-22",
+    "order": 12,
+    "dateLabel": "Dec 22, 2026 · Trucks Chase Finale",
+    "label": "Season 2 Champion",
+    "series": "Trucks",
+    "image": "assets/news/s2-trk-champion-knighttrain.jpg?v=1",
+    "imagePos": "center 40%"
+  },
+  {
     "id": "s3-mock-draft-3",
     "file": "articles/s3-mock-draft-3.md",
     "date": "2026-12-18",
