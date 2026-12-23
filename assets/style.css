@@ -357,3 +357,24 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .twins>span{width:100%;font:700 11px var(--H);letter-spacing:1.4px;text-transform:uppercase;color:var(--mut)}
 .twins em{font-style:normal;display:inline-flex;align-items:center;gap:5px}
 .twins em b{font:900 italic 18px var(--H);color:#fff}
+
+/* Power rankings */
+.prawards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:14px 0}
+.prlist{display:grid;gap:10px}
+.prc{display:flex;gap:12px;padding:12px 14px;min-width:0}
+.prc.top{border-color:rgba(242,193,78,.45)}
+.prk{flex:none;width:52px;text-align:center}
+.prk b{display:block;font:900 italic 34px/1 var(--H);color:#fff}
+.prc.top .prk b{color:var(--gold)}
+.prk i{display:block;font:800 normal 13px var(--H);margin-top:4px}
+.prk i.up{color:var(--grn)}.prk i.dn{color:var(--red)}.prk i.eq{color:var(--mut)}.prk i.nw{color:var(--blue2);font-size:11px;letter-spacing:1px}
+.prk small{display:block;color:var(--mut);font-size:11px;margin-top:2px}
+.prb{min-width:0;flex:1}
+.prs{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 6px}
+.prs span{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px}
+.prs b{font:900 italic 17px var(--H);color:#fff;margin-right:4px;letter-spacing:0}
+.pr5s{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.pr5s em{font-style:normal;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:1px;margin-right:4px}
+.pr5{font:800 12px/1 var(--H);padding:4px 6px;border:1px solid var(--line2);color:#fff}
+.pr5.w{border-color:var(--gold);color:var(--gold)}.pr5.t5{border-color:var(--blue)}.pr5.dns{color:var(--red);border-color:rgba(255,77,90,.5)}
+.prb p{margin:8px 0 0;font-size:13px;color:var(--txt);line-height:1.45}

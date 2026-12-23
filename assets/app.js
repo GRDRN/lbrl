@@ -551,6 +551,79 @@
       `<h2 class=sec>Awards Night</h2><div class=awardart><img src="assets/img/awards-most-underrated.jpg?v=1" alt="LBRL Awards Night: Most Underrated Driver" loading=lazy><img src="assets/img/season3-team-alliance.jpg?v=1" alt="LBRL Season 3 Team Alliance" loading=lazy></div>`;
   }
 
+  /* ---------- power rankings (Hunter's format, 23 Dec 2026) ---------- */
+  // Uses every race this season that has a full finishing order. A missed race counts as finishing 2 spots behind
+  // the last car, so a driver who skips races drops even with a good average. Weights are in PR_W.
+  const PR_W = { recent: 0.35, finish: 0.20, consistency: 0.15, tops: 0.15, wins: 0.10, speed: 0.05 };
+  function powerCalc(k, uptoIdx) {
+    const races = D.SCH.filter(x => x.series === k && x.done && fullResults(x.race)).slice(0, uptoIdx);
+    if (!races.length) return [];
+    const by = races.map(x => { const rs = resultsOf(x.race).filter(r => r.finish != null); return { race: x, rs, field: rs.length, map: Object.fromEntries(rs.map(r => [r.driver, r])) }; });
+    const names = [...new Set(by.flatMap(b => b.rs.map(r => r.driver)))];
+    const out = names.map(d => {
+      const seq = by.map(b => { const r = b.map[d]; return r ? { f: r.finish, dnf: r.dnf, fl: r.fl, pole: r.pole, start: r.start, field: b.field, race: b.race } : { f: b.field + 2, dns: true, field: b.field, race: b.race }; });
+      const ran = seq.filter(x => !x.dns), done = ran.filter(x => !x.dnf);
+      const last5 = seq.slice(-5), last3 = seq.slice(-3);
+      const avg = a => a.reduce((s, x) => s + x.f, 0) / a.length, rel = a => a.reduce((s, x) => s + (1 - (x.f - 1) / Math.max(1, x.field + 1)), 0) / a.length;
+      const top5 = ran.filter(x => x.f <= 5).length, top10 = ran.filter(x => x.f <= 10).length, wins = ran.filter(x => x.f === 1).length;
+      const starts = ran.length, held = seq.length, dnfs = ran.filter(x => x.dnf).length;
+      const qs = ran.filter(x => x.start), q = qs.length ? qs.reduce((s, x) => s + (1 - (x.start - 1) / Math.max(1, x.field)), 0) / qs.length : 0;
+      const sc = {
+        recent: rel(last5), finish: rel(seq),
+        consistency: (starts / held) * (1 - (starts ? dnfs / starts : 0) * 0.5),
+        tops: (2 * top5 + top10) / (3 * held), wins: Math.min(1, (wins / held) / 0.5),
+        speed: Math.min(1, (ran.filter(x => x.fl).length + ran.filter(x => x.pole).length) / held + q * 0.5)
+      };
+      const score = Math.round(100 * Object.entries(PR_W).reduce((s, [key, w]) => s + w * sc[key], 0) * 10) / 10;
+      return { driver: d, score, starts, held, done: done.length, dnfs, wins, top5, top10, avg: starts ? ran.reduce((s, x) => s + x.f, 0) / starts : null, last5, l3: last3.every(x => !x.dns) && last3.length === 3 ? avg(last3) : null, sc };
+    }).filter(x => x.done >= 2).sort((a, b) => b.score - a.score || (a.avg || 99) - (b.avg || 99));
+    out.forEach((x, i) => x.rank = i + 1);
+    return out;
+  }
+  function power(arg) {
+    const s = ser(arg) || SER[0];
+    const n = D.SCH.filter(x => x.series === s.key && x.done && fullResults(x.race)).length;
+    const cur = powerCalc(s.key, n), prev = n > 1 ? powerCalc(s.key, n - 1) : [];
+    const pr = Object.fromEntries(prev.map(x => [x.driver, x.rank]));
+    cur.forEach(x => { x.prev = pr[x.driver] || null; x.move = x.prev ? x.prev - x.rank : null; });
+    const lastRace = D.SCH.filter(x => x.series === s.key && x.done && fullResults(x.race)).slice(-1)[0];
+    const sub = `Updated after every race night. Based on recent form, not season points: last 5 races, finishing spots, showing up, top 5s and 10s, wins and speed. Drivers need 2 finished races. Missed races count against you.`;
+    if (cur.length < 3) return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + seriesTabs('power', s.key) + `<div class=empty>Rankings start once drivers have 2 finished races with full results.</div>`;
+    const res = x => x.last5.map(r => `<span class="pr5${r.dns ? ' dns' : r.f === 1 ? ' w' : r.f <= 5 ? ' t5' : ''}" title="${esc(r.race.track || '')}">${r.dns ? 'DNS' : (r.dnf ? 'DNF ' : '') + r.f}</span>`).join('');
+    const why = x => {
+      const bits = [], l5 = x.last5.filter(r => !r.dns), miss = x.held - x.starts;
+      if (l5.length) bits.push(`averaging ${fmtAvg(l5.reduce((a, r) => a + r.f, 0) / l5.length)} ${l5.length < x.last5.length ? `in the ${l5.length} races run of the last ${x.last5.length}` : `over the last ${x.last5.length}`}`);
+      if (x.wins) bits.push(`${x.wins} win${x.wins > 1 ? 's' : ''}`);
+      if (x.top5) bits.push(`${x.top5} top 5${x.top5 > 1 ? 's' : ''}`);
+      if (miss) bits.push(`missed ${miss} race${miss > 1 ? 's' : ''}, which costs spots`);
+      if (x.dnfs) bits.push(`${x.dnfs} DNF${x.dnfs > 1 ? 's' : ''}`);
+      if (x.move > 0) bits.push(`up ${x.move} from last week`); else if (x.move < 0) bits.push(`down ${-x.move} from last week`);
+      const t = bits.join(', ');
+      return t.charAt(0).toUpperCase() + t.slice(1) + '.';
+    };
+    const ptsRank = Object.fromEntries(rowsFor(s.key).map(r => [r.driver, r.pos]));
+    const pick = (arr, f) => arr.length ? arr.reduce((a, b) => f(b) > f(a) ? b : a) : null;
+    const moved = cur.filter(x => x.move != null);
+    const awards = [
+      ['Biggest Mover', pick(moved.filter(x => x.move > 0), x => x.move), x => `up ${x.move} to #${x.rank}`],
+      ['Falling Driver', pick(moved.filter(x => x.move < 0), x => -x.move), x => `down ${-x.move} to #${x.rank}`],
+      ['Hot Streak', pick(cur.filter(x => x.l3 != null), x => -x.l3), x => `averaging ${fmtAvg(x.l3)} over the last 3`],
+      ['Dark Horse', pick(cur.filter(x => ptsRank[x.driver] && ptsRank[x.driver] - x.rank >= 3), x => ptsRank[x.driver] - x.rank), x => `#${x.rank} here, ${ordinal(ptsRank[x.driver])} in points`],
+      ['On the Bubble', cur.find(x => x.rank === 10), x => 'holding the last top-10 spot'],
+      ['Driver to Watch', pick(cur.filter(x => x.rank > 10 && x.last5.length && !x.last5[x.last5.length - 1].dns), x => -x.last5[x.last5.length - 1].f), x => `${ordinal(x.last5[x.last5.length - 1].f)} last time out`]
+    ].filter(a => a[1]);
+    const cards = cur.map(x => { const r = D.R.find(y => y.series === s.key && y.driver === x.driver) || {};
+      const mv = x.move == null ? '<i class=nw>NEW</i>' : x.move > 0 ? `<i class=up>▲${x.move}</i>` : x.move < 0 ? `<i class=dn>▼${-x.move}</i>` : '<i class=eq>–</i>';
+      return `<div class="card prc${x.rank <= 3 ? ' top' : ''}"><div class=prk><b>${x.rank}</b>${mv}<small>${x.prev ? 'was ' + x.prev : ''}</small></div>
+        <div class=prb>${dlink(x.driver, meta(r), r)}<div class=prs><span><b>${x.score}</b>score</span><span><b>${fmtAvg(x.avg)}</b>avg finish</span><span><b>${x.wins}</b>wins</span><span><b>${x.top5}</b>top 5</span><span><b>${x.top10}</b>top 10</span><span><b>${x.starts}/${x.held}</b>starts</span></div>
+        <div class=pr5s><em>Last ${x.last5.length}</em>${res(x)}</div><p>${esc(why(x))}</p></div></div>`; }).join('');
+    return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + seriesTabs('power', s.key) +
+      (lastRace ? `<p class=note>After ${esc(s.short)} Week ${lastRace.week}${lastRace.track ? ' · ' + esc(lastRace.track) : ''} (${n} race${n > 1 ? 's' : ''} with full results).</p>` : '') +
+      `<div class=prawards>${awards.map(([t, x, f]) => `<div class=stat><span>${t}</span><b style="font-size:20px">${esc(x.driver)}</b><span style="text-transform:none;letter-spacing:0;font-family:var(--B,inherit)">${esc(f(x))}</span></div>`).join('')}</div>
+      <div class=prlist>${cards}</div>
+      <div class=card style="padding:14px 16px;margin-top:16px"><b style="font:800 italic 17px var(--H);text-transform:uppercase;color:#fff">How the score works</b><p class=note>Out of 100: recent form, last 5 races (35%), finishing spot all season (20%), consistency, meaning starts out of races held minus DNFs (15%), top 5s and top 10s (15%), wins (10%), and speed from poles, fastest laps and starting spot (5%). A missed race counts as finishing 2 spots behind the last car. Rankings reset every season.</p></div>`;
+  }
+
   /* ---------- trophy room ---------- */
   // A series' season is over once every race on its schedule is marked Done.
   const seriesDone = k => { const s = D.SCH.filter(x => x.series === k); return s.length >= 10 && s.every(x => x.done); };
@@ -599,7 +672,7 @@
     const { page, arg } = parseHash();
     if ((page === 'history' || page === 'trophies') && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
-    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies };
+    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, power: () => power(arg) };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
     if (keepScroll !== true) { const t = page === 'history' && arg && document.getElementById('wbw'); t ? t.scrollIntoView() : window.scrollTo(0, 0); }
