@@ -580,7 +580,37 @@
     out.forEach((x, i) => x.rank = i + 1);
     return out;
   }
+  // Season dropdown on the Power page. Season 3 shows team rankings (preseason until S3 races are in).
+  const prSeason = cur => `<label class=prsel>Season <select onchange="location.hash=this.value">${[['#/power/s3', 'Season 3 · Teams'], ['#/power/' + (cur === 's3' ? SER[0].key : cur), `${esc(L.season)} · Drivers`]].map(([v, t], i) => `<option value="${v}"${(cur === 's3') === (i === 0) ? ' selected' : ''}>${t}</option>`).join('')}</select></label>`;
+  function teamPower() {
+    const T = (S3 && S3.teams) || [], P = (DRAFT && DRAFT.picks) || [];
+    const sub = 'Preseason team rankings for Season 3, built from each driver\'s Season 2 power score. They switch to live Season 3 form once the races start.';
+    const top = head('Season 3 · Teams', 'Team Power Rankings', sub) + prSeason('s3');
+    if (!T.length || !P.some(p => p.driver)) return top + `<div class=empty>Team rankings show once the Season 3 draft is in.</div>`;
+    const norm = d => String(d || '').trim().toLowerCase();
+    const scores = {};   // driver -> [{series, score, rank}]
+    SER.forEach(se => { const n = D.SCH.filter(x => x.series === se.key && x.done && fullResults(x.race)).length; powerCalc(se.key, n).forEach(x => (scores[norm(x.driver)] = scores[norm(x.driver)] || []).push({ s: se, score: x.score, rank: x.rank })); });
+    const known = allDrivers(), shown = d => known.find(k => norm(k) === norm(d)) || String(d).trim();
+    const teams = T.map(t => {
+      const names = [t.owner, ...P.filter(p => p.team === t.team && p.driver).sort((a, b) => a.pick - b.pick).map(p => p.driver)];
+      const ds = names.map(d => { const sc = scores[norm(d)] || []; return { name: shown(d), owner: d === t.owner, rating: sc.length ? Math.round(sc.reduce((a, x) => a + x.score, 0) / sc.length * 10) / 10 : null, best: sc.length ? sc.reduce((a, b) => a.rank <= b.rank ? a : b) : null }; });
+      const rated = ds.filter(d => d.rating != null);
+      return { ...t, ds, rated: rated.length, score: rated.length ? Math.round(rated.reduce((a, d) => a + d.rating, 0) / rated.length * 10) / 10 : 0 };
+    }).sort((a, b) => b.score - a.score);
+    const cards = teams.map((t, i) => {
+      const lead = t.ds.filter(d => d.rating != null).sort((a, b) => b.rating - a.rating)[0], fresh = t.ds.filter(d => d.rating == null);
+      const why = `${lead ? `Led by ${lead.name} (${lead.rating})` : 'No rated drivers yet'}. ${t.rated} of ${t.ds.length} drivers have a Season 2 score${fresh.length ? `; not rated yet: ${fresh.map(d => d.name + (allDrivers().includes(d.name) ? ' (under 2 full-result races)' : ' (new to LBRL)')).join(', ')}` : ''}.`;
+      return `<div class="card prc${i < 3 ? ' top' : ''}"><div class=prk><b>${i + 1}</b></div><div class=prb>
+        <div class=prt><img src="${t.logo}?v=1" alt="" loading=lazy><div><div class=s3n>${esc(t.team)}</div><div class=s3m>Owner: ${esc(t.owner)}</div></div></div>
+        <div class=prs><span><b>${t.score}</b>team score</span><span><b>${t.rated}/${t.ds.length}</b>rated</span></div>
+        <div class=prroster>${t.ds.map(d => `<span>${allDrivers().includes(d.name) ? `<a href="#/driver/${encodeURIComponent(d.name)}">${esc(d.name)}</a>` : esc(d.name)}${d.owner ? ' <em>owner</em>' : ''} <b>${d.rating != null ? d.rating : allDrivers().includes(d.name) ? '–' : 'new'}</b></span>`).join('')}</div>
+        <p>${esc(why)}</p></div></div>`;
+    }).join('');
+    return top + `<div class=prlist>${cards}</div>
+      <div class=card style="padding:14px 16px;margin-top:16px"><b style="font:800 italic 17px var(--H);text-transform:uppercase;color:#fff">How the team score works</b><p class=note>Each driver's rating is their Season 2 power score out of 100, averaged over every series they were ranked in. The team score is the average of the owner and the 4 drafted drivers who have a rating. Drivers new to the league, or with fewer than 2 Season 2 races that have a full finishing order, aren't rated yet. Once Season 3 starts, this switches to live Season 3 form.</p></div>`;
+  }
   function power(arg) {
+    if (arg === 's3') return teamPower();
     const s = ser(arg) || SER[0];
     const n = D.SCH.filter(x => x.series === s.key && x.done && fullResults(x.race)).length;
     const cur = powerCalc(s.key, n), prev = n > 1 ? powerCalc(s.key, n - 1) : [];
@@ -588,7 +618,7 @@
     cur.forEach(x => { x.prev = pr[x.driver] || null; x.move = x.prev ? x.prev - x.rank : null; });
     const lastRace = D.SCH.filter(x => x.series === s.key && x.done && fullResults(x.race)).slice(-1)[0];
     const sub = `Updated after every race night. Based on recent form, not season points: last 5 races, finishing spots, showing up, top 5s and 10s, wins and speed. Drivers need 2 finished races. Missed races count against you.`;
-    if (cur.length < 3) return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + seriesTabs('power', s.key) + `<div class=empty>Rankings start once drivers have 2 finished races with full results.</div>`;
+    if (cur.length < 3) return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + prSeason(s.key) + seriesTabs('power', s.key) + `<div class=empty>Rankings start once drivers have 2 finished races with full results.</div>`;
     const res = x => x.last5.map(r => `<span class="pr5${r.dns ? ' dns' : r.f === 1 ? ' w' : r.f <= 5 ? ' t5' : ''}" title="${esc(r.race.track || '')}">${r.dns ? 'DNS' : (r.dnf ? 'DNF ' : '') + r.f}</span>`).join('');
     const why = x => {
       const bits = [], l5 = x.last5.filter(r => !r.dns), miss = x.held - x.starts;
@@ -617,7 +647,7 @@
       return `<div class="card prc${x.rank <= 3 ? ' top' : ''}"><div class=prk><b>${x.rank}</b>${mv}<small>${x.prev ? 'was ' + x.prev : ''}</small></div>
         <div class=prb>${dlink(x.driver, meta(r), r)}<div class=prs><span><b>${x.score}</b>score</span><span><b>${fmtAvg(x.avg)}</b>avg finish</span><span><b>${x.wins}</b>wins</span><span><b>${x.top5}</b>top 5</span><span><b>${x.top10}</b>top 10</span><span><b>${x.starts}/${x.held}</b>starts</span></div>
         <div class=pr5s><em>Last ${x.last5.length}</em>${res(x)}</div><p>${esc(why(x))}</p></div></div>`; }).join('');
-    return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + seriesTabs('power', s.key) +
+    return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + prSeason(s.key) + seriesTabs('power', s.key) +
       (lastRace ? `<p class=note>After ${esc(s.short)} Week ${lastRace.week}${lastRace.track ? ' · ' + esc(lastRace.track) : ''} (${n} race${n > 1 ? 's' : ''} with full results).</p>` : '') +
       `<div class=prlist>${cards}</div>
       <div class=prawards style="margin-top:16px">${awards.map(([t, x, f]) => `<div class=stat><span>${t}</span><b style="font-size:20px">${esc(x.driver)}</b><span style="text-transform:none;letter-spacing:0;font-family:var(--B,inherit)">${esc(f(x))}</span></div>`).join('')}</div>
