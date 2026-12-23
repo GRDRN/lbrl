@@ -1,7 +1,7 @@
 [
-  {"driver": "xShefxBoyardeeX", "number": "39", "img": "assets/numbers/39.png", "v": 1},
+  {"driver": "xShefxBoyardeeX", "number": "39", "img": "assets/numbers/39.png", "v": 2},
   {"driver": "BigKountry2040", "number": "8", "img": "assets/numbers/8.png", "v": 1},
-  {"driver": "Sunshine542454", "number": "3", "img": "assets/numbers/3.png", "v": 1},
+  {"driver": "Sunshine542454", "number": "3", "img": "assets/numbers/3.png", "v": 2},
   {"driver": "FreeTisMs", "number": "55", "img": "assets/numbers/55.png", "v": 1},
   {"driver": "Tk_Shiesty", "number": "33", "img": "assets/numbers/33.png", "v": 1},
   {"driver": "HitEmUpGunzZ", "number": "32", "img": "assets/numbers/32.png", "v": 1},
@@ -15,5 +15,7 @@
   {"driver": "ZenEthusiast", "number": "77", "img": "assets/numbers/77.png", "v": 1},
   {"driver": "Brad53", "number": "53", "img": "assets/numbers/53.png", "v": 1},
   {"driver": "Knighttrain41", "number": "88", "img": "assets/numbers/88.png", "v": 1},
-  {"driver": "Nichols-N-Dimez", "number": "47", "img": "assets/numbers/47.png", "v": 1}
+  {"driver": "Nichols-N-Dimez", "number": "47", "img": "assets/numbers/47.png", "v": 1},
+  {"driver": "Uncbby", "number": "22", "img": "assets/numbers/22.png", "v": 1},
+  {"driver": "rgrayja", "number": "12", "img": "assets/numbers/12.png", "v": 1}
 ]
