@@ -721,13 +721,21 @@
       `<div class=tgrid>${cards}</div><p class=note>Championships and podiums come from final standings: the Season 1 archive, plus each ${esc(L.season)} series once its last race is in. Season 1 race-by-race results weren't saved, so race wins count ${esc(L.season)} only. Awards Night winners show up once they're added to the sheet.</p>`;
   }
 
+  function games() {
+    return head('Off the track', 'Games', 'Free to play in your browser, on a phone or a computer.') +
+      (window.GAMES || []).map(g => `<article class="card gm"><a class=gmim href="${esc(g.url)}" aria-label="Play ${esc(g.title)}"><img src="${esc(g.image)}" alt="${esc(g.title)} gameplay"></a>
+        <div class=gmbd><span class=chip style="--sc:var(--blue)">${esc(g.label)}</span><h2>${esc(g.title)}</h2><p>${esc(g.blurb)}</p>
+        <dl>${g.controls.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>
+        <a class=gmplay href="${esc(g.url)}">Play ${esc(g.title)}</a></div></article>`).join('');
+  }
+
   /* ---------- router ---------- */
   const parseHash = () => { const segs = (location.hash || '#/').replace(/^#\/?/, '').split('/').map(decodeURIComponent); return { page: segs[0] || '', arg: segs[1] }; };
   async function route(keepScroll) {
     const { page, arg } = parseHash();
     if ((page === 'history' || page === 'trophies') && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
-    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, power: () => power(arg) };
+    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, games, power: () => power(arg) };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
     if (keepScroll !== true) { const t = page === 'history' && arg && document.getElementById('wbw'); t ? t.scrollIntoView() : window.scrollTo(0, 0); }

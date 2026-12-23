@@ -35,6 +35,14 @@ window.TEAMS = {
   "Wake & Bake":          { slug: "wake-and-bake",        logo: "assets/logos/wake-and-bake.png",        color: "#7dff3a" }
 };
 
+// Games tab: one entry per game. Each game lives in its own folder under games/, and its image is 16:9.
+window.GAMES = [
+  { title: "NASKART", url: "games/naskart/", image: "assets/games/naskart.jpg", label: "Kart racing",
+    blurb: "Stock kart thunder, class of '98. Three laps against seven rivals on a desert canyon road or a banked speedway. Slide to earn boosts, bank up to five, and draft your way to the front.",
+    controls: [["Phone", "Thumb slider to steer, with Gas, Brake and Boost buttons. Tap Brake while steering to drift."],
+               ["Keyboard", "Arrows or WASD to drive, Space to brake and drift, Shift to boost, E to use an item, P to pause."]] }
+];
+
 // Rookie of the Year scoring (Hunter's rules, 8 Dec 2026). Each race the best-finishing rookie gets `top`,
 // the next rookie `drop` less, never below `min`. Bonuses stack on the overall finish.
 window.ROOKIE = { top: 10, drop: 1, min: 1, win: 10, top5: 5, top10: 2 };

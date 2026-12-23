@@ -44,12 +44,14 @@ nav{display:flex;gap:2px}
 nav a{position:relative;font:700 16px var(--H);letter-spacing:1.6px;text-transform:uppercase;color:var(--mut);padding:10px 11px;transition:color .15s;white-space:nowrap}
 nav a:hover,nav a.on{color:#fff}
 nav a.on::after{content:"";position:absolute;left:11px;right:11px;bottom:3px;height:3px;background:var(--bluegrad);transform:skewX(-20deg)}
+@media(max-width:1120px){nav{gap:0}nav a{font-size:15px;letter-spacing:.6px;padding:10px 7px}}
 @media(max-width:860px){
   .hwrap{flex-direction:column;align-items:stretch;gap:2px;padding-top:6px;padding-bottom:0}
   .brand{align-self:center}.blogo{height:44px}
   nav{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -20px;padding:0 12px}
   nav::-webkit-scrollbar{display:none}
-  nav a{font-size:15px;padding:10px 10px 12px}
+  nav{gap:2px}
+  nav a{letter-spacing:1.6px;font-size:15px;padding:10px 10px 12px}
 }
 
 /* ticker */
@@ -383,3 +385,17 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .prt{display:flex;align-items:center;gap:10px;min-width:0}.prt img{width:52px;height:52px;object-fit:contain;border-radius:8px;flex:none}
 .prroster{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.prroster span{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);border-radius:8px;padding:4px 8px;font-size:13px}
 .prroster em{color:var(--mut);font-size:11px;font-style:normal;text-transform:uppercase}.prroster b{color:var(--blue2);margin-left:2px}
+
+/* games */
+.gm{display:grid;grid-template-columns:3fr 2fr;margin-bottom:18px;overflow:hidden}
+.gmim{display:block;background:#000}
+.gmim img{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:cover}
+.gmbd{padding:20px 22px 24px}
+.gm h2{font:800 italic 40px/1 var(--H);text-transform:uppercase;color:#fff;margin:10px 0}
+.gm p{color:#d4dae5;font-size:15px;line-height:1.6}
+.gm dl{margin:14px 0 18px;font-size:13.5px;line-height:1.5}
+.gm dt{color:#fff;font-weight:600}
+.gm dd{margin:0 0 8px;color:var(--mut)}
+.gmplay{display:inline-block;padding:13px 24px;background:var(--bluegrad);color:#fff;font:800 20px/1 var(--H);letter-spacing:1px;text-transform:uppercase}
+.gmplay:hover{filter:brightness(1.15)}
+@media(max-width:860px){.gm{grid-template-columns:1fr}.gmbd{padding:16px 16px 20px}.gmplay{display:block;text-align:center}}
