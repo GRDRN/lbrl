@@ -40,7 +40,11 @@ window.GAMES = [
   { title: "NASKART", url: "games/naskart/", image: "assets/games/naskart.jpg", label: "Kart racing",
     blurb: "Stock kart thunder, class of '98. Pick a speed class from 50cc to 200cc, then race seven rivals on a desert canyon road or a banked speedway. Slide to earn boosts, bank up to five, and draft your way to the front.",
     controls: [["Phone", "Thumb slider to steer, with Gas, Brake, E-brake and Boost buttons. Tap the E-brake while steering to drift."],
-               ["Keyboard", "Arrows or WASD to drive and brake, Space for the E-brake to drift, Shift to boost, E to use an item, P to pause."]] }
+               ["Keyboard", "Arrows or WASD to drive and brake, Space for the E-brake to drift, Shift to boost, E to use an item, P to pause."]] },
+  { title: "Colossus Bridge", url: "games/colossus-bridge/", image: "assets/games/colossus-bridge.jpg", label: "Crowd shooter",
+    blurb: "Hold the bridge against a horde that never stops coming. Shoot the gates to grow your squad, then break open vaults for Gatling guns, air strikes, mech suits and a giant, and take down the boss.",
+    controls: [["Phone", "Drag left and right to move your squad. It fires on its own."],
+               ["Keyboard", "Left and Right arrows or A and D to move, P to pause."]] }
 ];
 
 // Rookie of the Year scoring (Hunter's rules, 8 Dec 2026). Each race the best-finishing rookie gets `top`,
