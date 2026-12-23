@@ -1,5 +1,17 @@
 [
   {
+    "id": "s2-arca-champion-zen",
+    "file": "articles/s2-arca-champion-zen.md",
+    "date": "2026-12-23",
+    "order": 14,
+    "dateLabel": "Dec 23, 2026 · ARCA Season Finale",
+    "label": "Season 2 Champion",
+    "series": "ARCA",
+    "image": "assets/news/s2-arca-champion-zen.jpg?v=1",
+    "imagePos": "center 40%",
+    "fullImage": "assets/news/s2-arca-champion-zen-card.jpg?v=1"
+  },
+  {
     "id": "s2-trk-roty-killa",
     "file": "articles/s2-trk-roty-killa.md",
     "date": "2026-12-22",
