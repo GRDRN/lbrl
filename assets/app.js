@@ -619,8 +619,8 @@
         <div class=pr5s><em>Last ${x.last5.length}</em>${res(x)}</div><p>${esc(why(x))}</p></div></div>`; }).join('');
     return head(`${esc(L.season)} · ${esc(s.name)}`, 'Power Rankings', sub) + seriesTabs('power', s.key) +
       (lastRace ? `<p class=note>After ${esc(s.short)} Week ${lastRace.week}${lastRace.track ? ' · ' + esc(lastRace.track) : ''} (${n} race${n > 1 ? 's' : ''} with full results).</p>` : '') +
-      `<div class=prawards>${awards.map(([t, x, f]) => `<div class=stat><span>${t}</span><b style="font-size:20px">${esc(x.driver)}</b><span style="text-transform:none;letter-spacing:0;font-family:var(--B,inherit)">${esc(f(x))}</span></div>`).join('')}</div>
-      <div class=prlist>${cards}</div>
+      `<div class=prlist>${cards}</div>
+      <div class=prawards style="margin-top:16px">${awards.map(([t, x, f]) => `<div class=stat><span>${t}</span><b style="font-size:20px">${esc(x.driver)}</b><span style="text-transform:none;letter-spacing:0;font-family:var(--B,inherit)">${esc(f(x))}</span></div>`).join('')}</div>
       <div class=card style="padding:14px 16px;margin-top:16px"><b style="font:800 italic 17px var(--H);text-transform:uppercase;color:#fff">How the score works</b><p class=note>Out of 100: recent form, last 5 races (35%), finishing spot all season (20%), consistency, meaning starts out of races held minus DNFs (15%), top 5s and top 10s (15%), wins (10%), and speed from poles, fastest laps and starting spot (5%). A missed race counts as finishing 2 spots behind the last car. Rankings reset every season.</p></div>`;
   }
 
