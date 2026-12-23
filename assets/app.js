@@ -735,6 +735,8 @@
     const { page, arg } = parseHash();
     if ((page === 'history' || page === 'trophies') && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
+    // Games sits in the top strip beside the league sites, so the highlight moves there and off Racing
+    [['gamesTab', page === 'games'], ['racingTab', page !== 'games']].forEach(([id, on]) => { const a = document.getElementById(id); a.classList.toggle('on', on); on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
     const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, games, power: () => power(arg) };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
