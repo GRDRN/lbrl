@@ -6,9 +6,9 @@ Some championships are about points. This one was about family. **ZenEthusiast**
 
 Zen has never hidden who this season was for. Before Dover, Zen told Mike Honcho that Papa loved racing and would be watching. After winning there, Zen pointed to the sky. Every lap since has carried that same promise.
 
-On Monday night at Chicagoland, with the title on the line, Zen brought it home 4th. When the checkered flag fell, the promise was kept. Papa got the championship.
+On Tuesday night at Chicagoland, with the title on the line, Zen brought it home 4th. When the checkered flag fell, the promise was kept. Papa got the championship.
 
-There's a racing saying that the people who taught us to love this sport never really leave the grandstands. On Monday night they had the best seat in the house.
+There's a racing saying that the people who taught us to love this sport never really leave the grandstands. On Tuesday night they had the best seat in the house.
 
 ## How the title was won
 

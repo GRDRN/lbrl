@@ -9,7 +9,8 @@
     "series": "ARCA",
     "image": "assets/news/s2-arca-champion-zen.jpg?v=1",
     "imagePos": "center 40%",
-    "fullImage": "assets/news/s2-arca-champion-zen-card.jpg?v=1"
+    "fullImage": "assets/news/s2-arca-champion-zen-card.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s2-trk-roty-killa",
