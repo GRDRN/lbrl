@@ -13,7 +13,7 @@ Both sides send and receive picks that add up to 13. Two Pump moves up two spots
 
 ## Why Two Pump did it
 
-At pick 5, Two Pump could have watched every big name go off the board. At pick 3, ofcitslogan is close to the front of the line. That matters because six drivers (Knighttrain41, Tk_Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54) can't land on the same team. Pick 3 gives Two Pump a real shot at one of the top three: Knighttrain41, ZenEthusiast or GWD-90.
+At pick 5, Two Pump could have watched every big name go off the board. At pick 3, ofcitslogan is close to the front of the line. That matters because six drivers (Knighttrain41, Tk_2Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54) can't land on the same team. Pick 3 gives Two Pump a real shot at one of the top three: Knighttrain41, ZenEthusiast or GWD-90.
 
 ## Why High Rollerz did it
 

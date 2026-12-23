@@ -8,7 +8,7 @@ The Season 3 draft just got bigger. YellowHammer Racing joined as the sixth team
 
 - **Draft order (randomized, then traded):** Nitro Knights, Robb Brothers, Two Pump, Wake N Bake, High Rollerz, YellowHammer in Round 1. Round 2 runs YellowHammer, High Rollerz, Wake N Bake, Two Pump, Robb Brothers, Nitro Knights. Rounds 3 and 4 repeat that snake.
 - **Four drivers per team, 24 picks.** The pool has 25 drivers, so one driver ends up a Free Agent.
-- **Six drivers can't share a garage.** Knighttrain41, Tk_Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54 can't be on the same team. Tk_Shiesty owns Wake N Bake, so **Wake N Bake can't draft any of the other five**. That leaves five names for five teams, one each at most.
+- **Six drivers can't share a garage.** Knighttrain41, Tk_2Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54 can't be on the same team. Tk_2Shiesty owns Wake N Bake, so **Wake N Bake can't draft any of the other five**. That leaves five names for five teams, one each at most.
 - **Makes count, but they don't decide.** Make breaks the tie when two drivers are close. When one driver is clearly better, talent wins.
 
 Team makes: **Two Pump, Wake N Bake and High Rollerz run Chevy. Nitro Knights and YellowHammer run Ford. Robb Brothers run Toyota.** Only four Fords are in the pool (GWD-90, Uncbby, Dano351, MexicanFrog23) and three Toyotas (Y2JTolbert, b0ngr1p911, Xdeedle84x), so two Ford teams now fight over a short list.
@@ -20,7 +20,7 @@ Team makes: **Two Pump, Wake N Bake and High Rollerz run Chevy. Nitro Knights an
 | 1 | Nitro Knights | **Knighttrain41** | Chevy ✗ | 14 wins, 14 poles and a 94 rating. Too big a gap to pass up for a Ford. |
 | 2 | Robb Brothers | **GWD-90** | Ford ✗ | 6 wins, 19 top 5s and a 4.2 average finish. No Toyota is close. |
 | 3 | Two Pump | **ZenEthusiast** | Chevy ✓ | The reason for the trade. Two Pump moves up and lands a 5-win Chevy driver with an 89 rating. |
-| 4 | Wake N Bake | **Nichols-N-Dimez** | Chevy ✓ | Locked out of the big six, Tk_Shiesty takes a 7.4 average finish and an ARCA win at Iowa. |
+| 4 | Wake N Bake | **Nichols-N-Dimez** | Chevy ✓ | Locked out of the big six, Tk_2Shiesty takes a 7.4 average finish and an ARCA win at Iowa. |
 | 5 | High Rollerz | **Y2JTolbert** | Toyota ✗ | 2 wins and 1,218 points. Best driver left. |
 | 6 | YellowHammer | **b0ngr1p911** | Toyota ✗ | 13 top 10s in 21 starts. FuriousStone16 takes talent first, knowing pick 7 comes right away. |
 
@@ -68,7 +68,7 @@ FreeTisMs. Any team could still pick up FreeTisMs after the draft.
 | Nitro Knights | HitEmUpGunzZ | Ford | Knighttrain41, Dripps4, Dano351, Rgrayja |
 | Robb Brothers | JavierTheImpaler | Toyota | GWD-90, Xdeedle84x, Jr_MasterTater, DeadlyJustic |
 | Two Pump | ofcitslogan | Chevy | ZenEthusiast, NWR_HellcatFin73, Billybadboy9010, Humble6550 |
-| Wake N Bake | Tk_Shiesty | Chevy | Nichols-N-Dimez, BigKountry2040, Routine- Jett 93, Timbo_Slice |
+| Wake N Bake | Tk_2Shiesty | Chevy | Nichols-N-Dimez, BigKountry2040, Routine- Jett 93, Timbo_Slice |
 | High Rollerz | Killa_K_Sho | Chevy | Y2JTolbert, xShefxBoyardeeX, Sunshine542454, TheCrusier54 |
 | YellowHammer | FuriousStone16 | Ford | b0ngr1p911, Uncbby, Ghostracer388, MexicanFrog23 |
 

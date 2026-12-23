@@ -24,11 +24,11 @@ Talladega is where championships go to die, but the Knight Train survived it wit
 |---|---|---|
 | 1 | Knighttrain41 | 1,298 |
 | 2 | GWD-90 | 1,234 |
-| 3 | Tk_Shiesty | 1,219 |
+| 3 | Tk_2Shiesty | 1,219 |
 | 4 | Brad53 | 1,213 |
 | 5 | FuriousStone16 | 1,191 |
 
-GWD-90 made it a fight all the way to the last race and leaves Season 2 as the Truck runner-up. Tk_Shiesty edged Brad53 by 6 points for 3rd.
+GWD-90 made it a fight all the way to the last race and leaves Season 2 as the Truck runner-up. Tk_2Shiesty edged Brad53 by 6 points for 3rd.
 
 ## The trophy case keeps filling up
 

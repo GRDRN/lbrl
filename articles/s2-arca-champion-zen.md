@@ -1,6 +1,6 @@
 # This One's for You, Papa: ZenEthusiast Is the Season 2 ARCA Champion
 
-Some championships are about points. This one was about family. **ZenEthusiast** finished 4th at Chicagoland Speedway in the season finale and clinched the Season 2 ARCA Menards Series championship with **500 points**, 23 clear of Tk_Shiesty. It's the first LBRL championship of Zen's career, and it belongs to Papa.
+Some championships are about points. This one was about family. **ZenEthusiast** finished 4th at Chicagoland Speedway in the season finale and clinched the Season 2 ARCA Menards Series championship with **500 points**, 23 clear of Tk_2Shiesty. It's the first LBRL championship of Zen's career, and it belongs to Papa.
 
 ## Racing for Papa
 
@@ -12,9 +12,9 @@ There's a racing saying that the people who taught us to love this sport never r
 
 ## How the title was won
 
-The ARCA fight was razor thin late in the year. Zen and Tk_Shiesty were separated by a single point before Dover. Zen's win at the Monster Mile turned that into a 19-point lead, and a 4th at Bristol, with the pole and the fastest lap, stretched it to 27 with one race left.
+The ARCA fight was razor thin late in the year. Zen and Tk_2Shiesty were separated by a single point before Dover. Zen's win at the Monster Mile turned that into a 19-point lead, and a 4th at Bristol, with the pole and the fastest lap, stretched it to 27 with one race left.
 
-At Chicagoland, Tk_Shiesty did everything possible and finished 2nd. But Zen's 4th was enough. Meemaw's Motorsports teammate **ofcitslogan** swept the night with the pole, the fastest lap and the win, the perfect team finish on championship night.
+At Chicagoland, Tk_2Shiesty did everything possible and finished 2nd. But Zen's 4th was enough. Meemaw's Motorsports teammate **ofcitslogan** swept the night with the pole, the fastest lap and the win, the perfect team finish on championship night.
 
 ## Season 2 by the numbers
 
@@ -31,7 +31,7 @@ At Chicagoland, Tk_Shiesty did everything possible and finished 2nd. But Zen's 4
 | Pos | Driver | Pts |
 |---|---|---|
 | 1 | ZenEthusiast | 500 |
-| 2 | Tk_Shiesty | 477 |
+| 2 | Tk_2Shiesty | 477 |
 | 3 | Nichols-N-Dimez | 414 |
 | 4 | HitEmUpGunzZ | 399 |
 | 5 | JavierTheImpaler | 348 |

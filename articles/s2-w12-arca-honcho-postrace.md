@@ -40,15 +40,15 @@ The win turns a one-point fight into a 19-point lead with two races left. The LB
 
 **xShefxBoyardeeX:** "Just trying to prove that I can run with the rest of the guys. I put a lot of work in to try to finish up front and to be a competitor. I hope that I'm in that category one day."
 
-## P10: Tk_Shiesty
+## P10: Tk_2Shiesty
 
 **Honcho:** "TK, tenth place tonight. At what point did you realize this wasn't going to be the night you wanted?"
 
-**Tk_Shiesty:** "I think when I got caught up in the first wreck. Then the second. Then basically all the rest of them."
+**Tk_2Shiesty:** "I think when I got caught up in the first wreck. Then the second. Then basically all the rest of them."
 
 **Honcho:** "What should we be looking forward to seeing next Thursday at Bristol?"
 
-**Tk_Shiesty:** "I have a lot of confidence going into Bristol. I won the Cup pole there earlier this year and am going to have lots of seat time there come Thursday. Don't count me out. It's about to get Rowdy."
+**Tk_2Shiesty:** "I have a lot of confidence going into Bristol. I won the Cup pole there earlier this year and am going to have lots of seat time there come Thursday. Don't count me out. It's about to get Rowdy."
 
 ## P11: JavierTheImpaler
 
@@ -65,12 +65,12 @@ The win turns a one-point fight into a 19-point lead with two races left. The LB
 | Pos | Driver | Points | Behind |
 |---|---|---|---|
 | 1 | ZenEthusiast | 422 | Leader |
-| 2 | Tk_Shiesty | 403 | -19 |
+| 2 | Tk_2Shiesty | 403 | -19 |
 | 3 | HitEmUpGunzZ | 351 | -71 |
 | 4 | Nichols-N-Dimez | 340 | -82 |
 | 5 | Y2JTolbert | 328 | -94 |
 
-Tk_Shiesty took the pole for 5 bonus points but finished 10th. A perfect night is still worth 50, so with 100 points left on the table, nothing is settled.
+Tk_2Shiesty took the pole for 5 bonus points but finished 10th. A perfect night is still worth 50, so with 100 points left on the table, nothing is settled.
 
 - **Week 13:** Bristol Motor Speedway
 - **Week 14:** Chicagoland Speedway, the championship race
