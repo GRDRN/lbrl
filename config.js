@@ -44,7 +44,11 @@ window.GAMES = [
   { title: "Colossus Bridge", url: "games/colossus-bridge/", image: "assets/games/colossus-bridge.jpg", label: "Crowd shooter",
     blurb: "Hold the bridge against a horde that never stops coming. Shoot the gates to grow your squad, then break open vaults for Gatling guns, air strikes, mech suits and a giant, and take down the boss.",
     controls: [["Phone", "Drag left and right to move your squad. It fires on its own."],
-               ["Keyboard", "Left and Right arrows or A and D to move, P to pause."]] }
+               ["Keyboard", "Left and Right arrows or A and D to move, P to pause."]] },
+  { title: "Tupelo Heat", url: "games/tupelo-heat/", image: "assets/games/tupelo-heat.jpg", label: "Open world",
+    blurb: "Tupelo, Mississippi, built from survey data and aerial photos: real streets, hills, roofs and trees. Take jobs from the locals, borrow cars, get into shootouts and outrun the police. The people and the crimes are made up. Big download, about 25 MB, so Wi-Fi is best.",
+    controls: [["Phone", "Hold it sideways. Left stick to walk or steer, right side to look, with Gas, Brake, Slide and Shoot buttons."],
+               ["Keyboard", "WASD to move or drive, mouse to look and shoot, Shift to sprint, Space to jump or handbrake, F for cars, E to talk, M for the map, Esc to pause."]] }
 ];
 
 // Rookie of the Year scoring (Hunter's rules, 8 Dec 2026). Each race the best-finishing rookie gets `top`,
