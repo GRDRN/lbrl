@@ -635,7 +635,7 @@ $('pause').onclick=pause;$('res').onclick=pause;$('rst').onclick=()=>{ac?.resume
 $('mute').onclick=()=>{muted=!muted;$('wav').style.display=muted?'none':'';if(mg)mg.gain.value=muted?0:.6;store('muted',muted?1:'')};
 $('prv').onclick=()=>pick(sel-1);$('nxt').onclick=()=>pick(sel+1);$('cc').onclick=e=>{const c=e.target.dataset.c;if(c){setClass(+c);store('cc',c);pick(sel)}};$('dif').onclick=e=>{const d=e.target.dataset.d;if(d){dif=+d;store('dif',d);pick(sel)}};$('go').onclick=start;$('trk').onclick=e=>{const t=e.target.dataset.t;if(t===undefined||+t==trk)return;$('go').disabled=true;$('go').textContent='Rolling out the track…';setTimeout(()=>{useTrack(+t);store('track',t);pick(sel);$('go').disabled=false;$('go').textContent='Start race'},60)};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode=='race'||mode=='count')pause();else ac?.suspend()}else if(mode!='pause')ac?.resume()});
-muted=!!store('muted');if(muted)$('wav').style.display='none';dif=clamp(+(store('dif')??1),0,2);setClass(clamp(+(store('cc')??2)||0,0,3));
+muted=!!store('muted');if(muted)$('wav').style.display='none';dif=clamp(+(store('dif')??1),0,2);setClass(clamp(+(store('cc')??3)||0,0,3));
 window.__nk={setClass,ai,useTrack,UD:()=>UD,useBoost,K,get tr(){return tr},get LEN(){return LEN},inp,TUNE,tick,draw,start,menu,get mode(){return mode},get pl(){return pl},get time(){return time},get order(){return order},set auto(v){auto=v},C,S,R,fire,give,hit,pick,results};
 trk=+(store('track')||0)==1?1:0;useTrack(trk);menu();sel=clamp(+(store('driver')||0),0,7);pick(sel);$('how').hidden=true;$('go').disabled=false;
 if(!window.__manual)requestAnimationFrame(t=>{prev=t;frame(t)});
