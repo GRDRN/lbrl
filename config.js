@@ -39,8 +39,8 @@ window.TEAMS = {
 window.GAMES = [
   { title: "NASKART", url: "games/naskart/", image: "assets/games/naskart.jpg", label: "Kart racing",
     blurb: "Stock kart thunder, class of '98. Three laps against seven rivals on a desert canyon road or a banked speedway. Slide to earn boosts, bank up to five, and draft your way to the front.",
-    controls: [["Phone", "Thumb slider to steer, with Gas, Brake and Boost buttons. Tap Brake while steering to drift."],
-               ["Keyboard", "Arrows or WASD to drive, Space to brake and drift, Shift to boost, E to use an item, P to pause."]] }
+    controls: [["Phone", "Thumb slider to steer, with Gas, Brake, E-brake and Boost buttons. Tap the E-brake while steering to drift."],
+               ["Keyboard", "Arrows or WASD to drive and brake, Space for the E-brake to drift, Shift to boost, E to use an item, P to pause."]] }
 ];
 
 // Rookie of the Year scoring (Hunter's rules, 8 Dec 2026). Each race the best-finishing rookie gets `top`,
