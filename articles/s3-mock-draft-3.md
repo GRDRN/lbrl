@@ -5,7 +5,7 @@ Three trades have reshuffled the Season 3 draft order, so LBRL Media is taking a
 ## The rules that shape everything
 
 - **Four drivers per team, 24 picks, 24 drivers.** Every driver in the pool gets drafted. (Updated Dec 18: DeadlyJustic is no longer in the pool.)
-- **Six drivers can't share a team.** Knighttrain41, Tk_Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54 can't be on the same team. Tk_Shiesty owns Wake N Bake, so Wake N Bake can't draft the other five.
+- **Six drivers can't share a team.** Knighttrain41, Tk_2Shiesty, ZenEthusiast, GWD-90, Ghostracer388 and TheCrusier54 can't be on the same team. Tk_2Shiesty owns Wake N Bake, so Wake N Bake can't draft the other five.
 - **Make breaks the tie.** Two Pump, Wake N Bake and High Rollerz run Chevy. Nitro Knights and YellowHammer run Ford. Robb Brothers run Toyota.
 
 ## Rounds 1 and 2 (same as 2.0)
@@ -25,7 +25,7 @@ Three trades have reshuffled the Season 3 draft order, so LBRL Media is taking a
 | 11 | Robb Brothers | **Xdeedle84x** |
 | 12 | Nitro Knights | **Dripps4** |
 
-After 12 picks, four of the six restricted drivers have teams (Knighttrain41, GWD-90 and ZenEthusiast, plus Tk_Shiesty as Wake N Bake's owner). Only High Rollerz and YellowHammer can still take Ghostracer388 or TheCrusier54.
+After 12 picks, four of the six restricted drivers have teams (Knighttrain41, GWD-90 and ZenEthusiast, plus Tk_2Shiesty as Wake N Bake's owner). Only High Rollerz and YellowHammer can still take Ghostracer388 or TheCrusier54.
 
 ## Round 3
 
@@ -56,7 +56,7 @@ After 12 picks, four of the six restricted drivers have teams (Knighttrain41, GW
 | Nitro Knights | HitEmUpGunzZ | Ford | Knighttrain41, Dripps4, Dano351, Rgrayja |
 | Robb Brothers | JavierTheImpaler | Toyota | GWD-90, Xdeedle84x, Billybadboy9010, Humble6550 |
 | Two Pump | ofcitslogan | Chevy | ZenEthusiast, NWR_HellcatFin73, Jr_MasterTater, FreeTisMs |
-| Wake N Bake | Tk_Shiesty | Chevy | Nichols-N-Dimez, BigKountry2040, Routine- Jett 93, Timbo_Slice |
+| Wake N Bake | Tk_2Shiesty | Chevy | Nichols-N-Dimez, BigKountry2040, Routine- Jett 93, Timbo_Slice |
 | High Rollerz | Killa_K_Sho | Chevy | Y2JTolbert, xShefxBoyardeeX, Sunshine542454, TheCrusier54 |
 | YellowHammer | FuriousStone16 | Ford | b0ngr1p911, Uncbby, Ghostracer388, MexicanFrog23 |
 

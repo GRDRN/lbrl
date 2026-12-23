@@ -31,7 +31,7 @@ The trade market is open, and the owners are busy. Two more pick swaps went thro
 | Nitro Knights | HitEmUpGunzZ | 1, 12, 15, 22 |
 | Robb Brothers | JavierTheImpaler | 2, 11, 17, 20 |
 | Two Pump | ofcitslogan | 3, 10, 14, 23 |
-| Wake N Bake | Tk_Shiesty | 4, 9, 16, 21 |
+| Wake N Bake | Tk_2Shiesty | 4, 9, 16, 21 |
 | High Rollerz | Killa_K_Sho | 5, 8, 13, 24 |
 | YellowHammer | FuriousStone16 | 6, 7, 18, 19 |
 

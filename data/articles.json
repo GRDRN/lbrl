@@ -10,7 +10,7 @@
     "image": "assets/news/s2-arca-champion-zen.jpg?v=1",
     "imagePos": "center 40%",
     "fullImage": "assets/news/s2-arca-champion-zen-card.jpg?v=1",
-    "v": 2
+    "v": 3
   },
   {
     "id": "s2-trk-roty-killa",
@@ -33,7 +33,8 @@
     "label": "Season 2 Champion",
     "series": "Trucks",
     "image": "assets/news/s2-trk-champion-knighttrain.jpg?v=2",
-    "imagePos": "center"
+    "imagePos": "center",
+    "v": 2
   },
   {
     "id": "s3-mock-draft-3",
@@ -43,7 +44,7 @@
     "dateLabel": "Dec 18, 2026 · Season 3 Draft",
     "label": "Season 3 Mock Draft",
     "image": "assets/news/s3-mock-draft.jpg?v=1",
-    "v": 2
+    "v": 3
   },
   {
     "id": "s3-trades-round3-4",
@@ -53,7 +54,8 @@
     "dateLabel": "Dec 18, 2026 · Season 3 Draft",
     "label": "Trade Alert",
     "image": "assets/news/s3-trade-tp-rbr-crop.jpg?v=1",
-    "fullImage": "assets/news/s3-trade-tp-rbr.jpg?v=1"
+    "fullImage": "assets/news/s3-trade-tp-rbr.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s3-mock-draft-2",
@@ -63,7 +65,7 @@
     "dateLabel": "Dec 16, 2026 · Season 3 Draft",
     "label": "Season 3 Mock Draft",
     "image": "assets/news/s3-mock-draft.jpg?v=1",
-    "v": 2
+    "v": 3
   },
   {
     "id": "s3-trade-tp-hr",
@@ -73,7 +75,8 @@
     "dateLabel": "Dec 16, 2026 · Season 3 Draft",
     "label": "Trade Alert",
     "image": "assets/news/s3-trade-tp-hr-crop.jpg?v=1",
-    "fullImage": "assets/news/s3-trade-tp-hr.jpg?v=1"
+    "fullImage": "assets/news/s3-trade-tp-hr.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s2-w12-arca-honcho-postrace",
@@ -85,7 +88,8 @@
     "series": "ARCA",
     "image": "assets/news/s2-w12-arca-honcho-postrace-crop.jpg?v=1",
     "imagePos": "center top",
-    "fullImage": "assets/news/s2-w12-arca-honcho-postrace.jpg?v=1"
+    "fullImage": "assets/news/s2-w12-arca-honcho-postrace.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s3-mock-draft",
@@ -95,7 +99,7 @@
     "dateLabel": "Dec 11, 2026 · Season 3 Draft",
     "label": "Season 3 Mock Draft",
     "image": "assets/news/s3-mock-draft.jpg?v=1",
-    "v": 4
+    "v": 5
   },
   {
     "id": "s2-w12-arca-honcho-prerace",
@@ -107,7 +111,8 @@
     "series": "ARCA",
     "image": "assets/news/s2-w12-arca-honcho-prerace-cars.jpg?v=1",
     "imagePos": "center",
-    "fullImage": "assets/news/s2-w12-arca-honcho-prerace.jpg?v=1"
+    "fullImage": "assets/news/s2-w12-arca-honcho-prerace.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s2-w12-trk-honcho-knighttrain",
@@ -118,7 +123,7 @@
     "label": "Post-Race with Mike Honcho",
     "series": "Trucks",
     "image": "assets/news/s2-w12-trk-honcho-knighttrain.jpg?v=3",
-    "v": 2,
+    "v": 3,
     "imagePos": "center 15%",
     "fullImage": "assets/news/mike-honcho-card.jpg?v=1"
   },
@@ -129,7 +134,8 @@
     "order": 3,
     "dateLabel": "Dec 7, 2026 · Chase Week 1",
     "label": "Chase Week 1",
-    "image": "assets/news/s2-w11-chase-opener.jpg?v=1"
+    "image": "assets/news/s2-w11-chase-opener.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s2-arca-title-fight",
@@ -139,7 +145,8 @@
     "dateLabel": "Dec 7, 2026",
     "label": "ARCA title race",
     "series": "ARCA",
-    "image": "assets/news/s2-arca-title-fight.jpg?v=1"
+    "image": "assets/news/s2-arca-title-fight.jpg?v=1",
+    "v": 2
   },
   {
     "id": "s2-hub-launch",
