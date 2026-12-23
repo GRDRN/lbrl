@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Heavy Timber</title>
+<meta name="description" content="Heavy Timber is a free first-person whitetail deer hunting game with real wind, scent, ballistics and a record-book buck. Plays on phones and computers.">
+<meta property="og:title" content="Heavy Timber">
+<meta property="og:description" content="Play the wind and wait for them to step out. Free to play in your browser.">
+<meta property="og:image" content="https://grdrn.github.io/lbrl/assets/games/heavy-timber.jpg">
+<link rel="icon" href="../../assets/img/favicon.png?v=1" type="image/png">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600;700&family=Zilla+Slab:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f2f4f1;--dim:#b7c0ba;--pan:rgba(17,24,22,.88);--line:rgba(226,236,230,.16);--blaze:#ff6b1a;--good:#9fd08a;--bad:#ff8d7a;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}html,body{height:100%;margin:0;overflow:hidden;background:#141b19;color:var(--ink);font:500 16px/1.45 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+canvas#gl,canvas#ov{position:fixed;inset:0;width:100%;height:100%;display:block}canvas#ov{pointer-events:none}
+h1,h2,h3{font-family:"Zilla Slab",Rockwell,serif;font-weight:700;line-height:1.05;margin:0}p{margin:0}
+button{font:600 17px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.01em;color:var(--ink);background:rgba(20,28,26,.62);border:1px solid var(--line);border-radius:6px;min-height:44px;padding:8px 14px;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid var(--blaze);outline-offset:2px}button:disabled{opacity:.42;cursor:default}button.go{background:var(--blaze);color:#1a0d04;border-color:transparent;font-weight:700;font-size:20px;padding:12px 24px}button.on{background:var(--ink);color:#16201d}
+.scr{position:fixed;inset:0;display:none}.show{display:flex}
+#load{align-items:center;justify-content:center;flex-direction:column;gap:14px;background:#141b19;z-index:9}#load i{display:block;width:min(320px,70vw);height:4px;background:var(--line)}#load i b{display:block;height:100%;width:0;background:var(--blaze)}
+#title{flex-direction:column;justify-content:flex-end;padding:0 calc(28px + var(--sr)) calc(30px + var(--sb)) calc(28px + var(--sl));background:linear-gradient(to top,rgba(10,15,14,.82),transparent 58%)}#title h1{font-size:clamp(46px,10vw,104px);letter-spacing:-.02em;text-shadow:0 2px 24px rgba(0,0,0,.4)}#title p{max-width:46ch;color:#dfe5e1;margin:8px 0 18px;font-size:17px}
+/* camp */
+#camp{flex-direction:column;background:rgba(17,24,22,.93)}#camp header{display:flex;align-items:center;gap:6px 18px;flex-wrap:wrap;padding:calc(10px + var(--st)) calc(18px + var(--sr)) 0 calc(18px + var(--sl));border-bottom:1px solid var(--line)}#camp header h2{font-size:22px}#camp header .m{margin-left:auto;white-space:pre;font:600 19px "Barlow Condensed";color:var(--ink)}
+nav{display:flex;gap:4px;width:100%;overflow-x:auto}nav button{background:none;border:0;border-bottom:3px solid transparent;border-radius:0;color:var(--dim);flex:none;padding:8px 12px}nav button.sel{color:var(--ink);border-color:var(--blaze)}
+#body{flex:1;overflow-y:auto;touch-action:pan-y;padding:16px calc(18px + var(--sr)) calc(20px + var(--sb)) calc(18px + var(--sl));-webkit-overflow-scrolling:touch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;max-width:1240px;margin:auto;align-items:start}.two h3{font-size:21px;margin:0 0 8px}
+#map{width:min(100%,max(300px,calc(100vh - 150px)));margin:auto;aspect-ratio:1;border-radius:6px;display:block;touch-action:manipulation;object-fit:contain;background:#26302a}
+.pick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}.pick button{text-align:left;white-space:normal}.pick button.sel,.row button.sel{background:var(--ink);color:#16201d}
+.dim{color:var(--dim)}.small{font-size:14px}.good{color:var(--good)}.bad{color:var(--bad)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}.it b{font:600 18px "Barlow Condensed"}.it span{grid-column:1;font-size:14px;color:var(--dim)}.it button{grid-column:2;grid-row:1/3;min-width:92px}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px;color:var(--dim);margin:8px 0}.bars i{height:6px;background:var(--line)}.bars i b{display:block;height:100%;background:var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{text-align:right;padding:4px 6px;border-top:1px solid var(--line);font-weight:500;font-variant-numeric:tabular-nums}td:first-child,th:first-child{text-align:left}th{color:var(--dim);border:0}
+.tro{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px;max-width:1240px;margin:auto}.tro figure{margin:0}.tro img{width:100%;display:block;border-radius:5px;aspect-ratio:16/10;object-fit:cover}.tro figcaption{padding-top:6px;font-size:14px;color:var(--dim)}.tro b{font:700 26px "Zilla Slab";color:var(--ink);display:block}
+/* field HUD */
+#hud{pointer-events:none}#hud>*{position:absolute}#hud button{pointer-events:auto;text-shadow:0 1px 3px rgba(0,0,0,.5);touch-action:none}
+#tl{left:calc(14px + var(--sl));top:calc(10px + var(--st));display:flex;gap:10px;align-items:center;text-shadow:0 1px 4px rgba(0,0,0,.75);background:rgba(15,22,20,.42);border-radius:42px 8px 8px 42px;padding:0 12px 0 0;font:600 18px/1.2 "Barlow Condensed"}#tl canvas{width:76px;height:76px}#tl small{display:block;font:500 14px/1.25 Barlow;color:#e3e9e5}
+#tr{right:calc(14px + var(--sr));top:calc(10px + var(--st));display:flex;gap:8px}
+#say{left:50%;top:calc(16px + var(--st));transform:translateX(-50%);width:min(46vw,460px);text-align:center;font-size:17px;line-height:1.3;text-shadow:0 1px 5px #000,0 0 14px rgba(0,0,0,.6);transition:opacity .4s}
+#calls{left:calc(14px + var(--sl));bottom:calc(14px + var(--sb));display:grid;grid-template-columns:repeat(2,auto);gap:7px}#calls button{padding:8px 12px}
+#act{right:calc(16px + var(--sr));bottom:calc(14px + var(--sb));display:grid;grid-template-columns:auto auto;gap:9px;align-items:end;justify-items:end}#fire{width:96px;height:96px;border-radius:50%;background:rgba(255,107,26,.88);color:#1a0d04;font-size:22px;font-weight:700;text-shadow:none!important;grid-row:1/3;grid-column:2;border:0}#fire:active{background:#ffa36b}#scope,#breath{width:82px;height:46px;padding:4px}
+#zoomw{right:calc(20px + var(--sr));top:50%;height:min(34vh,200px);transform:translateY(-72%);display:none;pointer-events:auto;touch-action:none;width:52px}#zoomw div{position:absolute;left:24px;top:0;bottom:0;width:4px;background:rgba(255,255,255,.4)}#zoomw b{position:absolute;left:4px;width:44px;height:30px;margin-top:-15px;background:var(--ink);color:#16201d;border-radius:5px;display:grid;place-items:center;font:600 16px "Barlow Condensed"}
+#turret{left:50%;bottom:calc(12px + var(--sb));transform:translateX(-50%);display:none;gap:6px;align-items:center;font:600 16px "Barlow Condensed"}
+#rng{left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);font:600 19px/1.2 "Barlow Condensed";text-align:center;text-shadow:0 1px 5px #000}
+#trackb{left:50%;bottom:calc(74px + var(--sb));transform:translateX(-50%);display:none;pointer-events:auto}
+/* cards */
+body:has(#card.show) #hud,body:has(#card.show) #ov{visibility:hidden}#card{align-items:center;justify-content:center;padding:calc(12px + var(--st)) calc(12px + var(--sr)) calc(12px + var(--sb)) calc(12px + var(--sl));z-index:5}#card>div{background:var(--pan);border:1px solid var(--line);border-radius:8px;padding:20px;width:min(980px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y}#card h2{font-size:clamp(26px,4.4vw,40px)}#card .big{font:700 clamp(40px,8vw,68px)/1 "Zilla Slab"}#card img,#card canvas{width:100%;border-radius:5px;display:block}
+.meter{position:relative;height:26px;margin:22px 0 26px;background:linear-gradient(var(--line),var(--line)) 0 50%/100% 6px no-repeat}.meter b{position:absolute;left:0;top:10px;height:6px;background:var(--blaze)}.meter u{position:absolute;top:4px;bottom:4px;width:2px;background:var(--ink);text-decoration:none}.meter u span{position:absolute;top:20px;font:500 13px Barlow;color:var(--dim);white-space:nowrap;transform:translateX(-50%)}.meter u:last-child span{transform:translateX(-86%)}.meter u:nth-child(2) span{top:-20px}
+@media(max-width:720px){.two{grid-template-columns:minmax(0,1fr)}#say{width:88vw;top:calc(100px + var(--st))}#calls{bottom:calc(128px + var(--sb))}#fire{width:88px;height:88px}#rng{bottom:calc(122px + var(--sb));right:calc(16px + var(--sr));left:auto;transform:none;text-align:right}#turret{bottom:calc(70px + var(--sb));left:14px;transform:none}#calls.hide{display:none}}
+@media(max-height:430px){#tl canvas{width:62px;height:62px}#calls button{min-height:40px}#card>div{padding:14px}#map{max-height:none}}
+#home{position:absolute;left:calc(28px + var(--sl));top:calc(14px + var(--st));padding:10px 12px 10px 0;color:var(--ink);text-decoration:none;text-shadow:0 1px 4px #000}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+<div class="scr show" id="load"><h2>Heavy Timber</h2><i><b></b></i><p class="dim small" id="lmsg">Walking in before daylight</p></div>
+<div class="scr" id="title"><a id="home" href="../../#/games">‹ LBRL games</a><h1>Heavy Timber</h1><p>Play the wind. Wait for them to step out. Somewhere on this ground lives a whitetail nobody has ever put a tape on.</p><div class="row"><button class="go" id="start">Start hunting</button><button id="snd">Sound on</button></div></div>
+<div class="scr" id="camp"><header><h2 id="date"></h2><span class="m" id="money"></span><nav id="tabs"></nav></header><div id="body"></div></div>
+<div class="scr" id="hud">
+ <div id="tl"><canvas id="rose" width="152" height="152"></canvas><div><span id="clock"></span><small id="cond"></small></div></div>
+ <div id="tr"><button id="wait">Wait</button><button id="leave">Head in</button></div>
+ <div id="say" role="status"></div><div id="rng"></div><button class="go" id="trackb">Go find it</button>
+ <div id="calls"></div>
+ <div id="turret"><button id="tdn">Down</button><span id="tval"></span><button id="tup">Up</button></div>
+ <div id="zoomw"><div></div><b>4x</b></div>
+ <div id="act"><button id="scope">Scope</button><button id="fire">Fire</button><button id="breath">Breath</button></div>
+</div>
+<div class="scr" id="card"><div></div></div>
+<script type="module" src="js/game.js"></script>
+</body></html>
