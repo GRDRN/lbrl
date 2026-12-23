@@ -30,7 +30,8 @@
 
 // ---------------------------------------------------------------- textures, all painted here
 const canv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
-const tex = (c, rep = true, srgb = true) => { const t = new T3.CanvasTexture(c); if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; if (srgb) t.encoding = T3.sRGBEncoding; t.anisotropy = 8; return t; };
+const half = c => { const h = canv(c.width >> 1, c.height >> 1, g => g.drawImage(c, 0, 0, c.width >> 1, c.height >> 1)); drop(c); return h; };
+const tex = (c, rep = true, srgb = true) => { const t = new T3.CanvasTexture(c); if (LITE) t.onUpdate = () => { if (t.image !== blankC) drop(t.image); }; if (rep) t.wrapS = t.wrapT = T3.RepeatWrapping; if (srgb) t.encoding = T3.sRGBEncoding; t.anisotropy = 8; return t; };
 const lum = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
 const noise = (g, w, h, n, a, dark = 0, light = 255, s = 2) => { for (let i = 0; i < n; i++) { const v = Math.random() < .5 ? dark : light; g.fillStyle = `rgba(${v},${v},${v},${Math.random() * a})`; g.fillRect(Math.random() * w, Math.random() * h, Math.random() * s + 1, Math.random() * s + 1); } };
 const blotch = (g, w, h, n, r0, r1, cols, a) => { for (let i = 0; i < n; i++) { const x = rnd(w), y = rnd(h), r = rnd(r0, r1), c = pick(cols); for (const ox of [-w, 0, w]) for (const oy of [-h, 0, h]) { if (x + ox + r < 0 || x + ox - r > w || y + oy + r < 0 || y + oy - r > h) continue; const k = g.createRadialGradient(x + ox, y + oy, 0, x + ox, y + oy, r); k.addColorStop(0, `rgba(${c},${a})`); k.addColorStop(1, `rgba(${c},0)`); g.fillStyle = k; g.fillRect(x + ox - r, y + oy - r, 2 * r, 2 * r); } } };
@@ -38,7 +39,7 @@ const blotch = (g, w, h, n, r0, r1, cols, a) => { for (let i = 0; i < n; i++) { 
 function normalOf(c, k = 2) {
   const w = c.width, h = c.height, s = c.getContext('2d').getImageData(0, 0, w, h).data, o = new Uint8ClampedArray(w * h * 4);
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const f = (i, j) => s[(((j + h) % h) * w + (i + w) % w) * 4], dx = (f(x - 1, y) - f(x + 1, y)) / 255 * k, dy = (f(x, y + 1) - f(x, y - 1)) / 255 * k, l = 1 / Math.sqrt(dx * dx + dy * dy + 1), i = (y * w + x) * 4; o[i] = (dx * l * .5 + .5) * 255; o[i + 1] = (dy * l * .5 + .5) * 255; o[i + 2] = (l * .5 + .5) * 255; o[i + 3] = 255; }
-  return tex(canv(w, h, g => g.putImageData(new ImageData(o, w, h), 0, 0)), true, false);
+  const n = canv(w, h, g => g.putImageData(new ImageData(o, w, h), 0, 0)); return tex(LITE && w > 600 ? half(n) : n, true, false);
 }
 const TEX = {};
 TEX.grass = tex(canv(512, 512, (g, w, h) => {      // close-up grass, averages to mid grey so it can tint the aerial colour
@@ -69,7 +70,8 @@ function facade(paint, o = {}) {
     lum(g, x, y, w, 6, 'rgba(0,0,0,.45)');
   };
   paint({ g, b, s, l, W, H, win }); blotch(g, W, H, 26, 60, 200, ['30,26,20', '255,250,238'], .07); noise(g, W, H, 14000, .07);
-  const m = std({ map: tex(c), normalMap: normalOf(d, o.k || 2.4), roughnessMap: tex(r, true, false), roughness: 1, emissiveMap: tex(e), emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, envMapIntensity: 1 });
+  const s2 = LITE ? half : c => c, nm = normalOf(d, o.k || 2.4); if (LITE) drop(d);
+  const m = std({ map: tex(c), normalMap: nm, roughnessMap: tex(s2(r), true, false), roughness: 1, emissiveMap: tex(s2(e)), emissive: 0xffffff, emissiveIntensity: 0, vertexColors: true, envMapIntensity: 1 });
   m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n diffuseColor.rgb *= mix( .55, 1., smoothstep( -.02, .22, vUv.y ) );'); };   // grounded: darker where wall meets earth
   facMats.push(m); return m;
 }

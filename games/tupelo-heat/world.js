@@ -9,6 +9,9 @@ const hyp = Math.hypot, PI = Math.PI, rnd = (a = 1, b) => b === undefined ? Math
 const pick = a => a[Math.random() * a.length | 0];
 const angd = (a, b) => { let d = (b - a) % (2 * PI); return d > PI ? d - 2 * PI : d < -PI ? d + 2 * PI : d; };
 const seeded = s => () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+// Phones: Safari closes a page that holds too much memory, so touch devices drop each picture and mesh from memory once the graphics chip has its copy.
+const LITE = matchMedia('(pointer:coarse)').matches, IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1);
+const drop = c => { if (c) c.width = c.height = 0; };
 const Q_ = { view: 760, trees: 1, shadows: true, bloom: true };   // quality, set by play.js
 
 // ---------------------------------------------------------------- spatial grids (40 m cells)

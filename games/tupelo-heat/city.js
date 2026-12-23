@@ -223,7 +223,9 @@ function inst(g, m, list, grp, opt = {}) { if (!list.length) return null; const 
 function blocked(x, z, r) { for (const i of bGrid.at(x, z)) if (x > BB[i * 4] - r && x < BB[i * 4 + 2] + r && z > BB[i * 4 + 1] - r && z < BB[i * 4 + 3] + r) return true; for (const [e, k] of eGrid.at(x, z)) if (segProj(e, k, x, z).d < e.w + r * .3 + .2) return true; return false; }
 
 // ---------------------------------------------------------------- ground: terrain mesh coloured by the survey picture, with close-up grass and paving
-const TILES = new Map(), blank = tex(canv(4, 4, g => lum(g, 0, 0, 4, 4, '#5a6140')), false); let GREENC = null;
+const TILES = new Map(), blankC = canv(4, 4, g => lum(g, 0, 0, 4, 4, '#5a6140')), blank = tex(blankC, false);
+const LOADQ = []; let loading = 0;       // photo sheets open one after another on phones, all at once elsewhere
+function nextSheet() { if (loading && LITE) return; const j = LOADQ.shift(); if (!j) return; loading = 1; const im = new Image(), end = () => { loading = 0; im.onload = im.onerror = null; nextSheet(); }; im.onload = () => { try { if (!j.t.gone) j.f(im); } finally { im.src = 'data:,'; end(); } }; im.onerror = end; im.src = j.src; } let GREENC = null;
 const TM = 1200, TP = 40, TF = TM + 2 * TP;   // sheet spacing, overlap and full size in metres
 function tile(tx, tz) {                  // one aerial photo sheet; loads in the background
   const k = tx + '_' + tz; let t = TILES.get(k); if (t) { t.used = performance.now(); return t; }
@@ -233,7 +235,7 @@ function tile(tx, tz) {                  // one aerial photo sheet; loads in the
       vec3 a=sRGBToLinear(texture2D(gr,w*.31)).rgb, a2=sRGBToLinear(texture2D(gr,w*.043+.3)).rgb; vec3 p=sRGBToLinear(texture2D(asp,w*.24)).rgb, p2=sRGBToLinear(texture2D(asp,w*.05)).rgb; float nr=exp(-fogDepth*.012); float L=dot(o,vec3(.3,.59,.11)); vec3 pv=mix(vec3(L),o,.35)*.6; o=mix(pv,o*.95,gn);
       vec3 dg=mix(vec3(1.),mix(vec3(1.),a/.2,.85),nr)*mix(vec3(1.),a2/.2,.42), dp=mix(vec3(1.),mix(vec3(1.),p/.216,.6),nr)*mix(vec3(1.),p2/.216,.3); diffuseColor.rgb*=o*mix(dp,dg,gn);`); };
   m.customProgramCacheKey = () => 'ground'; const pu = { pm: { value: blank }, pw: { value: 0 }, org: { value: new T3.Vector2(X0 + tx * TM - TP, Z0 + tz * TM - TP) } }; t = { m, used: performance.now(), k, pu, R: { roof: roofMat('roof', pu, 2.1), seam: roofMat('seam', pu, 1.75), flat: roofMat('flat', pu, 1.75) } }; TILES.set(k, t);
-  const im = new Image(); im.onload = () => { const S = Q_.tex || 2048, c = canv(S, S, g => { g.fillStyle = '#5a6140'; g.fillRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, S, S); }); t.tex = tex(c, false); t.tex.anisotropy = 8; m.map = t.tex; pu.pm.value = t.tex; pu.pw.value = 1; const d = canv(500, 500, g => g.drawImage(im, 0, 0, 500, 500)).getContext('2d').getImageData(0, 0, 500, 500).data; t.gn = new Uint8Array(250000); for (let i = 0; i < 250000; i++) t.gn[i] = (d[i * 4 + 1] * 2 - d[i * 4] - d[i * 4 + 2]) > 5 ? 1 : 0; }; im.src = `g/${tx}_${tz}.webp`; return t;
+  LOADQ.push({ t, src: `g/${tx}_${tz}.webp`, f: im => { const S = Q_.tex || 2048, c = canv(S, S, g => { g.fillStyle = '#5a6140'; g.fillRect(0, 0, S, S); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, S, S); }); t.tex = tex(c, false); t.tex.anisotropy = 8; m.map = t.tex; pu.pm.value = t.tex; pu.pw.value = 1; const dc = canv(500, 500, g => g.drawImage(im, 0, 0, 500, 500)), d = dc.getContext('2d').getImageData(0, 0, 500, 500).data; drop(dc); t.gn = new Uint8Array(250000); for (let i = 0; i < 250000; i++) t.gn[i] = (d[i * 4 + 1] * 2 - d[i * 4] - d[i * 4 + 2]) > 5 ? 1 : 0; } }); nextSheet(); return t;
 }
 function isGreen(x, z) { const a = (x - X0) / TM, b = (z - Z0) / TM, t = TILES.get((a | 0) + '_' + (b | 0)), f = v => ((v % 1) * TM + TP) / TF * 500 | 0; return t?.gn ? t.gn[f(b) * 500 + f(a)] : 1; }
 function roofMat(k, pu, gain) {           // the real roof, seen from the survey plane, over the close-up shingle or metal texture
@@ -282,7 +284,7 @@ function buildChunk(cx, cz) {
   if (cars.length && window.parkedMesh) parkedMesh(cars, grp);
   bays(cars, grp);
   let yl = 1e9, yh = -1e9; for (const [x, z] of [[0, 0], [CH, 0], [0, CH], [CH, CH], [CH / 2, CH / 2]]) { const y = terra(x0 + x, z0 + z); yl = Math.min(yl, y); yh = Math.max(yh, y); }
-  grp.userData = { cx, cz, trunks, cars, lod, sph: new T3.Sphere(new T3.Vector3(x0 + CH / 2, (yl + yh) / 2, z0 + CH / 2), 330) }; return grp;
+  grp.userData = { cx, cz, trunks, cars, lod, sph: new T3.Sphere(new T3.Vector3(x0 + CH / 2, (yl + yh) / 2, z0 + CH / 2), 330) }; if (LITE) grp.traverse(o => { const g = o.geometry; if (!g || o.isInstancedMesh) return; for (const a of [g.index, ...Object.values(g.attributes)]) if (a) a.onUpload(function () { this.array = null; }); }); return grp;
 }
 const inLane = (x, z) => { for (const [e, k] of eGrid.at(x, z)) if (!e.up && segProj(e, k, x, z).d < (e.c > 5 ? 2.2 : e.w + .7 - (DT(x, z) ? 1.9 : 0))) return true; return false; };   // seen moving in traffic, so not parked
 const mailB = [], SKIPT = [];
@@ -302,7 +304,7 @@ function streamChunks(x, z, budget = 1) {
   want.sort((p, q) => p[0] - q[0]); const keep = new Set(want.map(w => w[1] + w[2] * 100)); let left = 0;
   for (const [, i, j] of want) if (!chunks.has(i + j * 100)) { if (budget-- > 0) { const g = buildChunk(i, j); chunks.set(i + j * 100, g); scene.add(g); setMask(i, j, 1); SH.dirty = true; } else left++; }
   for (const [k, g] of chunks) if (!keep.has(k)) { const cx = g.userData.cx, cz = g.userData.cz; if (hyp(X0 + (cx + .5) * CH - x, Z0 + (cz + .5) * CH - z) < R + 160) continue; scene.remove(g); g.traverse(o => { if (o.isInstancedMesh) o.dispose(); else if (o.geometry && !o.isInstancedMesh) o.geometry.dispose(); if (o.userData.own) { o.material.map.dispose(); o.material.dispose(); } }); chunks.delete(k); setMask(cx, cz, 0); }
-  if (TILES.size > 9) { const now = performance.now(), use = new Set([...chunks.values()].map(g => (g.userData.cx / 3 | 0) + '_' + (g.userData.cz / 3 | 0))); for (const [k, t] of TILES) if (!use.has(k) && now - t.used > 20000) { t.tex?.dispose(); t.m.dispose(); for (const q in t.R) t.R[q].dispose(); TILES.delete(k); } }
+  if (TILES.size > (LITE ? 4 : 9)) { const now = performance.now(), use = new Set([...chunks.values()].map(g => (g.userData.cx / 3 | 0) + '_' + (g.userData.cz / 3 | 0))); for (const [k, t] of TILES) if (!use.has(k) && now - t.used > (LITE ? 4000 : 20000)) { t.gone = 1; t.tex?.dispose(); t.m.dispose(); for (const q in t.R) t.R[q].dispose(); TILES.delete(k); } }
   return left;
 }
 const _fr = new T3.Frustum();
@@ -319,7 +321,7 @@ let MAPIMG = null;
   for (let ci = 0; ci < D.tcn.length; ci++) { let tz = 0; const cx = ci % TCW, cz = ci / TCW | 0; for (let k = TCO[ci]; k < TCO[ci + 1]; k++) { tz += D.tz[k]; const i = Math.min(nx - 1, Math.round((cx * CH + D.tx[k] * 2) / (st * TS))), j = Math.min(nz - 1, Math.round((cz * CH + tz) / (st * TS))), q = j * nx + i, r = 1.2 + (D.tcr[k] >> 1) * .35; cn[q] += r * r * 3.4; ch[q] = Math.max(ch[q], D.thh[k] / 4); } }
   for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const k = j * nx + i, a = Math.min(TW - 1, i * st), b = Math.min(TH_ - 1, j * st), cv2 = Math.min(1, cn[k] / 1100); p.setXYZ(k, X0 + a * TS, TY[b * TW + a] - .5 + (cv2 > .4 ? ch[k] * .72 * cv2 : 0), Z0 + b * TS); u.setXY(k, a * TS / 16000, 1 - b * TS / 14000); }
   const ix = g.index.array; for (let i = 0; i < ix.length; i += 3) { const [a, b, c] = [ix[i], ix[i + 1], ix[i + 2]], ux = p.getX(b) - p.getX(a), uz = p.getZ(b) - p.getZ(a), wx = p.getX(c) - p.getX(a), wz = p.getZ(c) - p.getZ(a); if (uz * wx - ux * wz < 0) { ix[i + 1] = c; ix[i + 2] = b; } } g.computeVertexNormals();
-  const m = farPatch(std({ map: blank, roughness: .97 }), 'far'), farG = new T3.Mesh(g, m); farG.frustumCulled = false; farG.renderOrder = -52; scene.add(farG); const im = new Image(); im.onload = () => { m.map = tex(canv(2048, 2048, c => c.drawImage(im, 0, 0, 2048, 2048)), false); MAPIMG = im; }; im.src = 'g/all.webp';
+  const m = farPatch(std({ map: blank, roughness: .97 }), 'far'), farG = new T3.Mesh(g, m); farG.frustumCulled = false; farG.renderOrder = -52; scene.add(farG); const im = new Image(); im.onload = () => { const S = IOS ? 1024 : 2048; m.map = tex(canv(S, S, c => c.drawImage(im, 0, 0, S, S)), false); MAPIMG = im; }; im.src = 'g/all.webp';
   // larger buildings as plain blocks for the skyline
   const f = new GB(); for (let i = 0; i < BN; i++) { const w = BB[i * 4 + 2] - BB[i * 4], d = BB[i * 4 + 3] - BB[i * 4 + 1], h = D.bh[i] / 4; if (w * d < 420 && h < 9 || h < 3) continue; const a = BO[i], n = BO[i + 1] - a, y = BG(i), rc = roofCol(i), wc = pick2(seeded(i), PAL.brick).map(v => v * .8); if (n > 40) continue; const T = y + h * .92; for (let q = 0; q < n; q++) { const j = (q + 1) % n, ax = VV[(a + q) * 2], az = VV[(a + q) * 2 + 1], bx = VV[(a + j) * 2], bz = VV[(a + j) * 2 + 1]; if (hyp(bx - ax, bz - az) < 3) continue; f.quad([ax, y - 1, az], [ax, T, az], [bx, T, bz], [bx, y - 1, bz], wc); } polyAt(f, VV.subarray(a * 2, (a + n) * 2), T, .1, rc); }
   const fb = new T3.Mesh(f.geo(), farPatch(std({ vertexColors: true, roughness: .9 }), 'farb')); fb.frustumCulled = false; scene.add(fb);
