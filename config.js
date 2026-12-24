@@ -53,7 +53,7 @@ window.GAMES = [
     blurb: "Pick a stand, play the wind and wait for the deer to step out. Real rifles, scopes, bullet drop, scent and calls, with one legendary buck out there bigger than any on record. About an 11 MB download.",
     controls: [["Phone", "Drag to look around. Buttons to scope in, hold your breath, call and fire."],
                ["Keyboard", "Mouse to look and click to fire, E for the scope, Space to hold your breath, F to wait, Q to check the wind, M to stop a deer."]] },
-  { title: "Fourth & Legacy", url: "games/fourth-and-legacy/", image: "assets/games/fourth-and-legacy.jpg", label: "Football franchise",
+  { title: "Fourth & Legacy", url: "games/fourth-and-legacy/", image: "assets/games/fourth-and-legacy.jpg?v=2", label: "Football franchise",
     blurb: "Call the play, take the snap and beat the coverage, then run the front office. Pick one of 32 made-up clubs and handle trades, free agents, the salary cap, training and the draft, season after season.",
     controls: [["Phone", "Hold it sideways. Drag on the left to move, tap a receiver's letter to throw, and use the buttons to juke, spin, truck, dive and tackle."],
                ["Keyboard", "Arrows or WASD to move, Space to snap, juke or tackle, 1 to 5 to throw, J, K, L and I for moves, Q to switch defender, P to pause."]] }
