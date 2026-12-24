@@ -7,7 +7,7 @@ class Agent{constructor(t,slot,p,x,y,bon){this.t=t;this.slot=slot;this.p=p;this.
  set(n,T){this.act={n,t:0,T:T||.6}}}
 class Play{
  constructor(o){Object.assign(this,{los:o.los,togo:o.togo,bx:o.bx||0,play:o.play,dplay:o.dplay,human:o.human,flip:!!o.flip,t:0,ph:'pre',res:null,ev:[],inp:{mx:0,my:0}});
-  this.fd=Math.min(100,o.los+o.togo);this.bonO=o.bonO||0;this.bonD=o.bonD||0;this.assist=o.assist||0;
+  this.arc=o.arc;this.tm=o.tm||[0,1];this.frz=0;this.fd=Math.min(100,o.los+o.togo);this.bonO=o.bonO||0;this.bonD=o.bonD||0;this.assist=o.assist||0;
   this.A=[];this.build(o.off,o.def);this.ball={x:this.bx,y:this.los,z:.15,st:'ground',spin:0};this.car=null;this.qb=this.S.QB;this.broken=0}
  e(n,d){this.ev.push([n,d])}
  build(O,D){const f=FM[this.play.f],s=f.s,fl=this.flip?-1:1,bx=this.bx,L=this.los;this.S={};
@@ -40,7 +40,7 @@ class Play{
  }
  snap(){if(this.ph!='pre')return;this.ph='live';this.t=0;this.e('snap');const c=this.ol[2];this.ball={x:c.x,y:this.los,z:.3,st:'snap',spin:0,t:0};for(const a of this.A)a.st=null;const h=this.S.HB;this.hot=this.D.filter(d=>d.job.k=='rush').length>4;if(this.play.t=='pass'&&h.rk=='check'&&this.D.filter(d=>d.job.k=='rush').length>4){h.pb=1}}
  // ---- movement
- go(a,dx,dy,sp,dt,face){const l=hyp(dx,dy);let tx=0,ty=0;if(l>.01){tx=dx/l*sp;ty=dy/l*sp}const ac=(9.5+(a.R.agi-60)*.13)*dt*(a==this.car?1.05:1);let ex=tx-a.vx,ey=ty-a.vy;const e=hyp(ex,ey);if(e>ac){ex*=ac/e;ey*=ac/e}a.vx+=ex;a.vy+=ey;const v=hyp(a.vx,a.vy);let h=face??(v>.7?Math.atan2(a.vx,a.vy):a.h);let d=((h-a.h+Math.PI*3)%(Math.PI*2))-Math.PI;a.h+=cl(d,-11*dt,11*dt)}
+ go(a,dx,dy,sp,dt,face){const B=a.bst||1;sp*=B;const l=hyp(dx,dy);let tx=0,ty=0;if(l>.01){tx=dx/l*sp;ty=dy/l*sp}const ac=(9.5+(a.R.agi-60)*.13)*dt*(a==this.car?1.05:1)*(B>1?1.35:1);let ex=tx-a.vx,ey=ty-a.vy;const e=hyp(ex,ey);if(e>ac){ex*=ac/e;ey*=ac/e}a.vx+=ex;a.vy+=ey;const v=hyp(a.vx,a.vy);let h=face??(v>.7?Math.atan2(a.vx,a.vy):a.h);let d=((h-a.h+Math.PI*3)%(Math.PI*2))-Math.PI;a.h+=cl(d,-11*dt,11*dt)}
  to(a,x,y,dt,sp,face){const dx=x-a.x,dy=y-a.y,l=hyp(dx,dy);this.go(a,dx,dy,Math.min(sp??a.top,l*4.5),dt,face)}
  near(a,L,f){let b=null,m=1e9;for(const o of L){if(f&&!f(o))continue;const d=hyp(o.x-a.x,o.y-a.y);if(d<m){m=d;b=o}}return[b,m]}
  pursue(a,c,dt,k=1){// run to where the carrier will be
@@ -64,7 +64,7 @@ class Play{
   if(b.st=='snap'){b.t+=dt;const q=this.S.QB,T=hyp(q.x-this.bx,q.y-this.los)>3?.36:.1,k=Math.min(1,b.t/T),c=this.ol[2];b.x=c.x+(q.x-c.x)*k;b.y=this.los+(q.y-this.los)*k;b.z=.4+1*k+Math.sin(k*3.14)*.25;if(k>=1){this.car=q;b.st='held';q.arms='hold';if(this.play.sneak){q.arms='carry';this.mode='run'}}}
   if(b.st=='air')this.flight(dt);
   if(this.ph=='dead'){this.deadT+=dt;if(this.tk)this.wrap(dt);for(const a of this.A){if(this.tk&&!a.down&&(a==this.tk.c||a==this.tk.d||a==this.tk.d2)){}else if(a.down){a.vx*=.86;a.vy*=.86}else if(a.eng){if(this.tk&&(!this.tk.dn||this.tk.t-this.tk.dn<.25)){a.vx*=.93;a.vy*=.93}else{const o=a.eng;if(o.eng==a)o.eng=null;a.eng=null;a.arms=''}}else{if(a.arms=='block'||a.arms=='reach'||a.arms=='reachc')a.arms='';this.go(a,0,0,0,dt,null)}this.move(a,dt)}this.sep(dt);this.hold();return}
-  this.offence(dt);this.defence(dt);this.blocks(dt);
+  this.arcStep(dt);this.offence(dt);this.defence(dt);this.blocks(dt);
   for(const a of this.A)this.move(a,dt);this.sep(dt);this.hold();if(this.ph=='live')this.contact(dt);if(this.ph=='live')this.bounds();
   if(this.t>14&&this.ph=='live'&&!(this.car&&this.car.y>this.los+2)&&this.car==this.qb&&!this.human)this.away()}
  pre(dt){const m=this.motion;for(const a of this.A){a.vx=a.vy=0;a.h=a.t?Math.PI:0}
@@ -174,16 +174,16 @@ class Play{
   const F=c.t?this.O:this.D;for(const d of F){if(d.down||d.stun>0||d.cd>0&&!d.diveT)continue;const dv=!!d.diveT;const D=hyp(d.x-c.x,d.y-c.y),rng=d.diveT?1.35:c==this.qb&&this.mode!='run'?1.05:.98;if(D>rng)continue;if(d.eng&&(rnd()>dt*5))continue;d.cd=.5;
    const T=d.t?d.R.tak:Math.max(48,d.R.tak-15);let p=.90+(T-78)*.009-((c==this.qb?c.R.btk-8:c.R.btk)-76)*.009+(d.diveT?-.05:0)+(this.isH(d)&&d.diveT?.1:0);if(d.eng)p*=.55;if(c==this.qb&&this.mode!='run')p+=.08;if(c.slow>this.t)p+=.2;
    if(c.mv=='juke')p*=.36+(d.R.agi-c.R.agi)*.008;else if(c.mv=='spin')p*=.40+(d.R.agi-c.R.agi)*.008;else if(c.mv=='truck')p*=.58+(d.R.str-c.R.str)*.012;else if(c.mv=='stiff')p*=.55+(d.R.str-c.R.str)*.01;
-   if(d.diveT)d.diveT=0;
-   if(rnd()<cl(p,.06,.97)){const v=hyp(c.vx,c.vy)+hyp(d.vx,d.vy);this.e('hit',cl(v/14,.4,1));const fp=cl(.35+(c.R.str-d.R.str)*.012+(c.mv=='truck'?.7:0)+rnd()*.5,.1,1.7)*(c.t?-1:1);const back=(d.y-c.y)*(c.t?-1:1)>.3&&hyp(d.vx,d.vy)>3;const y0=c.y;if(!back||c.y*1>99)c.y+=fp*.6;c.fy=fp;
+   if(d.diveT)d.diveT=0;const sh=c.pw&&c.pw.k=='shield',gi=c.pw&&c.pw.k=='giant';p=this.arcTackle(p,c,d);
+   if(rnd()<(sh?0:cl(p,.05,.97))){const v=hyp(c.vx,c.vy)+hyp(d.vx,d.vy);this.e('hit',cl(v/14,.4,1));const fp=cl(.35+(c.R.str-d.R.str)*.012+(c.mv=='truck'?.7:0)+rnd()*.5,.1,1.7)*(c.t?-1:1);const back=(d.y-c.y)*(c.t?-1:1)>.3&&hyp(d.vx,d.vy)>3;const y0=c.y;if(!back||c.y*1>99)c.y+=fp*.6;c.fy=fp;
      if(this.goal(c)){this.floor(c,9,'fallfwd');this.floor(d,9,'tackle');this.score();return}
      // who hit whom from where decides how they go down
      const cv=hyp(c.vx,c.vy),l=D||1,ox=(d.x-c.x)/l,oy=(d.y-c.y)/l,fr=cv>1?(c.vx*ox+c.vy*oy)/cv:back?1:Math.cos(c.h-Math.atan2(ox,oy)),ty=dv?'low':fr>.35?'front':fr<-.35?'back':'side',big=ty=='front'&&v>9.5&&rnd()<.55;
      const k1=ty=='front'?.12:ty=='back'?.62:.45,k2=ty=='front'?.55:.3;this.tk={c,d,ty,big,t:0,T:big?.12:{front:.34,back:.52,side:.4,low:.06}[ty],ox,oy,vx:c.vx*k1+d.vx*k2,vy:c.vy*k1+d.vy*k2+(back?0:fp*.5),back:ty=='front'&&(big||hyp(d.vx,d.vy)>2.5||rnd()<.6)};if(d.eng)this.unlock(d);d.act=null;d.sw=0;
      const[h2,D2]=this.near(c,F,a=>a!=d&&!a.down&&a.stun<=0&&!a.eng);if(h2&&D2<2.3)this.tk.d2=h2;this.tk.y0=y0
-     const f=.011*Math.exp((78-c.R.car)/22)*(c.mv=='truck'||c.mv=='spin'?1.8:1)*(c==this.qb?1.5:1);const fum=!c.t&&rnd()<f;this.end({k:c==this.qb&&this.mode!='run'?'sack':'tackle',by:d,fum:fum&&rnd()<.5,fumR:fum},c);c.y=this.tk.y0;return}
+     const f=.011*Math.exp((78-c.R.car)/22)*(c.mv=='truck'||c.mv=='spin'?1.8:1)*(c==this.qb?1.5:1);const fum=!c.t&&rnd()<(d.pw&&d.pw.k=='giant'?.4:f);this.end({k:c==this.qb&&this.mode!='run'?'sack':'tackle',by:d,fum:fum&&rnd()<.5,fumR:fum},c);c.y=this.tk.y0;return}
    // broken tackle
-   this.broken++;this.e('miss',c.mv);d.vx*=.6;d.vy*=.6;if(c.mv=='truck'||c.mv=='stiff'){this.floor(d,1.6,'fallback');c.slow=this.t+.25}else if(rnd()<.55)this.floor(d,1.4,'prone');else{d.stun=.85;d.set('dive',.3)}if(!c.mv)c.slow=this.t+.4}}
+   this.broken++;this.e('miss',c.mv);d.vx*=.6;d.vy*=.6;if(c.mv=='truck'||c.mv=='stiff'||sh||gi){this.floor(d,1.6,'fallback');if(!sh&&!gi)c.slow=this.t+.25}else if(rnd()<.55)this.floor(d,1.4,'prone');else{d.stun=.85;d.set('dive',.3)}if(!c.mv&&!sh&&!gi)c.slow=this.t+.4}}
  // the tackle itself: wrap up, get dragged or driven, then go to the ground together
  wrap(dt){const k=this.tk,{c,d,d2}=k;k.t+=dt;const u=k.t/k.T;if(!k.dn){const s=1-.55*Math.min(1,u);c.vx=k.vx*s;c.vy=k.vy*s;c.arms='carry';const r=k.ty=='front'?.70:.62,x=c.x+k.ox*r,y=c.y+k.oy*r;d.vx=c.vx+(x-d.x)*11;d.vy=c.vy+(y-d.y)*11;d.h=Math.atan2(c.x-d.x,c.y-d.y);d.arms='wrap';if(d2){const l=hyp(d2.x-c.x,d2.y-c.y)||1,g=Math.min(4.5,Math.max(0,l-.75)*6);d2.vx=c.vx+(c.x-d2.x)/l*g;d2.vy=c.vy+(c.y-d2.y)/l*g;d2.h=Math.atan2(c.x-d2.x,c.y-d2.y);d2.arms='wrap'}
    if(u>=1){k.dn=k.t;const h=c.h;this.floor(c,9,k.back?'fallback':'fallfwd');this.floor(d,9,'tackle');if(d2&&rnd()<.65)k.pile=.16+rnd()*.15;if(k.back){c.h=Math.atan2(k.ox,k.oy)}else if(k.ty!='low'&&hyp(k.vx,k.vy)>1)c.h=h+cl(((Math.atan2(k.vx,k.vy)-h+Math.PI*3)%(Math.PI*2))-Math.PI,-.6,.6)}}

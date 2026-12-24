@@ -57,7 +57,7 @@ window.GAMES = [
     blurb: "A side-on hunt in detailed pixel art, with moving light, water reflections and slow-motion hits. Play a ten-hunt season over four stands: river, oak ridge, hayfield and powerline. Pick the stand that suits the wind, fill three tags a morning, and spend your score on rifles and gear. About a 7 MB download to start, plus a few more for each new stand.",
     controls: [["Phone", "Drag anywhere to aim. Buttons to scope in, hold your breath, call and fire."],
                ["Keyboard", "Mouse to aim and click to fire, right-click or E for the scope, Shift to hold your breath, G to call, R to reload, T for gear, M for sound."]] },
-  { title: "Fourth & Legacy", url: "games/fourth-and-legacy/", image: "assets/games/fourth-and-legacy.jpg?v=2", label: "Football franchise",
+  { title: "Fourth & Legacy", url: "games/fourth-and-legacy/", image: "assets/games/fourth-and-legacy.jpg?v=3", label: "Football franchise",
     blurb: "Call the play, take the snap and beat the coverage, then run the front office. Pick one of 32 made-up clubs and handle trades, free agents, the salary cap, training and the draft, season after season.",
     controls: [["Phone", "Hold it sideways. Drag on the left to move, tap a receiver's letter to throw, and use the buttons to juke, spin, truck, dive and tackle."],
                ["Keyboard", "Arrows or WASD to move, Space to snap, juke or tackle, 1 to 5 to throw, J, K, L and I for moves, Q to switch defender, P to pause."]] }

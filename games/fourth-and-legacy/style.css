@@ -59,7 +59,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.st 
 .ats{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:4px 20px}.at{display:grid;grid-template-columns:104px 1fr 28px;gap:8px;align-items:center;font-size:14px}.at i{height:8px;background:#2a3342}.at u{display:block;height:100%;background:var(--a)}.at b{text-align:right}
 .upb{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}.upb>b{width:100%}.of{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;margin-top:14px;align-items:center}.of label{color:var(--dim);font-size:14px}.of input{width:100%;height:36px;accent-color:var(--a);touch-action:none}
 /* match */
-#match{position:fixed;inset:0;z-index:4;touch-action:none}#bug{position:absolute;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);display:flex;height:44px;border-radius:4px;overflow:hidden;transition:opacity .3s;font-family:"Saira Extra Condensed",sans-serif;pointer-events:none;white-space:nowrap}
+#match{position:fixed;inset:0;z-index:4;touch-action:none}#bug{position:absolute;left:50%;top:calc(6px + var(--st));transform:translateX(-50%);display:flex;height:44px;border-radius:4px;transition:opacity .3s;font-family:"Saira Extra Condensed",sans-serif;pointer-events:none;white-space:nowrap}
 .tm{display:flex;align-items:center;gap:7px;background:var(--c);padding:0 10px;font-size:22px;position:relative}.tm em{font:800 30px/1 "Saira Extra Condensed",sans-serif;min-width:28px;text-align:center}.tm.ball::after{content:"";position:absolute;left:8px;right:8px;bottom:2px;height:3px;background:#fff}.mid{background:#0b0e14;padding:4px 14px 0;text-align:center;min-width:150px;line-height:1.02}.mid b{display:block;font-size:17px;font-weight:600;color:#cfd6e0}.mid span{font-size:20px;font-weight:700}.mid small{font:500 14px Saira,sans-serif;color:#cfd6e0;margin-left:7px}
 #pz{position:absolute;right:calc(10px + var(--sr));top:calc(6px + var(--st));width:44px;padding:0;background:rgba(11,14,20,.7);display:grid;place-items:center}
 #joy{position:absolute;width:110px;height:110px;margin:-55px;border-radius:50%;border:2px solid #ffffff59;background:#0b0e1440;opacity:0;pointer-events:none;transition:opacity .12s}#joy.on{opacity:1}#joy i{position:absolute;left:32px;top:32px;width:46px;height:46px;border-radius:50%;background:#ffffffc8}
@@ -83,7 +83,7 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.st 
 @media(max-height:420px){.pc svg{height:92px}.pc{flex-basis:132px}.hub nav button{font-size:14px}.hub nav svg{width:19px;height:19px}}
 @media(prefers-reduced-motion:reduce){#toast,#ban,#bug{transition:none}}
 .big~.a2{right:206px;bottom:0}
-#hint{bottom:auto;top:calc(60px + var(--st));max-width:min(560px,88vw)}
+#hint{bottom:auto;top:calc(70px + var(--st));max-width:min(560px,88vw)}
 @media(min-aspect-ratio:1/1){.vs{gap:min(19vw,190px)}#over.intro .go{margin-top:-52px}}
 .pd{justify-content:flex-start}.pd>:first-child{margin-top:auto}
 @media(max-height:420px){.pd{gap:7px}.pn span{display:none}.pd .rt b{font-size:28px}.pd .pn b{font-size:36px}}
@@ -94,4 +94,14 @@ table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.st 
 .pd .go{position:sticky;bottom:0;flex:none}
 #ban:has(.td){top:auto;bottom:9%}
 @media(max-height:420px){.ttl h1{font-size:58px}.ttl{padding-top:10px;padding-bottom:10px}.ttl p{margin:8px 0 10px}}
+
+/* arcade */
+#tb{position:absolute;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));width:108px;height:108px;border-radius:50%;padding:0;display:none;touch-action:none;color:var(--ink);background:conic-gradient(var(--k,#4dea77) var(--p,100%),#ffffff2e 0)}#tb.on{display:block}#tb span{position:absolute;inset:7px;border-radius:50%;background:#0e131c;display:grid;place-content:center;justify-items:center;line-height:1}#tb b{font:700 17px/1 "Saira Condensed",sans-serif;margin-top:2px}#tb.dn span{background:#1f6b36}#tb.out{--k:#ff4b3e;color:#ffffff80}#tb.out span{background:#0e131c}#tb.fire{--k:#ff8a1c}#tb.fire.dn span{background:#a34208}
+.hy{position:absolute;left:0;right:0;bottom:0;height:5px;background:#00000059}.hy b{display:block;height:100%;width:0;background:#ffb020;transition:width .4s}.tm.ball::after{bottom:7px}.tm.fire{box-shadow:inset 0 0 0 2px #ff8a1c,inset 0 -18px 18px -6px #ff6a1cb0}.tm.fire .hy b{background:#ff8a1c}
+#pwr{position:absolute;left:50%;top:calc(72px + var(--st));transform:translate(-50%,-8px);display:flex;align-items:center;gap:8px;padding:5px 16px 5px 10px;border-radius:4px;background:rgba(11,14,20,.9);color:var(--c);opacity:0;pointer-events:none;transition:opacity .12s,transform .12s;white-space:nowrap}#pwr.on{opacity:1;transform:translate(-50%,0)}#pwr b{font:700 24px/1.1 "Saira Extra Condensed",sans-serif;color:#fff}#pwr.big b{font-size:34px}
+/* with turbo in the corner, everything else sits in an arc your thumb can roll onto */
+.tbo #acts .ab{width:74px;height:74px}.tbo #acts .a0{right:118px;bottom:6px}.tbo #acts .a1{right:14px;bottom:118px}.tbo #acts.n4 .a0{right:90px;bottom:92px}.tbo #acts.n4 .a1{right:118px;bottom:6px}.tbo #acts.n4 .a2{right:8px;bottom:120px}.tbo #acts.n4 .a3{right:174px;bottom:78px;width:66px;height:66px}.tbo #acts .ab.big{width:98px;height:98px}
+#pu{position:absolute;right:calc(20px + var(--sr));bottom:calc(218px + var(--sb));width:72px;height:72px;border-radius:50%;padding:0;display:none;place-content:center;justify-items:center;touch-action:none;color:#0b0e14;background:var(--c);box-shadow:0 0 0 3px #0b0e14,0 0 0 5px var(--c)}#pu.on{display:grid}#pu b{font:700 15px/1 "Saira Condensed",sans-serif}#pu i{position:absolute;right:-4px;top:-4px;width:24px;height:24px;border-radius:50%;background:#fff;font:700 16px/24px "Saira Condensed",sans-serif;text-align:center}
+.rn{position:absolute;left:0;right:0;top:100%;text-align:center;font:700 15px/18px "Saira Condensed",sans-serif;color:#ffb020;text-shadow:0 1px 2px #000,0 0 3px #000}
+@media(prefers-reduced-motion:reduce){#pwr,.hy b{transition:none}}
 #home{position:absolute;right:calc(20px + var(--sr));top:calc(10px + var(--st));padding:12px;color:#fff;text-decoration:none;text-shadow:0 1px 4px #000}
