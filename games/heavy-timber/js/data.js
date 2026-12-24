@@ -5,7 +5,7 @@ export const YD=0.9144, FPS=0.3048;
 export const GUNS=[
  {id:'g243',name:'Kestrel 243',cal:'.243 Winchester',action:'Bolt',v:2960,bc:.405,gr:100,recoil:9,moa:1.6,weight:7.6,mag:4,cycle:1.5,price:0,look:{stock:'synthetic',barrel:.60},note:'Flat, mild and easy to shoot well. Light bullet, so pick your angle.'},
  {id:'g3030',name:'Saddler 30-30',cal:'.30-30 Winchester',action:'Lever',v:2390,bc:.193,gr:150,recoil:11,moa:2.4,weight:6.8,mag:6,cycle:.9,price:350,look:{stock:'wood',barrel:.52,lever:1},note:'The classic brush gun. Fast follow-ups, best inside 150 yards.'},
- {id:'g12',name:'Marshline Slug',cal:'12 ga sabot slug',action:'Pump',v:1900,bc:.200,gr:300,recoil:30,moa:2.8,weight:8,mag:4,cycle:1.1,price:450,look:{stock:'synthetic',barrel:.58,fat:1},note:'Hits like a truck, drops like a rock past 150.'},
+ {id:'g12',name:'Marshline Slug',cal:'12 ga sabot slug',action:'Pump',v:1900,bc:.200,gr:300,recoil:30,moa:2.8,weight:8,mag:4,cycle:1.1,price:450,look:{stock:'wood',barrel:.58,fat:1},note:'Hits like a truck, drops like a rock past 150.'},
  {id:'gml',name:'Pathfinder 50',cal:'.50 muzzleloader',action:'Single shot',v:1950,bc:.210,gr:250,recoil:24,moa:1.9,weight:7.8,mag:1,cycle:9,price:520,look:{stock:'wood',barrel:.64,fat:1},note:'One shot, then a long reload. Pays a 40% bonus on every deer.',bonus:1.4},
  {id:'g270',name:'Ridgeline 270',cal:'.270 Winchester',action:'Bolt',v:3060,bc:.433,gr:130,recoil:17,moa:1.3,weight:7.9,mag:4,cycle:1.5,price:850,look:{stock:'wood',barrel:.62},note:'The deer hunter’s all-rounder. Fast and flat.'},
  {id:'g308',name:'Granger 308',cal:'.308 Winchester',action:'Bolt',v:2820,bc:.415,gr:150,recoil:16,moa:1.1,weight:8.1,mag:4,cycle:1.4,price:1000,look:{stock:'synthetic',barrel:.58},note:'Short action, stiff and accurate, with plenty of punch.'},
@@ -44,10 +44,10 @@ export const GEAR=[
 ];
 // x east, z south, metres. yaw: 0 north, 90 east.
 export const STANDS=[
- {id:'field',name:'Hayfield blind',x:-12,z:14,h:4.0,yaw:0,arc:78,type:'box',desc:'Tower blind on the south edge of a cut hayfield. Long, open shots of 80 to 250 yards.',far:[80,205],cover:.15},
- {id:'oak',name:'White oak ridge',x:-52,z:118,h:5.6,yaw:222,arc:80,type:'tree',desc:'Ladder stand in the acorns. Deer come close, 25 to 100 yards, and see and smell well.',far:[28,85],cover:.55},
- {id:'creek',name:'Creek crossing',x:-168,z:-22,h:1.35,yaw:284,arc:75,type:'ground',desc:'Ground blind on a crossing. Eye level, 25 to 110 yards. Your scent hangs low here.',far:[28,95],cover:.6},
- {id:'lane',name:'Powerline cut',x:60,z:34,h:6,yaw:180,arc:44,type:'tree',desc:'High stand looking down a cleared line. Deer cross fast at 60 to 300 yards.',far:[60,250],cover:.35},
+ {id:'field',name:'Hayfield blind',x:-12,z:14,h:4.0,yaw:0,arc:78,type:'box',desc:'Tower blind on the south edge of a cut hayfield. Long, open shots of 35 to 140 yards.',far:[34,125],cover:.15},
+ {id:'oak',name:'White oak ridge',x:-52,z:118,h:5.6,yaw:222,arc:80,type:'tree',desc:'Ladder stand in the acorns. Deer come close, 20 to 75 yards, and see and smell well.',far:[20,66],cover:.55},
+ {id:'creek',name:'Creek crossing',x:-168,z:-22,h:1.35,yaw:284,arc:75,type:'ground',desc:'A gravel bar on a shallow mountain river. Deer wade across in the open, 15 to 70 yards. Your scent hangs low here.',far:[15,62],cover:.6},
+ {id:'lane',name:'Powerline cut',x:60,z:34,h:6,yaw:180,arc:44,type:'tree',desc:'High stand looking down a cleared line. Deer cross fast at 45 to 180 yards.',far:[42,165],cover:.35},
 ];
 export const WX={
  clear:{name:'Clear and frosty',sky:'skydawn',sun:5.2,amb:.55,fog:.0008,mist:.0045,snow:0,expo:1.02,move:1.05},

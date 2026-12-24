@@ -1,10 +1,12 @@
 // Heavy Timber: the hunter's side. Camp, stand, rifle, bullet, trail and tape measure.
-import * as THREE from '../lib/three.min.js';
-import {World,TRUNK,cover,height,rnd,creekX} from './world.js';
-import {loadDeer,Deer,score,silhouette,ORG} from './deer.js';
-import {Hunt,buckRecord,newHerd,ageHerd,LEGEND,scentAt,scentLevel} from './ai.js';
-import {Sound} from './audio.js';
-import {YD,FPS,GUNS,LOADS,SCOPES,UPGRADES,GEAR,STANDS,WX,DATES,HUNTS,phaseOf,compass,RECORDS,step,SIGHT,zeroAngle,solve,eighths} from './data.js';
+import {buildRifle as makeRifle} from './rifle.js?v=2';
+import * as THREE from '../lib/three.min.js?v=2';
+import {land,wet,ashore} from './river.js?v=2';
+import {World,TRUNK,cover,height,rnd,creekX} from './world.js?v=2';
+import {loadDeer,Deer,score,silhouette,ORG} from './deer.js?v=2';
+import {Hunt,buckRecord,newHerd,ageHerd,LEGEND,scentAt,scentLevel} from './ai.js?v=2';
+import {Sound} from './audio.js?v=2';
+import {YD,FPS,GUNS,LOADS,SCOPES,UPGRADES,GEAR,STANDS,WX,DATES,HUNTS,phaseOf,compass,RECORDS,step,SIGHT,zeroAngle,solve,eighths} from './data.js?v=2';
 const $=i=>document.getElementById(i),V3=THREE.Vector3,clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,R2D=57.29578,MOA=1/3437.75,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 const phone=matchMedia('(pointer:coarse)').matches||innerWidth<800;
 const Q=phone?{shadow:1024,aniso:4,rings:90,segs:176,litter:2400,grass:3400,far:360,grassFar:150,taps:12,msaa:4,dpr:1.35,hair:12000}:{shadow:2048,aniso:8,rings:130,segs:260,litter:5000,grass:8000,far:600,grassFar:200,taps:20,msaa:4,dpr:1.5,hair:26000};
@@ -23,22 +25,7 @@ const keys={},cam=W.cam;W.scene.add(cam);
 
 // ---------- rifle in the hands
 const rifle=new THREE.Group();cam.add(rifle);
-// fine surface grain for the gun: pebbled stock, bead-blasted steel, knurled turrets
-const grain=(f,rx,ry)=>{const N=128,h=new Float32Array(N*N),d=new Uint8Array(N*N*4),q=rnd(5);for(let i=0;i<N*N;i++)h[i]=f(i%N,i/N|0,q);
- for(let y=0;y<N;y++)for(let x=0;x<N;x++){const a=h[y*N+(x+1)%N]-h[y*N+(x+N-1)%N],b=h[(y+1)%N*N+x]-h[(y+N-1)%N*N+x],l=Math.hypot(a,b,1),i=(y*N+x)*4;d[i]=127.5-a/l*127;d[i+1]=127.5-b/l*127;d[i+2]=127.5+127/l;d[i+3]=255}
- const t=new THREE.DataTexture(d,N,N);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.magFilter=THREE.LinearFilter;t.minFilter=THREE.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=4;t.needsUpdate=true;return t};
-const pebble=(x,y,q)=>{const c=Math.sin(x*.393+Math.sin(y*.196)*2)*Math.sin(y*.393+Math.sin(x*.196)*2);return c*.5+q()*.5},GR={stock:grain(pebble,14,14),steel:grain((x,y,q)=>q()*.16,6,6),knurl:grain((x,y)=>Math.abs(Math.sin(x*Math.PI/8))*1.3,3,1)};
-function buildRifle(){rifle.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});rifle.clear();const g=GUNS.find(g=>g.id===sv.gun),wood=g.look.stock==='wood',st=new THREE.MeshStandardMaterial({color:0x3a3f44,metalness:.85,roughness:.42,envMapIntensity:2.2,normalMap:GR.steel}),knurl=new THREE.MeshStandardMaterial({color:0x2e3236,metalness:.8,roughness:.5,envMapIntensity:2.2,normalMap:GR.knurl}),rubber=new THREE.MeshStandardMaterial({color:0x101112,roughness:.85,envMapIntensity:1.4,normalMap:GR.steel}),stock=new THREE.MeshStandardMaterial(wood?{map:W.T.walnut,color:0xa07a62,roughness:.36,envMapIntensity:2}:{color:g.look.stock==='chassis'?0x5c5a4e:0x34382f,roughness:.78,envMapIntensity:1.7,normalMap:GR.stock}),add=(geo,m,x,y,z,rx=Math.PI/2)=>{const k=new THREE.Mesh(geo,m);k.position.set(x,y,z);k.rotation.x=rx;rifle.add(k);return k};
- const L=g.look.barrel,f=g.look.fat?1.45:1;add(new THREE.CylinderGeometry(.0085*f,.0135*f,L,16),st,0,0,-.18-L/2);add(new THREE.CylinderGeometry(.0165,.0165,.2,16),st,0,-.002,-.09);
- if(sv.up.can)add(new THREE.CylinderGeometry(.019,.019,.17,18),st,0,0,-.18-L-.07);
- const shp=new THREE.Shape();[[-.36,-.012],[-.36,-.036],[-.30,-.045],[-.02,-.058],[.05,-.055],[.09,-.10],[.13,-.10],[.12,-.05],[.38,-.115],[.38,.005],[.14,-.012]].forEach(([a,b],i)=>i?shp.lineTo(a,b):shp.moveTo(a,b));const sg=new THREE.ExtrudeGeometry(shp,{depth:.022,bevelEnabled:true,bevelSize:.010,bevelThickness:.010,bevelSegments:4});const sm=new THREE.Mesh(sg,stock);sm.rotation.y=-Math.PI/2;sm.position.set(.011,0,-.02);rifle.add(sm);if(wood){const u=sg.attributes.uv;for(let i=0;i<u.count;i++)u.setXY(i,u.getX(i)*2.2,u.getY(i)*5)}
- if(g.look.lever||g.look.fat&&g.action==='Pump')add(new THREE.CylinderGeometry(.012*f,.012*f,L*.8,12),st,0,-.026,-.18-L*.4);if(g.action==='Pump')add(new THREE.CylinderGeometry(.021,.021,.18,14),stock,0,-.026,-.42);if(g.action==='Bolt'){add(new THREE.CylinderGeometry(.0045,.0045,.06,8),st,.036,-.006,-.02,0).rotation.z=1.2;add(new THREE.SphereGeometry(.0095,12,8),st,.063,-.017,-.02)}
- const s=scopeOf();if(s.id!=='iron'){const o=s.max>10?.030:.0245,p=[[o*.86,-.165],[o*.88,-.17],[o,-.17],[o,-.11],[o*.97,-.105],[.0145,-.075],[.0145,-.074],[.0145,.05],[.0145,.051],[.0205,.082],[.0215,.084],[.0215,.128],[.0205,.130],[.0175,.130],[.0170,.122]].map(([r,z])=>new THREE.Vector2(r,z)),sc=new THREE.Mesh(new THREE.LatheGeometry(p,28),st);sc.rotation.x=Math.PI/2;sc.position.set(0,.045,-.08);rifle.add(sc);add(new THREE.CircleGeometry(.0172,24),new THREE.MeshStandardMaterial({color:0x0b1216,metalness:.6,roughness:.12,envMapIntensity:1.5}),0,.045,.042,0);add(new THREE.CylinderGeometry(.0085,.0095,.012,20),st,0,.062,-.075,0);add(new THREE.CylinderGeometry(.0112,.0112,.014,24),knurl,0,.073,-.075,0);add(new THREE.CylinderGeometry(.0098,.0112,.002,24),st,0,.081,-.075,0);
-  add(new THREE.CylinderGeometry(.0085,.0095,.010,20),st,.018,.045,-.075,0).rotation.z=-Math.PI/2;add(new THREE.CylinderGeometry(.0112,.0112,.013,24),knurl,.029,.045,-.075,0).rotation.z=-Math.PI/2;
-  add(new THREE.CylinderGeometry(.0219,.0219,.016,32),knurl,0,.045,.018);add(new THREE.TorusGeometry(.0208,.0016,10,32),rubber,0,.045,.049,0); // zoom ring and eyepiece rim
-  for(const z of[-.135,-.03]){add(new THREE.CylinderGeometry(.0172,.0172,.014,24),st,0,.045,z);for(const e of[-1,1])add(new THREE.CylinderGeometry(.0022,.0022,.004,8),knurl,e*.0165,.049,z,0).rotation.z=Math.PI/2}
-  add(new THREE.BoxGeometry(.016,.007,.16),st,0,.021,-.085,0);add(new THREE.CylinderGeometry(.017,.017,.012,16),st,0,.03,-.135);add(new THREE.CylinderGeometry(.017,.017,.012,16),st,0,.03,-.03)}else{add(new THREE.BoxGeometry(.002,.014,.004),st,0,.018,-.16-L,0);add(new THREE.BoxGeometry(.018,.008,.004),st,0,.016,-.19,0)}
- rifle.traverse(o=>{if(o.isMesh)o.frustumCulled=false})}
+const buildRifle=()=>makeRifle(rifle,GUNS.find(g=>g.id===sv.gun),scopeOf(),sv.up,W.T.walnut);
 const mir=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(150),3)),new THREE.PointsMaterial({color:0xe9edf0,size:.05,transparent:true,opacity:.55,depthWrite:false}));mir.visible=false;mir.frustumCulled=false;W.scene.add(mir);
 
 // ---------- layout
@@ -46,12 +33,13 @@ function size(){const w=innerWidth,h=innerHeight;W.resize(w,h,Math.min(devicePix
 addEventListener('resize',size);
 const show=id=>{for(const s of document.querySelectorAll('.scr'))if(s.id!=='card')s.classList.toggle('show',s.id===id)};
 let sayT=0;const say=(m,s=4)=>{$('say').textContent=m;$('say').style.opacity=1;sayT=s};
-function fov(){const a=innerWidth/innerHeight,hip=Math.tan((a<1?31:23)/R2D),sc=Math.tan(11.5/R2D)/zoom/(a<1?a:1)/(.92),k=sk*sk*(3-2*sk);return 2*Math.atan(Math.exp(Math.log(hip)*(1-k)+Math.log(sc)*k))*R2D}
+const HIP=()=>innerWidth<innerHeight?27:18.5; // half the height of the picture with the eye off the glass
+function fov(){const a=innerWidth/innerHeight,hip=Math.tan(HIP()/R2D),sc=Math.tan(11.5/R2D)/zoom/(a<1?a:1)/(.92),k=sk*sk*(3-2*sk);return 2*Math.atan(Math.exp(Math.log(hip)*(1-k)+Math.log(sc)*k))*R2D}
 
 // ---------- stand
 function goHunt(st,eve){
  const f=forecast(eve);clearTitle();stand=st;evening=eve;H=new Hunt({save:sv,stand:st,evening:eve,wx:WX[f.wx],windFrom:f.from,mph:f.mph,temp:f.temp,scene:W.scene,sound:S,seed:sv.seed+sv.season*977+sv.hunt*53+(eve?7:0)});
- W.setFocus(st.x,st.z,st.yaw,st.arc,null,st.h);W.setWeather(f.wx,(eve?262:98)/R2D,eve);H.near=W.near;home=yaw=st.yaw/R2D;pitch=-.03;cam.position.set(st.x,height(st.x,st.z)+st.h+(st.type==='ground'?0:1.1),st.z);S.x=st.x;S.z=st.z;
+ W.real=st.id==='oak';land.river=st.id==='creek';W.setFocus(st.x,st.z,st.yaw,st.arc,null,st.h);W.setWeather(f.wx,(st.yaw-(eve?80:120))/R2D,eve);H.near=W.near;home=yaw=st.yaw/R2D;pitch=-.03;cam.position.set(st.x,height(st.x,st.z)+st.h+(st.type==='ground'?0:1.1),st.z);S.x=st.x;S.z=st.z;
  scoped=false;$('scope').classList.remove('on');$('wait').classList.remove('on');sk=0;zoom=clamp(5,scopeOf().min,scopeOf().max);if(scopeOf().id==='iron')zoom=1.6;mag=gunOf().mag;cyc=0;bul=null;range=null;dial=0;air=1;ff=false;after=null;shots=0;buildRifle();mode='hunt';show('hud');hudInit();
  say(`${st.name}. ${eve?'Last light':'First light'}, ${f.temp}°. Settle in and listen.`,6);
  H.report={seen:0};wasFar=0}
@@ -81,7 +69,7 @@ function flyBullet(dt){
  while(left>0&&bul){const s=Math.min(.0012,left);left-=s;const a=new V3(...b.p);step(b,w,b.g.bc,s);b.t+=s;const c=new V3(...b.p),dir=c.clone().sub(a),len=dir.length();dir.divideScalar(len);
   for(const d of H.deer){if(d.dead>=.2)continue;const h=d.trace(a,c);if(h.length){const s0=a.clone().addScaledVector(dir,h[0].t*len-.05),all=d.trace(s0,s0.clone().addScaledVector(dir,3));if(!all.length)continue;all.len=3;const fps=Math.hypot(...b.v)/FPS,dist=b.o.distanceTo(c)/YD;hitDeer(d,all,{fps,energy:b.g.gr*fps*fps/450240,pen:b.g.pen,dist,dir});bul=null;return}}
   if(c.y<height(c.x,c.z)){poof(c);miss(`Dirt flies at ${Math.round(b.o.distanceTo(c)/YD)} yards. Clean miss.`,c);return}
-  for(const tr of W.near){const dx=tr.x-a.x,dz=tr.z-a.z,l=dx*dir.x+dz*dir.z;if(l<0||l>len)continue;const e=Math.abs(dx*dir.z-dz*dir.x),rad=TRUNK[tr.k]*tr.s*(1-(a.y-tr.y)/(tr.k===6?7:22));if(e<rad&&a.y<tr.y+9){miss('You hit a tree.',c);return}}
+  for(const tr of W.near){const dx=tr.x-a.x,dz=tr.z-a.z,l=dx*dir.x+dz*dir.z;if(l<0||l>len)continue;const e=Math.abs(dx*dir.z-dz*dir.x),rad=tr.top!==undefined?tr.s*.95:TRUNK[tr.k]*tr.s*(1-(a.y-tr.y)/(tr.k===6?7:22));if(e<rad&&a.y<(tr.top??tr.y+9)){miss(tr.top?'You hit a rock.':'You hit a tree.',c);return}}
   if(b.t>2.2){miss('Clean miss, over the top.',c);return}}}
 function miss(m,p){bul=null;S.at('thump',p,30,{});after={say:1,msg:m,hit:null}}
 let dust=[];function poof(p){const m=new THREE.Points(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(90),3)),new THREE.PointsMaterial({color:W.wx.snow?0xdfe6ee:0x7a6248,size:.13,transparent:true,opacity:.8,depthWrite:false}));m.position.copy(p);const v=[...Array(30)].map(()=>[(Math.random()-.5)*1.6,Math.random()*3,(Math.random()-.5)*1.6]);W.scene.add(m);dust.push({m,v,t:0})}
@@ -103,7 +91,7 @@ function recover(d){
  if(r.good===3&&r.shots===1){lines.push(['One clean shot',pay*.2]);}if(r.dist>200)lines.push([`${Math.round(r.dist)}-yard shot`,Math.min(300,pay*.15)]);if(g.bonus)lines.push(['Muzzleloader',pay*(g.bonus-1)]);if(!legal)lines.length=0,lines.push(['Over your limit. Warden’s fine',-150]);const sum=lines.reduce((a,l)=>a+l[1],0);sv.money=Math.max(0,sv.money+sum);
  if(buck){if(leg){sv.herd.legendAlive=false}else sv.herd.bucks=sv.herd.bucks.filter(b=>b.id!==rec.id)}
  // hero picture
- const cx=d.x,cz=d.z;mode='card';d.dispose();for(const o of H.deer)o.root.visible=false;const hero=new Deer(rec);Object.assign(hero,{x:cx,z:cz,y:height(cx,cz),h:0,bed:1,lookY:0,dead:0});hero.wounds[0].set(0,0,0,0);const sy=W.sunYaw;hero.h=sy+2.25;for(let i=0;i<3;i++)hero.pose(.02);W.scene.add(hero.root);hero.fur(Q.hair);
+ const[cx,cz]=ashore(d.x,d.z),low=Math.min(...[[.5,0],[-.5,0],[0,.5],[0,-.5],[0,0]].map(([a,b])=>height(cx+a,cz+b)));mode='card';d.dispose();for(const o of H.deer)o.root.visible=false;const hero=new Deer(rec);Object.assign(hero,{x:cx,z:cz,y:low,h:0,bed:1,lookY:0,dead:0});hero.wounds[0].set(0,0,0,0);const sy=W.sunYaw;hero.h=sy+2.25;for(let i=0;i<3;i++)hero.pose(.02);W.scene.add(hero.root);hero.fur(Q.hair);
  W.setFocus(cx,cz+.01,(hero.h+Math.PI+.75)*R2D,60,()=>true&&false);const va=hero.h+.62,vd=3.3*hero.scale,px=cx+Math.sin(va)*vd,pz=cz-Math.cos(va)*vd;W.setFocus(px,pz,(va+Math.PI)*R2D,60,(t,dd)=>dd<16);cam.position.set(px,Math.max(height(px,pz),height(cx,cz))+(buck?.95:.75)*hero.scale,pz);cam.fov=innerWidth<innerHeight?54:38;cam.updateProjectionMatrix();rifle.visible=false;mir.visible=false;
  const c=hero.at([.18,buck?1.10:.98,0],'chest');cam.lookAt(c);W.shadowAt.set(1e9,0,0);W.shadowFocus(new V3(cx,height(cx,cz),cz),5);W.mFinal.uniforms.scope.value=0;W.mFinal.uniforms.coc.value=1.8;W.mFinal.uniforms.focus.value=vd;const hf=cam.fov;cam.fov=buck?33:31;const img=W.snap(640,400);cam.fov=hf;cam.updateProjectionMatrix();const small=(()=>{const i=new Image();i.src=img;return img})();
  const recS=buck&&sc.net>RECORDS.typical,recW=rec.weight>RECORDS.weight,T={n:rec.name||(rec.age<1?'Young deer':'Doe'),sex:rec.sex,age:rec.age,w:rec.weight,net:sc?.net||0,gross:sc?.gross||0,pts:sc?.points||0,sp:sc?.credit||0,gun:g.name,cal:g.cal,dist:Math.round(r.dist),where:stand.name,date:DATES[sv.hunt],season:sv.season,leg,rank:sc?sc.net:rec.weight/100,shot:r.label};
@@ -155,7 +143,7 @@ $('camp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 
 // ---------- title scene: a good buck in the frost
 function clearTitle(){titleDeer.forEach(d=>d.dispose());titleDeer=[]}
-function title(quiet){clearTitle();const s=STANDS[0];W.setFocus(-12,-34,0,80);W.setWeather('clear',62/R2D);W.setTime(.42,true);const cx=-12,cz=-34;cam.position.set(cx,height(cx,cz)+1.25,cz);const mk=(r,x,z,h,o)=>{const d=new Deer(r);Object.assign(d,{x,z,h,y:height(x,z),...o});W.scene.add(d.root);d.pose(.01);titleDeer.push(d);return d};
+function title(quiet){clearTitle();W.real=land.river=false;const s=STANDS[0];W.setFocus(-12,-34,0,80);W.setWeather('clear',-118/R2D);W.setTime(.55,true);const cx=-12,cz=-34;cam.position.set(cx,height(cx,cz)+1.25,cz);const mk=(r,x,z,h,o)=>{const d=new Deer(r);Object.assign(d,{x,z,h,y:height(x,z),...o});W.scene.add(d.root);d.pose(.01);titleDeer.push(d);return d};
  const b=mk(buckRecord({id:0,seed:77,age:6,gene:1.05}),cx+2.3,cz-7.6,4.35,{alert:.7});b.fur(Q.hair);b.lookY=.35;mk({sex:'doe',age:3,weight:140,seed:4},cx-5.5,cz-14,1.9,{graze:1});mk({sex:'doe',age:2,weight:122,seed:9},cx+9,cz-19,4.2,{graze:1});
  yaw=home=0;pitch=0;cam.rotation.set(.045,innerWidth<innerHeight?-.20:.02,0);cam.fov=innerWidth<innerHeight?50:34;cam.updateProjectionMatrix();rifle.visible=false;W.shadowAt.set(1e9,0,0);W.shadowFocus(new V3(cx,height(cx,cz),cz-11),13);W.mFinal.uniforms.scope.value=0;W.mFinal.uniforms.coc.value=1.5;W.mFinal.uniforms.focus.value=8}
 
@@ -189,10 +177,10 @@ function rose(){const c=$('rose'),x=c.getContext('2d'),R=70,rel=H.windTo-yaw;x.c
 gl.addEventListener('webglcontextlost',e=>{e.preventDefault();mode='load';save();show('load');$('lmsg').innerHTML='The phone took the graphics memory back. <button onclick="location.reload()">Reload the game</button>'});
 document.addEventListener('visibilitychange',()=>{if(S.c)document.hidden?S.c.suspend():S.c.resume();last=performance.now()});
 function hunt(dt){
- ffK+=((ff?14:1)-ffK)*Math.min(1,dt*3);const n0=H.next;H.update(ff?dt*1:dt,ffK);if(ff&&(H.next>n0||H.deer.some(d=>!d.dead&&Math.hypot(d.x-H.x,d.z-H.z)<stand.far[1]*1.1))){ff=false;ffK=1;$('wait').classList.remove('on')}
+ ffK+=((ff?14:1)-ffK)*Math.min(1,dt*3);const n0=H.next;H.look.yaw=yaw;H.look.half=Math.atan(Math.tan(HIP()/R2D)*innerWidth/innerHeight);H.update(ff?dt*1:dt,ffK);if(ff&&(H.next>n0||H.deer.some(d=>!d.dead&&Math.hypot(d.x-H.x,d.z-H.z)<stand.far[1]*1.1))){ff=false;ffK=1;$('wait').classList.remove('on')}
  if(H.next>n0){const d=H.deer[H.deer.length-1],q=S.rel(d),side=wrap(Math.atan2(d.x-H.x,-(d.z-H.z))-yaw);say(`Leaves crunch, ${side<-.25?'to your left':side>.25?'to your right':'out front'}.`,3.5)}
  if(H.log.length){H.log.length=0;say('A sharp blow. They’re onto you.',3)}
- const live=H.deer.filter(d=>!d.gone);W.setTime(H.light);
+ const live=H.deer.filter(d=>!d.gone);if(land.river)for(const d of live)if(d.v>.15&&!d.dead&&(d.wt=(d.wt||0)-dt*d.v)<0&&wet(d.x,d.z)){d.wt=d.v>3?.45:.38;const o=(Math.random()<.5?.45:-.5)*d.scale;W.river.splash(d.x+Math.sin(d.h)*o,0,d.z-Math.cos(d.h)*o,Math.min(2.6,.35+d.v*.24))}W.setTime(H.light);
  // steadiness: breathing, heartbeat, nerves about a big one
  let big=0;for(const d of live)if(d.rec.ant&&!d.dead){d.sc??=score(d.rec.ant).net;big=Math.max(big,clamp((d.sc-110)/110))}buckFever+=((scoped?big:0)-buckFever)*dt*.5;
  if(breath&&air>0){air=Math.max(0,air-dt/5.5)}else if(!breath)air=Math.min(1,air+dt/4);const rest=[1,.72,.5,.34][sv.up.stock||0],hold=breath&&air>.05?.2:breath?1.7:1,A=5.2*MOA*rest*hold*(1+buckFever*1.1)*(1+(1-air)*(breath?0:.6));t+=dt;
@@ -201,7 +189,7 @@ function hunt(dt){
  const K=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),U=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0);if(K||U)look(K*dt*340,U*dt*340);
  if(bul)flyBullet(dt);cam.rotation.set(pitch+sway.y+rec,-(yaw+sway.x+kickY),kickY*.8);cam.fov=fov();cam.updateProjectionMatrix();cam.updateMatrixWorld();
  // the rifle settles into frame when you are not on the glass
- rifle.visible=sk<.9;rifle.position.set(.16*(1-sk),-.175+.12*sk-rec*.15,-.40+.16*sk+rec*.5);rifle.rotation.set(.035*(1-sk)+rec*.6,.10*(1-sk),0);
+ rifle.visible=sk<.9;if(rifle.lens)rifle.lens.material.emissive.copy(W.u.uFogC.value).multiplyScalar(W.day?.75:1.1);rifle.position.set(.16*(1-sk),-.175+.12*sk-rec*.15,-.40-(rifle.lens?.10:.02)*(1-sk)+.16*sk+rec*.5);rifle.rotation.set(.035*(1-sk)+rec*.6,.10*(1-sk),0);
  const F=W.mFinal.uniforms;if((H.ft=(H.ft||0)-dt)<0){H.ft=.12;H.aim=aimAt()}focusD+=(H.aim.d-focusD)*Math.min(1,dt*5);const sc=sv.scope!=='iron';F.scope.value=sc&&sk>.85?1:0;F.focus.value=focusD;F.coc.value=sk>.5?(sc?zoom*1.3:2):0;F.sway.value.set(sway.x*9+kickY*3,-sway.y*9-rec*2);F.flash.value=flash;W.u.uFog.value.multiplyScalar(sk>.85?.6:1);W.expoK=sk>.85?.9+.25*(scopeOf().light-1):1;
  // shadows follow the eye, tight on the deer through the scope
  const dir=ray(),sd=sk>.5?focusD:Math.min(40,stand.far[0]*.8),r=sk>.5?clamp(focusD*.06*(6/zoom)+4,6,22):Q.shadow>1500?62:46;const sp=new V3(cam.position.x+dir.x*sd,0,cam.position.z+dir.z*sd);sp.y=height(sp.x,sp.z);W.shadowFocus(sp,r);if(live.length&&frame%(sk>.5?2:4)===0)W.r.shadowMap.needsUpdate=true;
