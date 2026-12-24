@@ -40,7 +40,7 @@ const FOG=`{float d=length(vFV);vec3 wd=(vFV/d)*mat3(viewMatrix);float y0=camera
 const KIND=['oak','redoak','hickory','maple','beech','pine','cedar','poles'],TALL=[17,14.5,19,16,3.4,18,6.2,8.5];
 export const TRUNK=[.34,.30,.24,.42,.03,.27,.8,.3];
 const SHADE=190; // metres of ground covered by the contact-shade map
-const STRIP={woods:['woodsS',5.2],grass:['grassS',4.4],hay:['hayS',2.3],log:['logS',4.6]};
+const STRIP={woods:['woodsS',5.2],grass:['grassS',4.4],hay:['hayS',2.3],log:['logS',4.6],fern:['fern',3.6],litter:['litter',1.25]};
 
 // which trees a hunter would have cut to open up shooting lanes
 const shoot=(t,d,dx,dz,open)=>{if(open.timber<.5)return d<62;const lane=Math.abs(Math.sin(Math.atan2(dx,dz)*4.5));return d<13||d<30&&t.t<.72||d<75&&(lane<.42||t.t<.35)};
@@ -128,7 +128,7 @@ export class World{
    f:`vec2 P=vWP.xz;float n1=vn(P*.11),n2=vn(P*.9),n3=vn(P*4.);
     vec2 pr=mat2(.83,.56,-.56,.83)*P;
     vec3 L=vec3(.96,.89,.78)*mix(texture2D(map,P*.42).rgb,texture2D(map,pr*.23+.37).rgb,smoothstep(.35,.65,n1));
-    L=mix(vec3(dot(L,vec3(.33))),L,.5)*vec3(1.06,1.,.80);
+    L=mix(vec3(dot(L,vec3(.33))),L,.62)*vec3(1.08,1.,.80);L*=mix(.72,1.22,smoothstep(.25,.75,vn(P*1.7)*.6+vn(P*.45)*.4));
     vec3 G=mix(texture2D(uGrass,P*.36).rgb,texture2D(uGrass,pr*.19).rgb,smoothstep(.35,.65,n1));
     G*=mix(vec3(.92,.88,.76),vec3(1.12,1.04,.84),n2*.5+n1*.5);
     vec3 plot=texture2D(uGrass,P*.55).rgb*vec3(.62,.95,.42);
@@ -184,7 +184,7 @@ export class World{
   // brush, dead grass, hay stubble and old logs: wide strips lying along the ground, each showing its own part of the photograph
   const strip=(kind,px,pz,k,win)=>{const[n,full]=STRIP[kind],A=AT.strips[n],d=Math.hypot(px-x,pz-z),fl=R()<.5,[u,v,w,hh]=A.r,W=full*k*win,h=full*k/A.asp,o=(1-win)*R(),rx=(z-pz)/d,rz=-(x-px)/d,
     e=W*.36,y0=height(px-rx*e,pz-rz*e),y1=height(px+rx*e,pz+rz*e),r=[u+w*o,v,w*win,hh];if(fl){r[0]+=r[2];r[2]*=-1}
-   if(d<SHADE*.7&&kind!=='hay')for(let i=-1;i<=1;i++)spot(px+rx*i*W*.3,pz+rz*i*W*.3,W*.24,kind==='log'?.6:.3);
+   if(d<SHADE*.7&&kind!=='hay'&&kind!=='litter')for(let i=-1;i<=1;i++)spot(px+rx*i*W*.3,pz+rz*i*W*.3,W*.24,kind==='log'?.6:.3);
    F.push({d,p:[px,Math.min((y0+y1)/2,height(px,pz)+.1)-.05,pz,W],b:[h,.5,(y1-y0)/.72,1],r,c:[(kind==='hay'?.88:kind==='woods'?.72:.9)+R()*.25,lit(px,pz,cover(px,pz)),0,win<1?1:0]})};
   const open=c0.timber<.5&&!clear;let left=q.grass*(open?1.5:1),tries=0; // open ground takes more, smaller tufts
   while(left>0&&tries++<q.grass*9){const d=3+Math.pow(R(),1.35)*(q.grassFar-3),a=ya+(R()*2-1)*(arc+30)/57.3,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d,c=cover(px,pz);
@@ -192,8 +192,11 @@ export class World{
     low=clear&&d<14?.35:Math.min(d<9?.5:d<16?.75:1,eye<2&&d<75?.55:1); // keep brush under the line of sight from a ground blind
    if(c.field>.6){const plot=Math.hypot((px+18)/1.6,pz+62)<24;if(r>.8+patch*.4)continue;strip('hay',px,pz,(.45+R()*.45)*low*(1+d*.004)*(plot?.6:1),.6+R()*.4);if(plot)F.at(-1).c[0]=-.75}
    else if(c.lane>.5||c.meadow>.5||edge>.45){if(patch<.42&&r<.6)continue;if(clear&&d<14)strip('hay',px,pz,.6,.6);else if(edge>.45&&r<.4)strip('woods',px,pz,(.55+R()*.4)*low,.4+R()*.4);else strip('grass',px,pz,(.36+R()*.34)*low,.35+R()*.45)}
-   else{if(clear&&d<14||(d>75?r<.2:r<(lane?.93:patch<.52?.84:.42)))continue;strip('woods',px,pz,(.42+R()*.45)*low*(d>75?1.35:1),.3+R()*.5)}
+   else{if(clear&&d<14||(d>75?r<.2:r<(lane?.93:patch<.52?.84:.42)))continue;strip(!clear&&d<75&&fbm(px*.05+30,pz*.05+4)>.5&&R()<.6?'fern':'woods',px,pz,(.42+R()*.45)*low*(d>75?1.35:1),.3+R()*.5)}
    left--}
+  // loose leaves standing up out of the litter, thick underfoot and thinning with distance
+  for(let i=0;i<q.litter;i++){const d=2.2+Math.pow(R(),1.7)*58,a=ya+(R()*2-1)*(arc+20)/57.3,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d,c=cover(px,pz);
+   if(c.timber<.45||c.field>.3||Math.abs(px-creekX(pz))<3.4)continue;strip('litter',px,pz,.55+R()*.6+d*.02,.3+R()*.5);const f=F.at(-1);f.b[0]*=.5+R()*.35;f.c[0]=.5+R()*.28}
   if(!clear)for(const t of this.trees){const d=Math.hypot(t.x-x,t.z-z);if(d>70&&d<300&&t.t<.75&&ang(t.x,t.z)<arc+12)strip('woods',t.x+R()*4-2,t.z+R()*4-2,.7+R()*.6,.4+R()*.5)} // thick cover in the deep timber
   for(let i=0;i<60;i++){const d=17+R()*70,a=ya+(R()*2-1)*(arc+20)/57.3,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d;if(cover(px,pz).timber>.8&&Math.abs(px-creekX(pz))>6&&!clear&&i%3===0)strip('log',px,pz,.55+R()*.5,1)}
   // beyond the valley: two more ranks of the same timber over thick brush, soft in the haze

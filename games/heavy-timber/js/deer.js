@@ -26,7 +26,7 @@ function geometry(kind){
 
 function coat(o,shell=-1){
  const m=new THREE.MeshStandardMaterial({map:matBody,roughness:.86,envMapIntensity:.9});if(shell<0){m.bumpMap=matBody;m.bumpScale=1.6}
- W.atm(m,{key:shell<0?'coat':'fur',uniforms:{uW:{value:o.wounds},uTone:{value:o.tone},uSh:{value:shell},uNoise:{value:shellTex},uWet:{value:0}},
+ W.atm(m,{key:shell<0?'coat2':'fur2',uniforms:{uW:{value:o.wounds},uTone:{value:o.tone},uSh:{value:shell},uNoise:{value:shellTex},uWet:{value:0}},
   vh:'attribute vec4 aAux;varying vec4 vA;varying vec3 vM;uniform float uSh;',
   v:'vA=aAux;vM=position;if(uSh>=0.){transformed+=normalize(normal.xyz)*uSh*.0125*aAux.x;transformed.x-=uSh*uSh*.006*aAux.x;transformed.y-=uSh*uSh*.004*aAux.x;}',
   fh:'varying vec4 vA;varying vec3 vM;uniform vec4 uW[2];uniform vec3 uTone;uniform float uSh;uniform sampler2D uNoise;float gW=0.;',
@@ -36,7 +36,7 @@ function coat(o,shell=-1){
    for(int i=0;i<2;i++)if(uW[i].w>0.){vec3 q=vM-uW[i].xyz;q.y=q.y>0.?q.y*1.3:q.y*.45;float d=length(q)+.012*(texture2D(uNoise,vM.xy*1.7+vM.z).r-.5);gW=max(gW,1.-smoothstep(uW[i].w*.55,uW[i].w,d));}
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.004,.003),gW*.9);`,
   fr:'roughnessFactor=mix(mix(roughnessFactor,.16,vA.y),.22,gW);',
-  fe:'{float fr=pow(1.-abs(dot(normalize(vFV),normal)),3.);float bk=pow(max(dot(normalize(vFV)*mat3(viewMatrix),uSun),0.),4.);totalEmissiveRadiance+=diffuseColor.rgb*(uSunC*(bk*fr*1.3)+vec3(.10,.11,.13)*fr);}'});
+  fe:'{float ao=vA.w;diffuseColor.rgb*=mix(1.,ao*ao,.55);float fr=pow(1.-abs(dot(normalize(vFV),normal)),3.);float bk=pow(max(dot(normalize(vFV)*mat3(viewMatrix),uSun),0.),4.);totalEmissiveRadiance+=diffuseColor.rgb*(uSunC*(bk*fr*1.3)+vec3(.10,.11,.13)*fr);}'});
  return m}
 
 // ---------- antlers. spec (inches): spread, L/R beams, tines [G1..], circumferences, abnormal points
@@ -58,7 +58,7 @@ export function score(s){
 const beamPath=(L,sp,sg)=>{const k=L*IN,h=sp*IN*.5-.02,pt=[[0,0,0],[-.13,.15,.24],[-.21,.31,.62],[-.10,.46,.93],[.12,.53,1.0],[.34,.55,.86],[.48,.58,.60]].map(([x,y,z],i)=>new V3(x*k*1.02,y*k*1.02,sg*(i?.012+z*h:0)));let c=new THREE.CatmullRomCurve3(pt,false,'centripetal');const f=k/c.getLength();pt.forEach(p=>{p.x*=f;p.y*=f});c=new THREE.CatmullRomCurve3(pt,false,'centripetal');return c};
 function tube(curve,rad,segs,rn,out,tone,seed){const fr=curve.computeFrenetFrames(segs),b=out.p.length/3,R=rnd(seed),ph=R()*6;
  for(let i=0;i<=segs;i++){const t=i/segs,c=curve.getPointAt(t),r0=rad(t);for(let j=0;j<rn;j++){const a=j/rn*6.28318,gro=1+.07*Math.sin(a*5+ph+t*3)*(1-t)+.05*(R()-.5),r=r0*gro,n=fr.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i],Math.sin(a));out.p.push(c.x+n.x*r,c.y+n.y*r,c.z+n.z*r);out.n.push(n.x,n.y,n.z);
-   const v=clamp(tone(t))*(.86+.28*R()),d=[.16,.085,.045],e=[.70,.58,.42];out.c.push(...d.map((x,q)=>lerp(x,e[q],v)))}}
+   const v=clamp(tone(t))*(.86+.28*R()),d=[.125,.082,.052],e=[.66,.585,.47];out.c.push(...d.map((x,q)=>lerp(x,e[q],v)))}}
  for(let i=0;i<segs;i++)for(let j=0;j<rn;j++){const a=b+i*rn+j,k=b+i*rn+(j+1)%rn;out.i.push(a,k,a+rn,k,k+rn,a+rn)}}
 let mAnt;
 export function antlerMesh(s){
@@ -121,7 +121,7 @@ export class Deer{
   const wt=[1-ss(1.9,2.7,v),ss(1.9,2.7,v)*(1-ss(4.6,6,v)),ss(4.6,6,v)],mv=ss(.02,.35,v);for(let i=0;i<3;i++)this.w[i]+=(wt[i]-this.w[i])*Math.min(1,dt*7);const[ww,tw,bw]=this.w,sm=ww+tw+bw||1;
   const G=[[.36+.22*clamp(v/1.4),.66],[.62,.46],[.95,.24]],L=(G[0][0]*ww+G[1][0]*tw+G[2][0]*bw)/sm,du=(G[0][1]*ww+G[1][1]*tw+G[2][1]*bw)/sm;
   const T=L/(du*Math.max(v,.05));if(v>.03)this.ph+=dt/T;const ph=this.ph,fr=x=>x-Math.floor(x);
-  const off={FL:[.0,.0,.52],FR:[.5,.5,.60],RL:[.75,.5,.03],RR:[.25,0,.0]},pick=bw>.5?2:tw>.5?1:0;this.off??={FL:0,FR:.5,RL:.75,RR:.25};for(const k in off){let d=off[k][pick]-this.off[k];d-=Math.round(d);this.off[k]+=d*Math.min(1,dt*6)}
+  const off={FL:[.0,.0,.52],FR:[.5,.5,.60],RL:[.75,.5,.03],RR:[.25,0,.0]},pick=bw>.5?2:tw>.5?1:0;this.stand??={FL:.07-this.R()*.03,FR:-.06+this.R()*.03,RL:-.10+this.R()*.05,RR:.10-this.R()*.04};this.off??={FL:0,FR:.5,RL:.75,RR:.25};for(const k in off){let d=off[k][pick]-this.off[k];d-=Math.round(d);this.off[k]+=d*Math.min(1,dt*6)}
   const D=this.dead,bed=this.bed,al=1-D,air=bw/sm*mv,bph=fr(ph);
   // body heave
   let y=0,pit=0;const arc=Math.sin((bph-.08)*6.2832);y+=air*(.10+.16*arc);pit+=air*.20*Math.sin((bph-.33)*6.2832);
@@ -137,7 +137,7 @@ export class Deer{
   for(const[k,f,s]of[['FL',1,'L'],['FR',1,'R'],['RL',0,'L'],['RR',0,'R']]){
    const p=fr(ph+this.off[k]),nx=f?.26:-.65,ny=f?.08:.07;let fx,fy=0,curl=0;const S=L*mv*(this.limp===k?.45:1);
    if(p<du)fx=S*(.5-p/du);else{const q=(p-du)/(1-du),e=q*q*(3-2*q);fx=S*(e-.5);const lift=(f?.13:.11)*(1+air*1.3)*mv;fy=Math.sin(q*3.14)*lift+(this.limp===k?.06:0);curl=Math.sin(Math.min(1,q*1.25)*3.14)*mv*.75}
-   let tx=nx+fx+(f?this.graze*.05*(k==='FL'?1.6:-1):0),ty=ny+fy+(D>0?0:0);
+   let tx=nx+fx+this.stand[k]*(1-mv)*(1-bed)*al+(f?this.graze*.05*(k==='FL'?1.6:-1):0),ty=ny+fy+(D>0?0:0);
    if(kick&&!f){tx-=kick*.42;ty+=kick*.34;curl=kick*.7}
    if(this.stomp>0&&k==='FL'){const q=Math.sin(clamp(this.stomp/.5)*3.14);ty+=q*.16;curl=q*.6;tx+=q*.05}
    if(bed){const bx=f?.30:-.30,by=f?.055:.05;tx=lerp(tx,bx,bed);ty=lerp(ty,by,bed);curl=lerp(curl,f?.9:.2,bed)}
