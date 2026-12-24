@@ -1,0 +1,11 @@
+// A 5x7 pixel font (capitals only) and the blue message window.
+const F='0000000000 00005f0000 0007000700 147f147f14 242a7f2a12 2313086462 3649562050 0008070300 001c224100 0041221c00 2a1c7f1c2a 08083e0808 0080703000 0808080808 0000606000 2010080402 3e5149453e 00427f4000 7249494946 2141494d33 1814127f10 2745454539 3c4a494931 4121110907 3649494936 464949291e 0000140000 0040340000 0008142241 1414141414 0041221408 0201590906 3e415d594e 7c1211127c 7f49494936 3e41414122 7f4141413e 7f49494941 7f09090901 3e41415173 7f0808087f 00417f4100 2040413f01 7f08142241 7f40404040 7f021c027f 7f0408107f 3e4141413e 7f09090906 3e4151215e 7f09192946 2649494932 03017f0103 3f4040403f 1f2040201f 3f4038403f 6314081463 0304780403 6159494d43'.split(' ').map(h=>h.match(/../g).map(x=>parseInt(x,16)));
+const cache=new Map(),RAMP={white:['#ffffff','#c8d4ea'],gold:['#fff6c0','#f0a83c'],red:['#ffd0c0','#e8483c'],green:['#e0ffd0','#5cc86c'],grey:['#c0c6d8','#8890ac']};
+export const width=s=>s.length*6-1;
+function glyphs(s,c){const k=c+s;let v=cache.get(k);if(v)return v;if(cache.size>400)cache.clear();v=document.createElement('canvas');v.width=width(s)+3;v.height=11;const x=v.getContext('2d');
+ for(const[ox,oy,col]of[[0,1],[2,1],[1,0],[1,2],[2,2],[0,0],[2,0],[0,2],[1,3],[2,3],[1,1,1]])[...s].forEach((ch,i)=>{const g=F[ch.charCodeAt(0)-32]||F[31];for(let a=0;a<5;a++)for(let b=0;b<8;b++)if(g[a]>>b&1){x.fillStyle=col?RAMP[c][b<3?0:1]:'#10121e';x.fillRect(i*6+a+ox,b+oy,1,1)}});
+ cache.set(k,v);return v}
+// draws at game-pixel x,y through b(image,x,y,scale)
+export function text(b,s,x,y,c='white',al=0,z=1){s=String(s).toUpperCase();const g=glyphs(s,c);b(g,x-(al===1?g.width*z/2:al===2?g.width*z:0),y,z)}
+export function box(X,k,x,y,w,h){const R=(a,b,c,d,f)=>{X.fillStyle=f;X.fillRect(Math.round(a*k),Math.round(b*k),Math.round(c*k),Math.round(d*k))};R(x+2,y,w-4,h,'#10121e');R(x,y+2,w,h-4,'#10121e');R(x+2,y+1,w-4,h-2,'#e8ecf8');R(x+1,y+2,w-2,h-4,'#e8ecf8');R(x+3,y+3,w-6,h-6,'#7c88b8');
+ const g=X.createLinearGradient(0,y*k,0,(y+h)*k);for(let i=0;i<8;i++){const c=`rgb(${40-i*3},${64-i*5},${152-i*13})`;g.addColorStop(i/8,c);g.addColorStop((i+1)/8-.001,c)}X.fillStyle=g;X.fillRect(Math.round((x+4)*k),Math.round((y+4)*k),Math.round((w-8)*k),Math.round((h-8)*k))}
