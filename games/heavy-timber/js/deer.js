@@ -13,10 +13,10 @@ export async function loadDeer(world,tick){
  t.anisotropy=8;matBody=t;tick()}
 
 function geometry(kind){
- if(geos[kind])return geos[kind];const k={fawn:[.80,.94,1],doe:[.80,.97,1],young:[.90,.95,0],mature:[1.10,1.03,0],heavy:[1.26,1.11,0]}[kind],p=base.p.slice();
+ if(geos[kind])return geos[kind];const k={fawn:[.80,.94,1],doe:[.80,.97,1],young:[.92,.96,0],mature:[1.04,1.0,0],heavy:[1.13,1.03,0]}[kind],p=base.p.slice();
  for(let i=0;i<base.n;i++){let x=p[i*3],y=p[i*3+1],z=p[i*3+2];
   // neck swells in the rut; does stay slim
-  const s=clamp((x-.28)/.34),cx=x,cy=lerp(.80,1.06,s),w=ss(.24,.40,x)*(1-ss(.52,.64,x))*(y>.55?1:0);if(base.a[i*4+2]<60){y=lerp(y,cy+(y-cy)*k[0],w);z*=lerp(1,k[0],w);
+  const s=clamp((x-.28)/.34),cx=x,cy=lerp(.80,1.06,s),w=ss(.24,.40,x)*(1-ss(.60,.72,x))*(y>.55?1:0);if(base.a[i*4+2]<60){y=lerp(y,cy+(y-cy)*k[0],w);z*=lerp(1,k[0],w);
    const trunk=(1-ss(.28,.40,x))*ss(.46,.60,y);z*=lerp(1,k[1],trunk);if(y<.74)y-=(k[1]-1)*trunk*.55*ss(.46,.62,y)*(1-Math.abs(x+.1)*.6);
    if(k[2]&&x>.58&&x<.72){const lim=1.178+.03*Math.abs(z)/.08*0;if(y>lim&&Math.abs(z)<.062)y=lim+(y-lim)*.15}}
   p[i*3]=x;p[i*3+1]=y;p[i*3+2]=z}
@@ -24,15 +24,39 @@ function geometry(kind){
  g.setAttribute('position',B(p,3));g.setAttribute('uv',B(base.u,2));g.setAttribute('normal',B(base.nn,4,true));g.setAttribute('skinIndex',B(base.si,4));g.setAttribute('skinWeight',B(base.sw,4,true));g.setAttribute('aAux',B(base.a,4,true));g.setIndex(B(base.i,1));
  g.boundingSphere=new THREE.Sphere(new V3(0,.7,0),1.6);return geos[kind]=g}
 
+// ---------- hair: small curved cards of 34 hairs each, rooted on the skin and coloured by the coat under them
+let tuft,mHair={};
+function tuftTex(){
+ const w=128,h=256,R=rnd(8),N=()=>(R()+R()+R()+R()-2)*1.7,c=document.createElement('canvas');c.width=w*4;c.height=h;const x=c.getContext('2d');x.lineCap='round';
+ for(let k=0;k<4;k++)for(let j=0;j<20;j++){const x0=k*w+w/2+clamp(N()*.13,-.4,.4)*w,off=(x0-k*w-w/2)/w,L=h*(.35+.63*R())*(1-.8*Math.abs(off)),b=N()*.13*w+off*w*.25,s=150+R()*60,lw=2.2+R()*2.2;let px=x0,py=h;
+  for(let i=1;i<=10;i++){const q=i/10,nx=clamp(x0+b*q**1.8,k*w+2,(k+1)*w-2),ny=h-L*q,v=Math.min(255,s*(.80+.22*q))|0;x.strokeStyle=`rgb(${v},${v},${v})`;x.lineWidth=Math.max(.5,lw*(1-q*.93)**.6);x.beginPath();x.moveTo(px,py);x.lineTo(nx,ny);x.stroke();px=nx;py=ny}}
+ tuft=new THREE.CanvasTexture(c);tuft.anisotropy=4}
+function hair(kind,count){
+ if(mHair[kind])return mHair[kind];if(!tuft)tuftTex();
+ const g0=geometry(kind),P=g0.attributes.position.array,{i:I,u:U,nn:N,si,sw,a:A}=base,R=rnd(4),nT=I.length/3,cum=new Float32Array(nT);let tot=0;
+ for(let t=0;t<nT;t++){const[a,b,c]=[I[t*3],I[t*3+1],I[t*3+2]],e=[0,1,2].map(k=>P[b*3+k]-P[a*3+k]),f=[0,1,2].map(k=>P[c*3+k]-P[a*3+k]),fu=[a,b,c].map(v=>A[v*4]/255),x=(P[a*3]+P[b*3]+P[c*3])/3,y=(P[a*3+1]+P[b*3+1]+P[c*3+1])/3;
+  if(Math.min(...fu)>.12)tot+=Math.hypot(e[1]*f[2]-e[2]*f[1],e[2]*f[0]-e[0]*f[2],e[0]*f[1]-e[1]*f[0])*((fu[0]+fu[1]+fu[2])/3)**.7*(1+2.2*clamp((x-.6)/.05))*(x<-.66&&y>.55?1.8:1);cum[t]=tot}
+ const wide=.8*Math.sqrt(26000/count),nv=count*6,p=new Float32Array(nv*3),n=new Int8Array(nv*4),uv=new Float32Array(nv*2),tv=new Float32Array(nv*2),xi=new Uint8Array(nv*4),xw=new Uint8Array(nv*4),ax=new Uint8Array(nv*4),ix=new Uint32Array(count*12),nm=new V3,d=new V3,s=new V3,o=new V3,q=new V3,G=()=>(R()+R()+R()-1.5)*.32;
+ for(let c=0;c<count;c++){const z=R()*tot;let lo=0,hi=nT-1;while(lo<hi){const m=lo+hi>>1;cum[m]<z?lo=m+1:hi=m}
+  let a=R(),b=R();if(a+b>1){a=1-a;b=1-b}const w=[1-a-b,a,b],v=[I[lo*3],I[lo*3+1],I[lo*3+2]],mix=(B,S,k)=>B[v[0]*S+k]*w[0]+B[v[1]*S+k]*w[1]+B[v[2]*S+k]*w[2],best=v[w.indexOf(Math.max(...w))];
+  o.set(mix(P,3,0),mix(P,3,1),mix(P,3,2));nm.set(mix(N,4,0),mix(N,4,1),mix(N,4,2)).normalize();const L=mix(A,4,0)/255,leg=clamp((.56-o.y)/.1),hd=clamp((o.x-.60)/.05),tail=o.x<-.66&&o.y>.55,nk=clamp((o.x-.26)/.12)*(1-hd);
+  // which way it lies: back and down the flank, down the legs and tail, swept back on the neck and face
+  if(tail)d.set(-.05,-1,0);else{d.set(-1,-.42,0).lerp(q.set(-.12,-1,0),leg).lerp(q.set(-.65,-.75,0),nk).lerp(q.set(-1,.25,0),hd)}d.z+=Math.sign(o.z)*.12;d.x+=G();d.y+=G();d.z+=G();d.addScaledVector(nm,-d.dot(nm)).normalize();
+  const ln=(.014+.036*L)*(1-.45*hd)*(1-.3*leg)*(tail?1.7:1)*(.75+R()*.5),wd=ln*(.4+R()*.15)*wide,lift=ln*(tail?.06:.10)*(.6+R()*.7),k=R()*4|0;s.crossVectors(nm,d);
+  [[0,-.05],[.5,.7],[1,.95]].forEach(([t,up],row)=>{for(let e=0;e<2;e++){const j=c*6+row*2+e,sd=e?1:-1;q.copy(o).addScaledVector(d,ln*t).addScaledVector(nm,lift*up-.0015).addScaledVector(s,wd*.5*sd).toArray(p,j*3);
+   n[j*4]=nm.x*127;n[j*4+1]=nm.y*127;n[j*4+2]=nm.z*127;uv[j*2]=mix(U,2,0);uv[j*2+1]=mix(U,2,1);tv[j*2]=(k+.5+.49*sd)/4;tv[j*2+1]=t;for(let m=0;m<4;m++){xi[j*4+m]=si[best*4+m];xw[j*4+m]=sw[best*4+m];ax[j*4+m]=A[best*4+m]}}});
+  ix.set([0,3,1,0,2,3,2,5,3,2,4,5].map(e=>e+c*6),c*12)}
+ const g=new THREE.BufferGeometry(),B=(a,k,f)=>new THREE.BufferAttribute(a,k,f);g.setAttribute('position',B(p,3));g.setAttribute('normal',B(n,4,true));g.setAttribute('uv',B(uv,2));g.setAttribute('aT',B(tv,2));g.setAttribute('skinIndex',B(xi,4));g.setAttribute('skinWeight',B(xw,4,true));g.setAttribute('aAux',B(ax,4,true));g.setIndex(B(ix,1));g.boundingSphere=g0.boundingSphere;return mHair[kind]=g}
+
 function coat(o,shell=-1){
- const m=new THREE.MeshStandardMaterial({map:matBody,roughness:.86,envMapIntensity:.9});if(shell<0){m.bumpMap=matBody;m.bumpScale=1.6}
- W.atm(m,{key:shell<0?'coat2':'fur2',uniforms:{uW:{value:o.wounds},uTone:{value:o.tone},uSh:{value:shell},uNoise:{value:shellTex},uWet:{value:0}},
-  vh:'attribute vec4 aAux;varying vec4 vA;varying vec3 vM;uniform float uSh;',
-  v:'vA=aAux;vM=position;if(uSh>=0.){transformed+=normalize(normal.xyz)*uSh*.0125*aAux.x;transformed.x-=uSh*uSh*.006*aAux.x;transformed.y-=uSh*uSh*.004*aAux.x;}',
-  fh:'varying vec4 vA;varying vec3 vM;uniform vec4 uW[2];uniform vec3 uTone;uniform float uSh;uniform sampler2D uNoise;float gW=0.;',
+ const m=new THREE.MeshStandardMaterial({map:matBody,roughness:.86,envMapIntensity:.9});if(shell>=0){m.side=THREE.DoubleSide;m.alphaTest=.42;m.alphaToCoverage=true}else{m.bumpMap=matBody;m.bumpScale=1.6}
+ W.atm(m,{key:shell<0?'coat2':'hair1',uniforms:{uW:{value:o.wounds},uTone:{value:o.tone},uSh:{value:shell},uNoise:{value:shellTex},uTuft:{value:tuft||null},uWet:{value:0}},
+  vh:(shell<0?'':'attribute vec2 aT;varying vec2 vT;')+'attribute vec4 aAux;varying vec4 vA;varying vec3 vM;uniform float uSh;',
+  v:'vA=aAux;vM=position;'+(shell<0?'':'vT=aT;'),
+  fh:(shell<0?'':'#undef DOUBLE_SIDED\nvarying vec2 vT;uniform sampler2D uTuft;')+'varying vec4 vA;varying vec3 vM;uniform vec4 uW[2];uniform vec3 uTone;uniform float uSh;uniform sampler2D uNoise;float gW=0.;',
   f:`#include <map_fragment>
    diffuseColor.rgb*=mix(vec3(1.),uTone,step(vA.z,.1));
-   if(uSh>=0.){float n=texture2D(uNoise,vMapUv*7.).r;float len=.25+.75*texture2D(uNoise,vMapUv*2.3).g;if(vA.x<.12||n*len<uSh*.62+.10)discard;diffuseColor.rgb*=.80+.34*uSh;}
+   ${shell<0?'':'{vec4 h=texture2D(uTuft,vT);vec2 g=fwidth(vT)*vec2(512.,256.);diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(map,vMapUv,5.).rgb,.65);diffuseColor.a=min(1.,h.a*(1.+.12*max(0.,log2(max(g.x,g.y)))))*(1.-.35*vT.y);diffuseColor.rgb*=clamp(h.rgb/max(h.a,.05),.45,.74)*1.5;}'}
    for(int i=0;i<2;i++)if(uW[i].w>0.){vec3 q=vM-uW[i].xyz;q.y=q.y>0.?q.y*1.3:q.y*.45;float d=length(q)+.012*(texture2D(uNoise,vM.xy*1.7+vM.z).r-.5);gW=max(gW,1.-smoothstep(uW[i].w*.55,uW[i].w,d));}
    diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.10,.004,.003),gW*.9);`,
   fr:'roughnessFactor=mix(mix(roughnessFactor,.16,vA.y),.22,gW);',
@@ -55,19 +79,19 @@ export function score(s){
  const gross=credit+s.l.beam+s.r.beam+sum(s.l.t)+sum(s.r.t)+sum(c4(s.l))+sum(c4(s.r));let d=Math.abs(s.l.beam-s.r.beam);for(let i=0;i<n;i++)d+=Math.abs((s.l.t[i]||0)-(s.r.t[i]||0));for(let i=0;i<4;i++)d+=Math.abs(s.l.c[i]-s.r.c[i]);
  const ab=sum(s.ab.map(x=>x.len)),r=x=>Math.round(x*8)/8;const points=s.l.t.length+s.r.t.length+2+s.ab.length;
  return{gross:r(gross),diff:r(d),ab:r(ab),net:r(gross-d-ab),nt:r(gross-d+ab),points,credit:r(credit)}}
-const beamPath=(L,sp,sg)=>{const k=L*IN,h=sp*IN*.5-.02,pt=[[0,0,0],[-.13,.15,.24],[-.21,.31,.62],[-.10,.46,.93],[.12,.53,1.0],[.34,.55,.86],[.48,.58,.60]].map(([x,y,z],i)=>new V3(x*k*1.02,y*k*1.02,sg*(i?.012+z*h:0)));let c=new THREE.CatmullRomCurve3(pt,false,'centripetal');const f=k/c.getLength();pt.forEach(p=>{p.x*=f;p.y*=f});c=new THREE.CatmullRomCurve3(pt,false,'centripetal');return c};
+const beamPath=(L,sp,sg)=>{const k=L*IN,h=sp*IN*.5-.02,pt=[[0,0,0],[-.08,.09,.20],[-.11,.22,.50],[-.02,.34,.84],[.16,.43,1.0],[.36,.52,.92],[.54,.64,.68]].map(([x,y,z],i)=>new V3(x*k*1.02,y*k*1.02,sg*(i?.012+z*h:0)));let c=new THREE.CatmullRomCurve3(pt,false,'centripetal');const f=k/c.getLength();pt.forEach(p=>{p.x*=f;p.y*=f});c=new THREE.CatmullRomCurve3(pt,false,'centripetal');return c};
 function tube(curve,rad,segs,rn,out,tone,seed){const fr=curve.computeFrenetFrames(segs),b=out.p.length/3,R=rnd(seed),ph=R()*6;
  for(let i=0;i<=segs;i++){const t=i/segs,c=curve.getPointAt(t),r0=rad(t);for(let j=0;j<rn;j++){const a=j/rn*6.28318,gro=1+.07*Math.sin(a*5+ph+t*3)*(1-t)+.05*(R()-.5),r=r0*gro,n=fr.normals[i].clone().multiplyScalar(Math.cos(a)).addScaledVector(fr.binormals[i],Math.sin(a));out.p.push(c.x+n.x*r,c.y+n.y*r,c.z+n.z*r);out.n.push(n.x,n.y,n.z);
-   const v=clamp(tone(t))*(.86+.28*R()),d=[.125,.082,.052],e=[.66,.585,.47];out.c.push(...d.map((x,q)=>lerp(x,e[q],v)))}}
+   const v=clamp(tone(t))*(.86+.28*R()),d=[.16,.075,.032],e=[.76,.62,.45];out.c.push(...d.map((x,q)=>lerp(x,e[q],v)))}}
  for(let i=0;i<segs;i++)for(let j=0;j<rn;j++){const a=b+i*rn+j,k=b+i*rn+(j+1)%rn;out.i.push(a,k,a+rn,k,k+rn,a+rn)}}
 let mAnt;
 export function antlerMesh(s){
  const o={p:[],n:[],c:[],i:[]};let sd=3;
- for(const[side,sg]of[['l',-1],['r',1]]){const A=s[side],c=beamPath(A.beam,s.spread,sg),r1=A.c[0]*IN/6.283*1.15,r4=A.c[3]*IN/6.283*1.15;
-  tube(c,t=>t<.03?r1*(1.5-t*14):lerp(r1,r4,ss(0,.6,t))*(1-ss(.60,1.02,t)*.86),44,10,o,t=>.10+.75*t*t+.2*t,sd++);
-  const n=A.t.length,at=[.085,...[.36,.54,.69,.81,.90].slice(0,n-1)];
+ for(const[side,sg]of[['l',-1],['r',1]]){const A=s[side],c=beamPath(A.beam,s.spread,sg),r1=A.c[0]*IN/6.283,r4=A.c[3]*IN/6.283;
+  tube(c,t=>t<.03?r1*(1.5-t*14):lerp(r1,r4*.86,ss(0,.5,t))*(1-ss(.45,1.02,t)*.88),44,10,o,t=>.10+.75*t*t+.2*t,sd++);
+  const n=A.t.length,at=[.085,...[.32,.52,.69,.82,.91].slice(0,n-1)];
   A.t.forEach((len,i)=>{const t=at[i],b=c.getPointAt(t),L=len*IN,d=i?new V3(.10+.06*i,1,sg*(.10-.10*i)):new V3(.42,1,-sg*.10);d.normalize();const q=c.getTangentAt(t),e=b.clone().addScaledVector(d,L*.98),m=b.clone().addScaledVector(d,L*.45).add(new V3(i?-.10*L:.07*L,0,sg*.05*L));
-   const tr=Math.min(lerp(r1,r4,t)*.72,.006+L*.05);tube(new THREE.CatmullRomCurve3([b,m,e]),u=>tr*(1.12-ss(.05,1,u)*1.0)*(u>.97?.4:1),12,8,o,u=>.18+.95*u+.1*t,sd++)});
+   const tr=Math.min(lerp(r1,r4,t)*.66,.005+L*.045);tube(new THREE.CatmullRomCurve3([b,m,e]),u=>tr*(1.06-u*.92+.38*(1-ss(0,.13,u)))*(u>.97?.4:1),12,8,o,u=>.18+.95*u+.1*t,sd++)});
   for(const a of s.ab)if(a.side===side){const b=c.getPointAt(a.at),L=a.len*IN,d=new V3(-.2,a.dir,sg*.55).normalize();tube(new THREE.CatmullRomCurve3([b,b.clone().addScaledVector(d,L*.5),b.clone().addScaledVector(d,L).add(new V3(.12*L,.1*L,0))]),u=>.0075*(1.1-u*.95),8,7,o,u=>.2+.8*u,sd++)}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.setIndex(o.i);g.computeVertexNormals();
  mAnt??=W.atm(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.52}),{key:'ant',vh:'varying vec3 vM;',v:'vM=position;',fh:'varying vec3 vM;',f:'#include <map_fragment>\n float sg=sin(vM.x*900.+sin(vM.y*300.)*2.)*sin(vM.z*760.+vM.y*210.);diffuseColor.rgb*=.90+.16*sg;'});
@@ -75,12 +99,12 @@ export function antlerMesh(s){
 
 // ---------- anatomy in rest-pose model space: organ, bone, centre, radii (ellipsoid) or segment + radius
 export const ORG=[
- ['heart','chest',[.185,.635,0],[.075,.062,.05]],['lungL','chest',[.10,.745,-.055],[.175,.115,.07]],['lungR','chest',[.10,.745,.055],[.175,.115,.07]],['liver','spine',[-.09,.72,0],[.055,.11,.105]],['paunch','spine',[-.28,.72,0],[.16,.14,.14]],
+ ['heart','chest',[.185,.65,0],[.075,.062,.05]],['lungL','chest',[.10,.755,-.046],[.175,.115,.058]],['lungR','chest',[.10,.755,.046],[.175,.115,.058]],['liver','spine',[-.09,.72,0],[.055,.11,.088]],['paunch','spine',[-.28,.72,0],[.16,.13,.110]],
  ['spine','spine',[-.50,.915,0],[.24,.905,0],.026],['neckbone','neck1',[.26,.885,0],[.46,.975,0],.028],['neckbone','neck2',[.46,.975,0],[.60,1.10,0],.026],['brain','head',[.645,1.145,0],[.05,.038,.036]],
  ['shoulder','fAL',[.31,.79,-.10],[.20,.60,-.10],.035],['shoulder','fAR',[.31,.79,.10],[.20,.60,.10],.035],['leg','fBL',[.2,.6,-.09],[.24,.33,-.09],.03],['leg','fBR',[.2,.6,.09],[.24,.33,.09],.03],['leg','fCL',[.24,.33,-.09],[.26,.05,-.09],.02],['leg','fCR',[.24,.33,.09],[.26,.05,.09],.02],
  ['leg','rBL',[-.43,.6,-.1],[-.64,.4,-.09],.045],['leg','rBR',[-.43,.6,.1],[-.64,.4,.09],.045],['leg','rCL',[-.64,.4,-.09],[-.65,.07,-.08],.022],['leg','rCR',[-.64,.4,.09],[-.65,.07,.08],.022],
- ['ham','hips',[-.52,.76,0],[.17,.20,.17]],['jaw','head',[.60,1.09,0],[.84,1.03,0],.05],['neck','neck1',[.27,.80,0],[.46,.88,0],.095],['neck','neck2',[.46,.88,0],[.60,1.02,0],.075],
- ['body','chest',[.10,.76,0],[.27,.235,.175]],['body','spine',[-.22,.76,0],[.30,.215,.175]]];
+ ['ham','hips',[-.52,.76,0],[.17,.20,.155]],['jaw','head',[.60,1.09,0],[.84,1.03,0],.05],['neck','neck1',[.27,.80,0],[.46,.88,0],.095],['neck','neck2',[.46,.88,0],[.60,1.02,0],.09],
+ ['body','chest',[.10,.775,0],[.27,.225,.150]],['body','spine',[-.22,.785,0],[.30,.195,.150]]];
 
 export class Deer{
  constructor(rec){ // rec: {sex, age, weight, seed, gene, ant, legend}
@@ -92,15 +116,16 @@ export class Deer{
   this.B={};const bones=rig.names.map((n,i)=>{const b=new THREE.Bone();b.name=n;b.rotation.order='YZX';const h=rig.heads[i],p=rig.par[i];b.position.fromArray(p<0?h:h.map((v,k)=>v-rig.heads[p][k]));b.r0=b.position.clone();this.B[n]=b;return b});
   rig.par.forEach((p,i)=>p<0?this.body.add(bones[i]):bones[p].add(bones[i]));this.body.updateMatrixWorld(true);
   const inv=rig.heads.map(h=>new THREE.Matrix4().makeTranslation(-h[0],-h[1],-h[2]));this.skel=new THREE.Skeleton(bones,inv);this.inv={};rig.names.forEach((n,i)=>this.inv[n]=inv[i]);
-  this.geo=geometry(this.kind);const mk=s=>{const m=new THREE.SkinnedMesh(this.geo,coat(this,s));m.bind(this.skel,new THREE.Matrix4());m.frustumCulled=false;this.body.add(m);return m};
-  this.mesh=mk(-1);this.mesh.castShadow=this.mesh.receiveShadow=true;this.mk=mk;this.shells=null;
-  if(rec.ant){const a=this.ant=antlerMesh(rec.ant);a.position.set(.648-.62,1.190-1.09,0);a.scale.setScalar(1/this.scale);const s=new THREE.Group();s.add(a);for(const c of[a])c.castShadow=true;
+  const hs=buck?1.16:1.08;this.B.head.scale.setScalar(hs);this.geo=geometry(this.kind);const mk=s=>{const m=new THREE.SkinnedMesh(this.geo,coat(this,s));m.bind(this.skel,new THREE.Matrix4());m.frustumCulled=false;this.body.add(m);return m};
+  this.mesh=mk(-1);this.mesh.castShadow=this.mesh.receiveShadow=true;
+  if(rec.ant){const a=this.ant=antlerMesh(rec.ant);a.position.set(.648-.62,1.190-1.09,0);a.scale.setScalar(1/this.scale/hs);const s=new THREE.Group();s.add(a);for(const c of[a])c.castShadow=true;
    // seat each side on its own pedicle
-   const p=a.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+Math.sign(p.getZ(i)||1)*.036*this.scale*(1-ss(0,.25,p.getY(i))*.6));this.B.head.add(s)}
+   const p=a.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+Math.sign(p.getZ(i)||1)*.036*this.scale*hs*(1-ss(0,.25,p.getY(i))*.6));this.B.head.add(s)}
   Object.assign(this,{x:0,z:0,y:0,h:0,v:0,ph:R()*6,t:R()*50,graze:0,browse:0,alert:0,lookY:0,lookP:0,flag:0,dead:0,side:1,limp:0,hunch:0,bed:0,earT:0,ear:[0,0],w:[0,0,0],R,pitch:0,roll:0,lift:0,kick:0,rub:0});
  }
- dispose(){this.root.removeFromParent();this.mesh.material.dispose();this.shells?.forEach(s=>s.material.dispose());this.ant?.geometry.dispose();this.skel.dispose()}
- fur(n){if(!n){this.shells?.forEach(s=>s.visible=false);return}if(!this.shells){this.shells=[];for(let i=0;i<n;i++){const s=this.mk((i+1)/n);s.receiveShadow=true;this.shells.push(s)}}this.shells.forEach(s=>s.visible=true)}
+ dispose(){this.root.removeFromParent();this.mesh.material.dispose();this.hair?.material.dispose();this.ant?.geometry.dispose();this.skel.dispose()}
+ fur(n){if(!n){if(this.hair)this.hair.visible=false;return}
+  if(!this.hair){const g=hair(this.kind,n),m=this.hair=new THREE.SkinnedMesh(g,coat(this,1));m.bind(this.skel,new THREE.Matrix4());m.frustumCulled=false;m.receiveShadow=true;this.body.add(m)}this.hair.visible=true}
  pos(b,o=[0,0,0]){return new V3(...o).applyMatrix4(this.B[b].matrixWorld)}
  at(model,bone){return new V3(...model).applyMatrix4(this.inv[bone]).applyMatrix4(this.B[bone].matrixWorld)}
  get vital(){return this.at([.12,.70,0],'chest')}
@@ -119,24 +144,29 @@ export class Deer{
   const B=this.B,t=this.t+=dt,v=this.v/this.scale;
   // gait weights
   const wt=[1-ss(1.9,2.7,v),ss(1.9,2.7,v)*(1-ss(4.6,6,v)),ss(4.6,6,v)],mv=ss(.02,.35,v);for(let i=0;i<3;i++)this.w[i]+=(wt[i]-this.w[i])*Math.min(1,dt*7);const[ww,tw,bw]=this.w,sm=ww+tw+bw||1;
-  const G=[[.36+.22*clamp(v/1.4),.66],[.62,.46],[.95,.24]],L=(G[0][0]*ww+G[1][0]*tw+G[2][0]*bw)/sm,du=(G[0][1]*ww+G[1][1]*tw+G[2][1]*bw)/sm;
+  const G=[[.36+.22*clamp(v/1.4),.64],[.54,.42],[.74,.21]],L=(G[0][0]*ww+G[1][0]*tw+G[2][0]*bw)/sm,du=(G[0][1]*ww+G[1][1]*tw+G[2][1]*bw)/sm;
   const T=L/(du*Math.max(v,.05));if(v>.03)this.ph+=dt/T;const ph=this.ph,fr=x=>x-Math.floor(x);
-  const off={FL:[.0,.0,.52],FR:[.5,.5,.60],RL:[.75,.5,.03],RR:[.25,0,.0]},pick=bw>.5?2:tw>.5?1:0;this.stand??={FL:.07-this.R()*.03,FR:-.06+this.R()*.03,RL:-.10+this.R()*.05,RR:.10-this.R()*.04};this.off??={FL:0,FR:.5,RL:.75,RR:.25};for(const k in off){let d=off[k][pick]-this.off[k];d-=Math.round(d);this.off[k]+=d*Math.min(1,dt*6)}
+  const off={FL:[.0,.0,.56],FR:[.5,.5,.46],RL:[.75,.5,.0],RR:[.25,0,.92]},pick=bw>.5?2:tw>.5?1:0;this.stand??={FL:.07-this.R()*.03,FR:-.06+this.R()*.03,RL:-.10+this.R()*.05,RR:.10-this.R()*.04};this.off??={FL:0,FR:.5,RL:.75,RR:.25};for(const k in off){let d=off[k][pick]-this.off[k];d-=Math.round(d);this.off[k]+=d*Math.min(1,dt*6)}
   const D=this.dead,bed=this.bed,al=1-D,air=bw/sm*mv,bph=fr(ph);
   // body heave
-  let y=0,pit=0;const arc=Math.sin((bph-.08)*6.2832);y+=air*(.10+.16*arc);pit+=air*.20*Math.sin((bph-.33)*6.2832);
-  y+=mv*(1-air)*(Math.abs(Math.sin(ph*6.2832))*.012-.018);y-=.045*this.graze+.02*this.hunch+bed*.50;pit-=.075*this.graze;pit+=this.hunch*-.06;
+  // timing follows Muybridge's 1887 plates of a running Virginia deer: hind pair, long reach, fore pair with the rump high, then gathered in the air
+  let y=0,pit=0;const cy_=(k,o)=>Math.cos((bph-o)*6.2832*k),trot=tw/sm*mv;y+=air*(.022+.012*cy_(1,.34)+.030*cy_(2,.36));pit+=air*(.13*cy_(1,.18)-.045);y-=air*pit*.42;
+  y+=mv*(1-air-trot)*(Math.abs(Math.sin(ph*6.2832))*.012-.020)-trot*(.022*Math.cos((ph-.21)*12.566)+.020);y-=.045*this.graze+.02*this.hunch+bed*.50;pit-=.075*this.graze;pit+=this.hunch*-.06;
   y-=.16*Math.sin(clamp(D*1.6)*3.14)*(D<.62?1:0);pit-=.35*Math.sin(clamp(D*1.5)*3.14);
   const kick=this.kick>0?(this.kick-=dt,Math.sin(clamp(this.kick/.45)*3.14)):0;pit-=kick*.28;y+=kick*.05;
   const br=Math.sin(t*(1.4+v))*.0035;
   const H=B.hips;H.position.set(-.5,.88+y,0);H.rotation.z=pit;
-  const flex=air*.30*Math.sin((bph+.05)*6.2832)+this.hunch*.16;B.spine.rotation.z=-flex*.5;B.chest.rotation.z=-flex*.5+br;B.spine.scale.set(1,1+br*2,1+br*3);
+  const flex=air*.20*cy_(1,.88)+this.hunch*.16;B.spine.rotation.z=-flex*.5;B.chest.rotation.z=-flex*.5+br;B.spine.scale.set(1,1+br*2,1+br*3);
   // chest frame, for the forelegs
   const a1=pit,a2=a1+B.spine.rotation.z,cp=a2+B.chest.rotation.z,hx=-.5+.25*Math.cos(a1),hy=.88+y+.25*Math.sin(a1),cx=hx+.25*Math.cos(a2)+.02*Math.sin(a2),cy=hy+.25*Math.sin(a2)-.02*Math.cos(a2);
   // legs
   for(const[k,f,s]of[['FL',1,'L'],['FR',1,'R'],['RL',0,'L'],['RR',0,'R']]){
-   const p=fr(ph+this.off[k]),nx=f?.26:-.65,ny=f?.08:.07;let fx,fy=0,curl=0;const S=L*mv*(this.limp===k?.45:1);
-   if(p<du)fx=S*(.5-p/du);else{const q=(p-du)/(1-du),e=q*q*(3-2*q);fx=S*(e-.5);const lift=(f?.13:.11)*(1+air*1.3)*mv;fy=Math.sin(q*3.14)*lift+(this.limp===k?.06:0);curl=Math.sin(Math.min(1,q*1.25)*3.14)*mv*.75}
+   const p=fr(ph+this.off[k]),nx=f?.26:-.65,ny=f?.08:.07;let fx,fy=0,curl=0;const kf=f?1+.25*air:1,dk=du*kf,S=L*mv*kf*(this.limp===k?.45:1); // forelegs carry the landing longer
+   
+   if(p<dk)fx=S*(.5-p/dk);else{const q=(p-dk)/(1-dk);
+     // running legs fold late or trail long: a hind foot flies up behind before it swings through, a forefoot tucks, then reaches
+     const qe=lerp(q,f?q**1.15:q**1.45,air),e=qe*qe*(3-2*qe);fx=S*(e-.5)+(f?.07*air*Math.sin(clamp((q-.5)*2)*3.14):0);const lift=(f?lerp(.13,.17,trot):lerp(.10,.12,trot))*(1-air)*mv+air*mv*(f?.27:.25);fy=Math.sin(Math.pow(q,lerp(1,f?.8:.62,air))*3.14)*lift+(this.limp===k?.06:0);curl=Math.sin(Math.min(1,q*1.25)*3.14)*mv*lerp(.75,1,Math.max(trot,air))}
+     fx+=air*(f?.03:.13);const lt=ss(.62,1,p/dk)*(p<dk?1:0);fy+=lt*(.022+.035*air+.015*trot)*mv;curl-=lt*.28*mv;
    let tx=nx+fx+this.stand[k]*(1-mv)*(1-bed)*al+(f?this.graze*.05*(k==='FL'?1.6:-1):0),ty=ny+fy+(D>0?0:0);
    if(kick&&!f){tx-=kick*.42;ty+=kick*.34;curl=kick*.7}
    if(this.stomp>0&&k==='FL'){const q=Math.sin(clamp(this.stomp/.5)*3.14);ty+=q*.16;curl=q*.6;tx+=q*.05}
@@ -146,8 +176,8 @@ export class Deer{
    const A=B[(f?'fA':'rA')+s];A.rotation.x=D>.3?(s==='L'?1:-1)*-.10*ss(.4,1,D)*(this.side>0?1:1):0}
   // neck and head: absolute angles from the rest carriage
   const gz=this.graze,bz=this.browse,wa=1-ss(.5,1,this.alert),bob=ww/sm*mv*Math.sin(ph*12.566)*.035;
-  let n1=lerp(-.20*mv*wa*ww,.26,this.alert),n2=lerp(-.22*mv*wa*ww,.20,this.alert),hd=lerp(.18*mv*wa*ww,-.40,this.alert)+this.lookP;
-  n1+=bob;hd-=bob*.8;n1+=(tw*.10+bw*.05)/sm;const nib=gz*Math.sin(t*3.1)*.04;
+  let n1=lerp(.12-.20*mv*wa*ww,.38,this.alert),n2=lerp(.07-.22*mv*wa*ww,.25,this.alert),hd=lerp(-.18+.18*mv*wa*ww,-.57,this.alert)+this.lookP;
+  n1+=bob;hd-=bob*.8;n1=lerp(n1+tw*.06/sm,.16,air);n2=lerp(n2,.10,air);hd=lerp(hd,-.20,air);const nib=gz*Math.sin(t*3.1)*.04;
   n1=lerp(n1,-1.10,gz);n2=lerp(n2,-.38,gz);hd=lerp(hd,.42+nib,gz);n1=lerp(n1,-.52,bz);n2=lerp(n2,-.30,bz);hd=lerp(hd,.30,bz);
   if(this.lip){n1=lerp(n1,.12,this.lip);n2=lerp(n2,.10,this.lip);hd=lerp(hd,.55,this.lip)}
   if(bed){n1=lerp(n1,.10,bed);n2=lerp(n2,.24,bed);hd=lerp(hd,-.30,bed)}
@@ -156,7 +186,8 @@ export class Deer{
   // ears swivel on their own, tail flicks or flags
   if((this.earT-=dt)<0){this.earT=.5+this.R()*2.6;this.earG=[(this.R()-.4)*.9*(1-this.alert),(this.R()-.4)*.9*(1-this.alert)]}
   for(const[i,s,g]of[[0,'L',1],[1,'R',-1]]){this.ear[i]+=((this.earG?.[i]||0)-this.ear[i])*Math.min(1,dt*9);B['ear'+s].rotation.set(g*D*.3,g*(this.ear[i]+this.pin*.9||0),-(this.pin||0)*.5)}
-  const fl=this.flag,wag=fl*Math.sin(t*13)*.35+(1-fl)*(Math.sin(t*.9)>.93?Math.sin(t*22)*.35:0)*al;B.tail1.rotation.set(0,wag,-2.35*fl);B.tail2.rotation.set(0,wag*.7,-.35*fl);
+  const fl=this.flag,wag=fl*Math.sin(t*13)*.35+(1-fl)*(Math.sin(t*.9)>.93?Math.sin(t*22)*.35:0)*al;B.tail1.rotation.set(0,wag,-2.35*fl);B.tail2.rotation.set(0,wag*.7,-.35*fl);B.tail1.scale.set(1,1+.25*fl,1+1.1*fl);B.tail2.scale.set(1,1+.1*fl,1+.5*fl); // a raised flag fans out wide and white
+  
   // whole animal
   const r=this.root;r.position.set(this.x,this.y,this.z);r.rotation.set(0,Math.PI/2-this.h,0);const fallen=ss(.25,.92,D);
   this.body.rotation.set(fallen*1.50*this.side+this.roll,0,this.pitch*(1-fallen*.5),'ZXY');this.body.position.set(0,fallen*.165*this.scale,fallen*.45*this.side*-1*0);this.root.updateMatrixWorld(true)}

@@ -7,7 +7,7 @@ import {Sound} from './audio.js';
 import {YD,FPS,GUNS,LOADS,SCOPES,UPGRADES,GEAR,STANDS,WX,DATES,HUNTS,phaseOf,compass,RECORDS,step,SIGHT,zeroAngle,solve,eighths} from './data.js';
 const $=i=>document.getElementById(i),V3=THREE.Vector3,clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,R2D=57.29578,MOA=1/3437.75,wrap=a=>Math.atan2(Math.sin(a),Math.cos(a)),usd=n=>'$'+Math.round(n).toLocaleString('en-US');
 const phone=matchMedia('(pointer:coarse)').matches||innerWidth<800;
-const Q=phone?{shadow:1024,aniso:4,rings:90,segs:176,litter:2400,grass:3400,far:360,grassFar:150,taps:12,msaa:4,dpr:1.35,shells:6}:{shadow:2048,aniso:8,rings:130,segs:260,litter:5000,grass:8000,far:600,grassFar:200,taps:20,msaa:4,dpr:1.5,shells:9};
+const Q=phone?{shadow:1024,aniso:4,rings:90,segs:176,litter:2400,grass:3400,far:360,grassFar:150,taps:12,msaa:4,dpr:1.35,hair:12000}:{shadow:2048,aniso:8,rings:130,segs:260,litter:5000,grass:8000,far:600,grassFar:200,taps:20,msaa:4,dpr:1.5,hair:26000};
 const W=new World($('gl'),Q),S=new Sound(),ov=$('ov'),X=ov.getContext('2d');
 
 // ---------- save
@@ -103,7 +103,7 @@ function recover(d){
  if(r.good===3&&r.shots===1){lines.push(['One clean shot',pay*.2]);}if(r.dist>200)lines.push([`${Math.round(r.dist)}-yard shot`,Math.min(300,pay*.15)]);if(g.bonus)lines.push(['Muzzleloader',pay*(g.bonus-1)]);if(!legal)lines.length=0,lines.push(['Over your limit. Warden’s fine',-150]);const sum=lines.reduce((a,l)=>a+l[1],0);sv.money=Math.max(0,sv.money+sum);
  if(buck){if(leg){sv.herd.legendAlive=false}else sv.herd.bucks=sv.herd.bucks.filter(b=>b.id!==rec.id)}
  // hero picture
- const cx=d.x,cz=d.z;mode='card';d.dispose();for(const o of H.deer)o.root.visible=false;const hero=new Deer(rec);Object.assign(hero,{x:cx,z:cz,y:height(cx,cz),h:0,bed:1,lookY:0,dead:0});hero.wounds[0].set(0,0,0,0);const sy=W.sunYaw;hero.h=sy+2.25;for(let i=0;i<3;i++)hero.pose(.02);W.scene.add(hero.root);hero.fur(Q.shells);
+ const cx=d.x,cz=d.z;mode='card';d.dispose();for(const o of H.deer)o.root.visible=false;const hero=new Deer(rec);Object.assign(hero,{x:cx,z:cz,y:height(cx,cz),h:0,bed:1,lookY:0,dead:0});hero.wounds[0].set(0,0,0,0);const sy=W.sunYaw;hero.h=sy+2.25;for(let i=0;i<3;i++)hero.pose(.02);W.scene.add(hero.root);hero.fur(Q.hair);
  W.setFocus(cx,cz+.01,(hero.h+Math.PI+.75)*R2D,60,()=>true&&false);const va=hero.h+.62,vd=3.3*hero.scale,px=cx+Math.sin(va)*vd,pz=cz-Math.cos(va)*vd;W.setFocus(px,pz,(va+Math.PI)*R2D,60,(t,dd)=>dd<16);cam.position.set(px,Math.max(height(px,pz),height(cx,cz))+(buck?.95:.75)*hero.scale,pz);cam.fov=innerWidth<innerHeight?54:38;cam.updateProjectionMatrix();rifle.visible=false;mir.visible=false;
  const c=hero.at([.18,buck?1.10:.98,0],'chest');cam.lookAt(c);W.shadowAt.set(1e9,0,0);W.shadowFocus(new V3(cx,height(cx,cz),cz),5);W.mFinal.uniforms.scope.value=0;W.mFinal.uniforms.coc.value=1.8;W.mFinal.uniforms.focus.value=vd;const hf=cam.fov;cam.fov=buck?33:31;const img=W.snap(640,400);cam.fov=hf;cam.updateProjectionMatrix();const small=(()=>{const i=new Image();i.src=img;return img})();
  const recS=buck&&sc.net>RECORDS.typical,recW=rec.weight>RECORDS.weight,T={n:rec.name||(rec.age<1?'Young deer':'Doe'),sex:rec.sex,age:rec.age,w:rec.weight,net:sc?.net||0,gross:sc?.gross||0,pts:sc?.points||0,sp:sc?.credit||0,gun:g.name,cal:g.cal,dist:Math.round(r.dist),where:stand.name,date:DATES[sv.hunt],season:sv.season,leg,rank:sc?sc.net:rec.weight/100,shot:r.label};
@@ -156,7 +156,7 @@ $('camp').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 // ---------- title scene: a good buck in the frost
 function clearTitle(){titleDeer.forEach(d=>d.dispose());titleDeer=[]}
 function title(quiet){clearTitle();const s=STANDS[0];W.setFocus(-12,-34,0,80);W.setWeather('clear',62/R2D);W.setTime(.42,true);const cx=-12,cz=-34;cam.position.set(cx,height(cx,cz)+1.25,cz);const mk=(r,x,z,h,o)=>{const d=new Deer(r);Object.assign(d,{x,z,h,y:height(x,z),...o});W.scene.add(d.root);d.pose(.01);titleDeer.push(d);return d};
- const b=mk(buckRecord({id:0,seed:77,age:6,gene:1.05}),cx+2.3,cz-7.6,4.35,{alert:.7});b.fur(Q.shells);b.lookY=.35;mk({sex:'doe',age:3,weight:140,seed:4},cx-5.5,cz-14,1.9,{graze:1});mk({sex:'doe',age:2,weight:122,seed:9},cx+9,cz-19,4.2,{graze:1});
+ const b=mk(buckRecord({id:0,seed:77,age:6,gene:1.05}),cx+2.3,cz-7.6,4.35,{alert:.7});b.fur(Q.hair);b.lookY=.35;mk({sex:'doe',age:3,weight:140,seed:4},cx-5.5,cz-14,1.9,{graze:1});mk({sex:'doe',age:2,weight:122,seed:9},cx+9,cz-19,4.2,{graze:1});
  yaw=home=0;pitch=0;cam.rotation.set(.045,innerWidth<innerHeight?-.20:.02,0);cam.fov=innerWidth<innerHeight?50:34;cam.updateProjectionMatrix();rifle.visible=false;W.shadowAt.set(1e9,0,0);W.shadowFocus(new V3(cx,height(cx,cz),cz-11),13);W.mFinal.uniforms.scope.value=0;W.mFinal.uniforms.coc.value=1.5;W.mFinal.uniforms.focus.value=8}
 
 // ---------- input
@@ -205,7 +205,7 @@ function hunt(dt){
  const F=W.mFinal.uniforms;if((H.ft=(H.ft||0)-dt)<0){H.ft=.12;H.aim=aimAt()}focusD+=(H.aim.d-focusD)*Math.min(1,dt*5);const sc=sv.scope!=='iron';F.scope.value=sc&&sk>.85?1:0;F.focus.value=focusD;F.coc.value=sk>.5?(sc?zoom*1.3:2):0;F.sway.value.set(sway.x*9+kickY*3,-sway.y*9-rec*2);F.flash.value=flash;W.u.uFog.value.multiplyScalar(sk>.85?.6:1);W.expoK=sk>.85?.9+.25*(scopeOf().light-1):1;
  // shadows follow the eye, tight on the deer through the scope
  const dir=ray(),sd=sk>.5?focusD:Math.min(40,stand.far[0]*.8),r=sk>.5?clamp(focusD*.06*(6/zoom)+4,6,22):Q.shadow>1500?62:46;const sp=new V3(cam.position.x+dir.x*sd,0,cam.position.z+dir.z*sd);sp.y=height(sp.x,sp.z);W.shadowFocus(sp,r);if(live.length&&frame%(sk>.5?2:4)===0)W.r.shadowMap.needsUpdate=true;
- for(const d of live){const px=innerHeight/(2*Math.tan(cam.fov/2/R2D)*d.vital.distanceTo(cam.position));d.fur(px>150&&!Q.lite?Q.shells:0)}
+ for(const d of live){const px=innerHeight/(2*Math.tan(cam.fov/2/R2D)*d.vital.distanceTo(cam.position));d.fur(px>150&&!Q.lite?Q.hair:0)}
  // notes
  if(after){after.say-=dt;if(after.say<0&&after.msg){say(after.msg,4.5);after.msg=null}}
  const tr=trackable();$('trackb').style.display=tr&&!bul?'block':'none';if(tr)$('trackb').textContent=tr.dead?'Go find it':'Take up the trail';
