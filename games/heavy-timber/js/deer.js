@@ -86,14 +86,14 @@ function tube(curve,rad,segs,rn,out,tone,seed){const fr=curve.computeFrenetFrame
  for(let i=0;i<segs;i++)for(let j=0;j<rn;j++){const a=b+i*rn+j,k=b+i*rn+(j+1)%rn;out.i.push(a,k,a+rn,k,k+rn,a+rn)}}
 let mAnt;
 export function antlerMesh(s){
- const o={p:[],n:[],c:[],i:[]};let sd=3;
+ const o={p:[],n:[],c:[],i:[]};let sd=3,split=0;
  for(const[side,sg]of[['l',-1],['r',1]]){const A=s[side],c=beamPath(A.beam,s.spread,sg),r1=A.c[0]*IN/6.283,r4=A.c[3]*IN/6.283;
   tube(c,t=>t<.03?r1*(1.5-t*14):lerp(r1,r4*.86,ss(0,.5,t))*(1-ss(.45,1.02,t)*.88),44,10,o,t=>.10+.75*t*t+.2*t,sd++);
   const n=A.t.length,at=[.085,...[.32,.52,.69,.82,.91].slice(0,n-1)];
   A.t.forEach((len,i)=>{const t=at[i],b=c.getPointAt(t),L=len*IN,d=i?new V3(.10+.06*i,1,sg*(.10-.10*i)):new V3(.42,1,-sg*.10);d.normalize();const q=c.getTangentAt(t),e=b.clone().addScaledVector(d,L*.98),m=b.clone().addScaledVector(d,L*.45).add(new V3(i?-.10*L:.07*L,0,sg*.05*L));
    const tr=Math.min(lerp(r1,r4,t)*.66,.005+L*.045);tube(new THREE.CatmullRomCurve3([b,m,e]),u=>tr*(1.06-u*.92+.38*(1-ss(0,.13,u)))*(u>.97?.4:1),12,8,o,u=>.18+.95*u+.1*t,sd++)});
-  for(const a of s.ab)if(a.side===side){const b=c.getPointAt(a.at),L=a.len*IN,d=new V3(-.2,a.dir,sg*.55).normalize();tube(new THREE.CatmullRomCurve3([b,b.clone().addScaledVector(d,L*.5),b.clone().addScaledVector(d,L).add(new V3(.12*L,.1*L,0))]),u=>.0075*(1.1-u*.95),8,7,o,u=>.2+.8*u,sd++)}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.setIndex(o.i);g.computeVertexNormals();
+  for(const a of s.ab)if(a.side===side){const b=c.getPointAt(a.at),L=a.len*IN,d=new V3(-.2,a.dir,sg*.55).normalize();tube(new THREE.CatmullRomCurve3([b,b.clone().addScaledVector(d,L*.5),b.clone().addScaledVector(d,L).add(new V3(.12*L,.1*L,0))]),u=>.0075*(1.1-u*.95),8,7,o,u=>.2+.8*u,sd++)}if(sg<0)split=o.p.length/3}
+ const g=new THREE.BufferGeometry();g.userData.split=split;g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(o.n,3));g.setAttribute('color',new THREE.Float32BufferAttribute(o.c,3));g.setIndex(o.i);g.computeVertexNormals();
  mAnt??=W.atm(new THREE.MeshStandardMaterial({vertexColors:true,roughness:.52}),{key:'ant',vh:'varying vec3 vM;',v:'vM=position;',fh:'varying vec3 vM;',f:'#include <map_fragment>\n float sg=sin(vM.x*900.+sin(vM.y*300.)*2.)*sin(vM.z*760.+vM.y*210.);diffuseColor.rgb*=.90+.16*sg;'});
  return new THREE.Mesh(g,mAnt)}
 
@@ -119,8 +119,8 @@ export class Deer{
   const hs=buck?1.16:1.08;this.B.head.scale.setScalar(hs);this.geo=geometry(this.kind);const mk=s=>{const m=new THREE.SkinnedMesh(this.geo,coat(this,s));m.bind(this.skel,new THREE.Matrix4());m.frustumCulled=false;this.body.add(m);return m};
   this.mesh=mk(-1);this.mesh.castShadow=this.mesh.receiveShadow=true;
   if(rec.ant){const a=this.ant=antlerMesh(rec.ant);a.position.set(.648-.62,1.190-1.09,0);a.scale.setScalar(1/this.scale/hs);const s=new THREE.Group();s.add(a);for(const c of[a])c.castShadow=true;
-   // seat each side on its own pedicle
-   const p=a.geometry.attributes.position;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+Math.sign(p.getZ(i)||1)*.036*this.scale*hs*(1-ss(0,.25,p.getY(i))*.6));this.B.head.add(s)}
+   // seat each side on its own pedicle; the side comes from the vertex order, as the thick base reaches over the middle
+   const p=a.geometry.attributes.position,sp=a.geometry.userData.split;for(let i=0;i<p.count;i++)p.setZ(i,p.getZ(i)+(i<sp?-1:1)*.036*this.scale*hs*(1-ss(0,.25,p.getY(i))*.6));this.B.head.add(s)}
   Object.assign(this,{x:0,z:0,y:0,h:0,v:0,ph:R()*6,t:R()*50,graze:0,browse:0,alert:0,lookY:0,lookP:0,flag:0,dead:0,side:1,limp:0,hunch:0,bed:0,earT:0,ear:[0,0],w:[0,0,0],R,pitch:0,roll:0,lift:0,kick:0,rub:0});
  }
  dispose(){this.root.removeFromParent();this.mesh.material.dispose();this.hair?.material.dispose();this.ant?.geometry.dispose();this.skel.dispose()}
