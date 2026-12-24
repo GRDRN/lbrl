@@ -100,6 +100,7 @@ export class World{
      vec4 c=st?textureGrad(sT,vUv,dx,dy):textureGrad(tT,vUv,dx,dy);float gr=c.g;
      float far=smoothstep(40.,160.,length(vFV));c.a=min(1.,c.a*(1.1+far*.5));
      c.a*=smoothstep(0.,st?.20*min(1.,vB.x):.10,y+(gr-.12)*.25);if(vC.w>.5)c.a*=smoothstep(0.,.25,vB.y+(gr-.12)*.4)*smoothstep(1.,.75,vB.y-(gr-.12)*.4);
+     if(vC.z<0.)c.a*=smoothstep(.02,.75,vB.z+(gr-.10)*1.2); // grass melts into the sward it grows from
      if(c.a<.03)discard;
      vec3 nm=st?textureGrad(sN,vUv,dx,dy).rgb:textureGrad(tN,vUv,dx,dy).rgb;
      vec3 al=c.rgb;if(st)al=mix(vec3(dot(al,vec3(.33)))*vec3(1.1,1.,.82),al,.6);
@@ -110,7 +111,7 @@ export class World{
      if(st)N=normalize(N*.55+vec3(0.,1.,0.));
      float sn=uSnow*smoothstep(.10,.55,n.y+.12*st_(st))*smoothstep(.1,.5,c.a);if(st)al=mix(al,vec3(.6,.6,.62),uSnow*.25);al=mix(al,vec3(.78,.81,.87),sn*.85);
      float up=st?smoothstep(0.,.45,vB.z):smoothstep(0.,1.2,y);
-     float lit=st?vC.y:mix(vC.y,1.,smoothstep(3.,14.,y));
+     if(vC.z<0.)up=mix(up,1.,.7);float lit=st?vC.y:mix(vC.y,1.,smoothstep(3.,14.,y));
      vec3 v=normalize(vFV)*mat3(viewMatrix);float thin=1.-nm.z*.8;
      float sd=max(dot(N,uSun)*.8+.2,0.),tr=pow(max(dot(v,uSun),0.),3.)*thin;
      vec3 L=uAmbT*vec3(1.08,1.,.92)*(.62+.38*N.y)*mix(.42,1.,up)*mix(.75,1.,thin)+uSunC*(sd*.32+tr*.35)*lit*mix(.5,1.,up);
@@ -185,12 +186,12 @@ export class World{
   const strip=(kind,px,pz,k,win)=>{const[n,full]=STRIP[kind],A=AT.strips[n],d=Math.hypot(px-x,pz-z),fl=R()<.5,[u,v,w,hh]=A.r,W=full*k*win,h=full*k/A.asp,o=(1-win)*R(),rx=(z-pz)/d,rz=-(x-px)/d,
     e=W*.36,y0=height(px-rx*e,pz-rz*e),y1=height(px+rx*e,pz+rz*e),r=[u+w*o,v,w*win,hh];if(fl){r[0]+=r[2];r[2]*=-1}
    if(d<SHADE*.7&&kind!=='hay'&&kind!=='litter')for(let i=-1;i<=1;i++)spot(px+rx*i*W*.3,pz+rz*i*W*.3,W*.24,kind==='log'?.6:.3);
-   F.push({d,p:[px,Math.min((y0+y1)/2,height(px,pz)+.1)-.05,pz,W],b:[h,.5,(y1-y0)/.72,1],r,c:[(kind==='hay'?.88:kind==='woods'?.72:.9)+R()*.25,lit(px,pz,cover(px,pz)),0,win<1?1:0]})};
+   F.push({d,p:[px,Math.min((y0+y1)/2,height(px,pz)+.1)-.05,pz,W],b:[h,.5,(y1-y0)/.72,1],r,c:[(kind==='hay'?.88:kind==='woods'?.72:.9)+R()*.25,lit(px,pz,cover(px,pz)),kind==='hay'||kind==='grass'?-1:0,win<1?1:0]})};
   const open=c0.timber<.5&&!clear;let left=q.grass*(open?1.5:1),tries=0; // open ground takes more, smaller tufts
   while(left>0&&tries++<q.grass*9){const d=3+Math.pow(R(),1.35)*(q.grassFar-3),a=ya+(R()*2-1)*(arc+30)/57.3,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d,c=cover(px,pz);
    if(Math.abs(px-creekX(pz))<3)continue;const r=R(),patch=fbm(px*.09+9,pz*.09),edge=1-Math.abs(c.timber*2-1),lane=Math.abs(Math.sin((a+Math.PI)*4.5))<.5,
     low=clear&&d<14?.35:Math.min(d<9?.5:d<16?.75:1,eye<2&&d<75?.55:1); // keep brush under the line of sight from a ground blind
-   if(c.field>.6){const plot=Math.hypot((px+18)/1.6,pz+62)<24;if(r>.8+patch*.4)continue;strip('hay',px,pz,(.45+R()*.45)*low*(1+d*.004)*(plot?.6:1),.6+R()*.4);if(plot)F.at(-1).c[0]=-.75}
+   if(c.field>.6){const plot=Math.hypot((px+18)/1.6,pz+62)<24;strip('hay',px,pz,(.6+R()*.9)*low*(1+d*.006)*(plot?.7:1),.5+R()*.4);const f=F.at(-1);f.b[0]*=.6;f.c[0]*=.86+patch*.35;if(plot)f.c[0]=-.55-R()*.25}
    else if(c.lane>.5||c.meadow>.5||edge>.45){if(patch<.42&&r<.6)continue;if(clear&&d<14)strip('hay',px,pz,.6,.6);else if(edge>.45&&r<.4)strip('woods',px,pz,(.55+R()*.4)*low,.4+R()*.4);else strip('grass',px,pz,(.36+R()*.34)*low,.35+R()*.45)}
    else{if(clear&&d<14||(d>75?r<.2:r<(lane?.93:patch<.52?.84:.42)))continue;strip(!clear&&d<75&&fbm(px*.05+30,pz*.05+4)>.5&&R()<.6?'fern':'woods',px,pz,(.42+R()*.45)*low*(d>75?1.35:1),.3+R()*.5)}
    left--}
