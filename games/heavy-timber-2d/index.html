@@ -1,24 +1,25 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>Heavy Timber 2D</title>
-<meta name="description" content="Heavy Timber 2D is a free side-on deer hunting game in 16-bit pixel art, with wind, scent, calls and real bullet drop. Plays on phones and computers.">
-<meta property="og:title" content="Heavy Timber 2D">
-<meta property="og:description" content="A 16-bit morning on the river. Free to play in your browser.">
-<meta property="og:image" content="https://grdrn.github.io/lbrl/assets/games/heavy-timber-2d.jpg">
-<link rel="icon" href="../../assets/img/favicon.png?v=1" type="image/png">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="description" content="Heavy Timber 2D is a free side-on deer hunting game in detailed pixel art, with wind, scent, calls and real bullet drop. Plays on phones and computers.">
+<meta property="og:title" content="Heavy Timber 2D">
+<meta property="og:description" content="A morning on the river in pixel art. Free to play in your browser.">
+<meta property="og:image" content="https://grdrn.github.io/lbrl/assets/games/heavy-timber-2d.jpg?v=2">
+<link rel="icon" href="../../assets/img/favicon.png?v=1" type="image/png">
 <style>
+@font-face{font-family:BC;src:url(fonts/barlow-condensed-latin-800-italic.woff2);font-weight:800;font-style:italic}
+@font-face{font-family:BC;src:url(fonts/barlow-condensed-latin-700-normal.woff2);font-weight:700}
 *{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;background:#0b0d16;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
-#app{position:fixed;inset:0}canvas{display:block;width:100%;height:100%;cursor:none}
-button{position:absolute;font:700 13px/1 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.04em;color:#fff;border:3px solid #14121f;border-radius:50%;width:74px;height:74px;box-shadow:inset 0 4px 0 #ffffff55,inset 0 -7px 0 #0005,0 4px 0 #0007;touch-action:none}
-button:active,button.on{transform:translateY(3px);box-shadow:inset 0 3px 0 #0004,0 1px 0 #0007}
-#fire{background:#c8313c;right:22px;bottom:24px;width:88px;height:88px}#scope{background:#3f6fd0;right:118px;bottom:16px}#hold{background:#3a9a58;right:34px;bottom:122px}#call{background:#d8a02c;right:128px;bottom:100px}
-#mute{width:40px;height:40px;border-radius:9px;background:#39405e;right:12px;top:12px;font-size:17px;opacity:.85}
-.pad button{display:block}button{display:none}#mute{display:block}
-.port{background:linear-gradient(#c9c6d2,#a9a6b8)}.port canvas{height:auto;border-bottom:6px solid #4b4860}
-.port #fire{right:26px;bottom:70px}.port #scope{right:122px;bottom:36px}.port #hold{right:40px;bottom:172px}.port #call{right:136px;bottom:138px}.port #mute{top:auto;bottom:18px;right:auto;left:18px}
-#tip{display:none;position:absolute;left:22px;bottom:120px;width:40%;font:700 14px/1.45 ui-monospace,Menlo,monospace;color:#4b4860}.port #tip{display:block}
-#home{display:none;position:absolute;left:14px;top:12px;padding:10px 12px;font:700 14px/1 ui-monospace,Menlo,Consolas,monospace;color:#fff;background:#39405ed9;border-radius:9px;text-decoration:none}.home #home{display:block}.port #home{top:auto;bottom:18px;left:70px}
-</style></head><body><div id="app"><canvas id="c" aria-label="Heavy Timber 2D hunting game"></canvas><p id="tip">Drag anywhere to aim</p>
+html,body{height:100%;background:#090c1a;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+#app{position:fixed;inset:0}#v{position:relative;height:100%;overflow:hidden}canvas{position:absolute;inset:0;width:100%;height:100%;cursor:none}
+button{position:absolute;display:none;font:italic 800 17px/.95 BC,sans-serif;letter-spacing:.02em;color:#fff;text-shadow:0 1px 3px #0009;border:2px solid #ffffffb0;border-radius:50%;width:72px;height:72px;touch-action:none;background:radial-gradient(circle at 35% 25%,color-mix(in srgb,var(--c),#fff 45%),var(--c) 55%,color-mix(in srgb,var(--c),#000 45%));box-shadow:0 0 0 3px #0b0f1ccc,0 5px 14px #0008}
+button:active,button.on{transform:scale(.93);filter:brightness(1.3)}
+#fire{--c:#e03a24;right:22px;bottom:24px;width:90px;height:90px;font-size:24px}#scope{--c:#2f6fd8;right:122px;bottom:16px}#hold{--c:#2f9a58;right:34px;bottom:126px}#call{--c:#d8902c;right:132px;bottom:100px}
+#mute{--c:#39405e;display:block;width:36px;height:36px;right:10px;top:10px;font-size:17px;opacity:.85}.pad button{display:block}
+.port{background:linear-gradient(#1a2140,#090c1a)}.port #v{height:auto;border-bottom:2px solid #f2a92c}
+.port #fire{right:26px;bottom:70px}.port #scope{right:126px;bottom:36px}.port #hold{right:40px;bottom:176px}.port #call{right:140px;bottom:138px}.port #mute{top:auto;bottom:18px;right:auto;left:18px}
+#tip{display:none;position:absolute;left:22px;bottom:120px;width:40%;font:italic 800 18px/1.3 BC,sans-serif;color:#a9b6d4}.port #tip{display:block}
+#home{display:none;position:absolute;left:14px;top:12px;padding:9px 14px;font:italic 800 16px/1 BC,sans-serif;color:#fff;background:#0b0f1ccc;border-left:3px solid #f2a92c;text-decoration:none}.home #home{display:block}.port #home{top:auto;bottom:18px;left:70px}
+</style></head><body><div id="app"><div id="v"><canvas id="c" aria-label="Heavy Timber 2D hunting game"></canvas><canvas id="h"></canvas></div><p id="tip">Drag anywhere to aim</p>
 <a id="home" href="../../#/games">&lsaquo; LBRL games</a><button id="mute" aria-label="Sound">&#9835;</button><button id="call">CALL</button><button id="hold">HOLD<br>BREATH</button><button id="scope">SCOPE</button><button id="fire">FIRE</button></div>
-<script type="module" src="js/game.js"></script></body></html>
+<script type="module" src="js/game.js?v=2"></script></body></html>
