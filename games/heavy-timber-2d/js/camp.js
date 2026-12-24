@@ -1,13 +1,13 @@
 // Between hunts: the ten-hunt season, money, rifles and gear, and the two screens that show them.
-import {U,T,plate,fade,bar,wide,INK,GOLD,ICE,LEAF,GREY,RED} from './ui.js?v=4';
+import {U,T,plate,fade,bar,wide,INK,GOLD,ICE,LEAF,GREY,RED} from './ui.js?v=5';
 const KEY='heavy-timber-2d-season',R=Math.random;
 export const HUNTS=10,DATES=['Oct 3','Oct 11','Oct 19','Oct 27','Nov 2','Nov 8','Nov 12','Nov 17','Nov 30','Dec 12'];
 export const phase=n=>n<3?'Early season':n<4?'Pre-rut':n<8?'Peak rut':'Late season';
-// muzzle speed (fps), G1 ballistic coefficient and bullet weight are typical factory figures; cyc is seconds between shots
+// muzzle speed (fps), G1 ballistic coefficient and bullet weight are typical factory figures; cyc is seconds between shots, tip the metres from grip to muzzle
 export const GUNS={
- g270:{name:'Ridgeline 270',v:3060,bc:.433,gr:130,mag:4,cyc:1.25,kick:1,price:0,note:'Walnut stock, fast and flat. A good all-round deer rifle.'},
- g243:{name:'Kestrel 243',v:2960,bc:.405,gr:100,mag:5,cyc:.8,kick:.55,price:900,note:'Five quick shots and little kick. The light bullet drifts more in wind.'},
- g300:{name:'Highmark 300',v:2960,bc:.507,gr:180,mag:3,cyc:1.5,kick:1.5,power:1,price:2600,note:'Holds true in wind, and a lung shot drops a deer where it stands. It kicks.'}};
+ g270:{name:'Ridgeline 270',v:3060,bc:.433,gr:130,mag:4,cyc:1.25,kick:1,tip:0.8,price:0,note:'Walnut stock, fast and flat. A good all-round deer rifle.'},
+ g243:{name:'Kestrel 243',v:2960,bc:.405,gr:100,mag:5,cyc:.8,kick:.55,tip:0.78,price:900,note:'Five quick shots and little kick. The light bullet drifts more in wind.'},
+ g300:{name:'Highmark 300',v:2960,bc:.507,gr:180,mag:3,cyc:1.5,kick:1.5,power:1,tip:0.86,price:2600,note:'Holds true in wind, and a lung shot drops a deer where it stands. It kicks.'}};
 export const GEAR={
  rest:{name:'Shooting rail',price:500,note:'Rest the rifle on it and the scope sways half as much.'},
  calls:{name:'Rattling antlers',price:600,note:'Calling brings bucks in sooner, and deer put up with twice as many calls.'},
