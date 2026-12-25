@@ -1,7 +1,7 @@
 // The rifle in your hands: stock lofted from cross sections, metal turned on a lathe, scope with rings, dials and glass.
 // Bore runs along z at y = 0 with the muzzle toward -z. Metres throughout.
 import * as THREE from '../lib/three.min.js?v=2';
-import {rnd} from './world.js?v=2';
+import {rnd} from './world.js?v=3';
 const N=256,wrap=(t,x,y)=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(x,y);t.anisotropy=8;t.needsUpdate=true;return t};
 // normal map from a height function
 const bumps=(f,x,y,k=1)=>{const h=new Float32Array(N*N),d=new Uint8Array(N*N*4),q=rnd(5);for(let i=0;i<N*N;i++)h[i]=f(i%N,i/N|0,q)*k;

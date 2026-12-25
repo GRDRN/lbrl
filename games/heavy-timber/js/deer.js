@@ -1,6 +1,6 @@
 // The whitetail: skinned photo-coat body, fur, antlers grown and scored the Boone and Crockett way, gaits and anatomy.
 import * as THREE from '../lib/three.min.js?v=2';
-import {rnd,mesh} from './world.js?v=2';
+import {rnd,mesh} from './world.js?v=3';
 const V3=THREE.Vector3,IN=.0254,clamp=(x,a=0,b=1)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=clamp((x-a)/(b-a));return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
 
 let base,rig,W,matBody,geos={},shellTex;

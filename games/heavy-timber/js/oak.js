@@ -1,11 +1,11 @@
 // White oak ridge in real geometry: grown trees, saplings, brush, logs and loose leaves, lit and fogged like everything else.
 import * as THREE from '../lib/three.min.js?v=2';
-import {rnd,height,cover,fbm,creekX} from './world.js?v=2';
+import {rnd,height,cover,fbm,creekX} from './world.js?v=3';
 const D2=57.29578,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 const TREE=['oakA','oakB','oakC','poleA','poleB','pineA','pineB','cedar'],RAD=[.44,.33,.56,.115,.075,.29,.21,.12],GREEN=new Set(['pineA','pineB','cedar']);
 // The floor is kept open, like a real oak ridge in late fall: leaf litter, trunks, hardly any brush below head height.
 // old trees a stand would be hung among: degrees from the middle of the view, metres out, which oak, size, turn
-const OLD=[[-35,15,2,1,.6],[37,14,0,1.08,2.1],[11,41,2,.95,4],[-10,50,0,1.05,1],[-52,21,0,1,3],[58,23,1,1.05,5],[22,56,1,1.1,.3],[-27,40,1,1,2.2],[33,36,2,.9,1.4],[-18,58,5,1,.9],[5,66,5,1.05,2],[29,50,6,1,3.1],[-42,34,6,.95,4.4],[48,39,5,1,.2],[-4,74,6,1,1.7],[-13,62,7,.95,.4],[16,60,7,.8,2],[42,44,7,1,5],[-46,45,7,1.05,2.6],[-31,57,5,1,3.3]];
+const OLD=[[-35,15,2,1,.6],[37,14,0,1.08,2.1],[31,47,2,.95,4],[-24,50,0,1.05,1],[-52,21,0,1,3],[58,23,1,1.05,5],[26,56,1,1.1,.3],[-27,40,1,1,2.2],[33,36,2,.9,1.4],[-27,63,5,1,.9],[25,68,5,1.05,2],[29,50,6,1,3.1],[-42,34,6,.95,4.4],[48,39,5,1,.2],[-37,74,6,1,1.7],[-22,58,7,.95,.4],[21,60,7,.8,2],[42,44,7,1,5],[-46,45,7,1.05,2.6],[-31,57,5,1,3.3]];
 export class Ridge{
  constructor(W){this.W=W}
  async load(){
@@ -36,13 +36,14 @@ export class Ridge{
   const W=this.W,q=W.q,g=W.group,ya=yaw/D2,R=rnd(41),I={},near=[],F=[],far=this.far,phone=q.litter<3000,l0=phone?17:27,l1=phone?48:72;
   const put=(n,px,py,pz,s,a,tint=1,tx=0,tz=0,bare=0)=>(I[n]??=[]).push([px,py,pz,s,a,tint,tx,tz,bare]);
   const at=(deg,d)=>{const a=ya+deg/D2;return[x+Math.sin(a)*d,z-Math.cos(a)*d]},ang=(a,b)=>{const t=Math.atan2(a-x,-(b-z))-ya;return Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))*D2};
-  const tree=(px,pz,k,s,a,hero)=>{const d=Math.hypot(px-x,pz-z),y=height(px,pz);if(d<260)near.push({x:px,z:pz,y:y-.1,k:0,s:RAD[k]*s/.34,a,t:.5});
+  const tree=(px,pz,k,s,a,hero)=>{const d=Math.hypot(px-x,pz-z),y=height(px,pz);if(d<390)near.push({x:px,z:pz,y:y-.1,k:0,s:RAD[k]*s/.34,a,t:.5});
    if(d<95){spot(px,pz,k===7?1.2*s:k<3||k>4?1.1*s:.4,.62);spot(px,pz,k<3||k>4?3*s:1,.2)}
    if(k===7&&d>120)return;if(d<l1||k===7)put(TREE[k]+(d<l0?'.0':'.1'),px,y,pz,s,a,.8+.4*(a*7%1),0,0,k<5&&a*13%1<.72);
    else{const f=far[k===4?'poleA':TREE[k]],h=f.h*s*(k===4?.76:1),fl=a*5%1>.5,[u,v,w,hh]=f.r;F.push({d,p:[px,y-.1,pz,h*f.asp],b:[h,.5,0,0],r:fl?[u+w,v,-w,hh]:f.r,c:[.8+.35*(a*3%1),.55,0,0]})}};
   if(!clear)for(const[deg,d,k,s,a]of OLD)tree(...at(deg,d),k,s,a,1);
   const c0=cover(x+45*Math.sin(ya),z-45*Math.cos(ya));
-  for(const t of W.trees){const d=Math.hypot(t.x-x,t.z-z);if(d>345||d<6)continue;const a=ang(t.x,t.z);if(a>arc+32&&d>40)continue;if(a<arc+8&&(clear?clear(t,d,a):shoot(t,d,t.x-x,t.z-z,c0)))continue;if(near.some(n=>Math.hypot(n.x-t.x,n.z-t.z)<(d<75?6.5:3.4)))continue;
+  for(const t of W.trees){const d=Math.hypot(t.x-x,t.z-z);if(d>395||d<6)continue;const a=ang(t.x,t.z);if(!clear&&a<15&&d<90)continue; // the view to the far slope is kept open
+   if(a>arc+32&&d>40)continue;if(a<arc+8&&(clear?clear(t,d,a):shoot(t,d,t.x-x,t.z-z,c0)))continue;if(near.some(n=>Math.hypot(n.x-t.x,n.z-t.z)<(d<75?6.5:3.4)))continue;
    const k=t.k===5||t.k<4&&t.t<.2?(t.t>.45||t.t<.1?5:6):t.k===6?7:t.k===4?4:t.k===7?3+(t.t>.5):t.t>.86?2:t.t>.45?0:1;tree(t.x,t.z,k,k===7?.55+t.t*.6:t.s*(k>2?1:.98),t.a)}
   const ok=(c,px,pz)=>c.timber>.55&&c.field<.2&&Math.abs(px-creekX(pz))>4,free=(px,pz,r)=>!near.some(n=>Math.hypot(n.x-px,n.z-pz)<r);
   const scatter=(n,d0,d1,pw,wide,fn)=>{for(let i=0;i<n;i++){const d=d0+Math.pow(R(),pw)*(d1-d0),[px,pz]=at((R()*2-1)*(arc+wide),d);if(ok(cover(px,pz),px,pz))fn(px,height(px,pz),pz,d,i)}};

@@ -1,12 +1,12 @@
 // A clear mountain river in full daylight: shallow blue water over cobbles, boulders, spruce slopes, snow peaks up the valley.
 // The stand looks straight up the river. u runs up the valley from the stand, v to the right of it.
 import * as THREE from '../lib/three.min.js?v=2';
-import {rnd,fbm,noise,height,cover} from './world.js?v=2';
+import {rnd,fbm,noise,height,cover} from './world.js?v=3';
 export const land={river:false};
 const X0=-168,Z0=-22,YAW=284/57.29578,FX=Math.sin(YAW),FZ=-Math.cos(YAW),RX=Math.cos(YAW),RZ=Math.sin(YAW);
 const ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const toUV=(x,z)=>[(x-X0)*FX+(z-Z0)*FZ,(x-X0)*RX+(z-Z0)*RZ],toXZ=(u,v)=>[X0+u*FX+v*RX,Z0+u*FZ+v*RZ];
-const mid=u=>1.5+8*Math.sin(u*.026-.2)+44*ss(105,260,u),half=u=>13.5+3*Math.sin(u*.055+1.2)+2*ss(20,60,u);
+const mid=u=>1.5+8*Math.sin(u*.026-.2)+44*ss(270,430,u),half=u=>13.5+3*Math.sin(u*.055+1.2)+2*ss(20,60,u)+9*ss(90,300,u);
 // distance past the water's edge; negative out in the river
 const edge=(u,v)=>Math.abs(v-mid(u))-half(u)+(noise(u*.23+50,v*.23+50)-.5)*3.2;
 const bar=(u,v)=>1-ss(.55,1,Math.hypot((u-1)/7.4,(v-.5)/6.2)+(noise(u*.4,v*.4)-.5)*.35); // the gravel bar you sit on
@@ -63,10 +63,10 @@ export class River{
   // stones at your feet, then the banks, the riffles and the outcrops
   for(const[u,v,s,q]of[[6.0,-5.6,1.25,.62],[7.6,-3.2,.85,.6],[5.8,6.2,1.2,.7],[8.6,4.8,.8,.55],[3.6,-7.4,1.0,.8],[4.2,8.4,1.1,.8],[9.4,-6.8,.75,.7],[7.6,1.2,.42,.7],[6.2,3.0,.36,.8],[6.8,-.4,.33,.8]])add(u,v,s,S.length,.36,q);
   for(let i=0;i<70;i++){const u=2.5+R()*6,v=(R()*2-1)*7;add(u,v,.08+R()*R()*.26,i,.3)}
-  for(let i=0;i<620;i++){const u=-14+Math.pow(R(),1.25)*250,sd=R()<.5?-1:1,e=-2.6+Math.pow(R(),1.7)*9,s=.16+Math.pow(R(),3.2)*1.75;add(u,mid(u)+sd*(half(u)+e),s*(1+u*.0035),i,.36,.7+R()*.35)}
+  for(let i=0;i<760;i++){const u=-14+Math.pow(R(),1.25)*380,sd=R()<.5?-1:1,e=-2.6+Math.pow(R(),1.7)*9,s=.16+Math.pow(R(),3.2)*1.75;add(u,mid(u)+sd*(half(u)+e),s*(1+u*.0035),i,.36,.7+R()*.35)}
   for(let i=0;i<30;i++){const u=24+R()*190,v=mid(u)+(R()*2-1)*half(u)*.8;add(u,v,.35+R()*R()*.8,i,.42,.7)}
-  for(let i=0;i<150;i++){const u=-20+R()*250,sd=R()<.5?-1:1,e=9+R()*62;add(u,mid(u)+sd*(half(u)+e),.6+R()*R()*2.6,i,.55,.8)}
-  for(let i=0;i<5200;i++){const u=-70+R()*430,sd=R()<.5?-1:1,e=8+R()*135,v=mid(u)+sd*(half(u)+e),[x,z]=toXZ(u,v),c=riverCover(x,z);if(c.timber<.35||R()>.30+.5*c.timber)continue;if(T.some(t=>Math.abs(t.x-x)<2.4&&Math.abs(t.z-z)<2.4))continue;
+  for(let i=0;i<150;i++){const u=-20+R()*370,sd=R()<.5?-1:1,e=9+R()*62;add(u,mid(u)+sd*(half(u)+e),.6+R()*R()*2.6,i,.55,.8)}
+  for(let i=0;i<6000;i++){const u=-70+R()*500,sd=R()<.5?-1:1,e=8+R()*135,v=mid(u)+sd*(half(u)+e),[x,z]=toXZ(u,v),c=riverCover(x,z);if(c.timber<.35||R()>.30+.5*c.timber)continue;if(T.some(t=>Math.abs(t.x-x)<2.4&&Math.abs(t.z-z)<2.4))continue;
    const young=R()<.22||c.timber<.6&&R()<.5;T.push({x,z,y:riverHeight(x,z),k:R()<.60?5:6,s:young?.22+R()*.3:.72+R()*.62,t:R(),a:R()*6.28})}
   for(let i=0;i<460;i++){const a=(R()*2-1)*1.5,r=300+R()*190,u=Math.cos(a)*r,v=Math.sin(a)*r+mid(120);if(u>0){const[x,z]=toXZ(u,v);if(edge(u,v)>6)T.push({x,z,y:riverHeight(x,z)-1,k:5,s:1+R()*.7,t:R(),a:0})}}}
  build(x,z,ya,arc,clear,eye,spot,F,AT){
@@ -75,11 +75,11 @@ export class River{
   const B=new Map();for(const s of this.stones){const d=Math.hypot(s.x-x,s.z-z);if(ang(s.x,s.z)>arc+30&&d>14||clear&&d<7||d<2)continue;if(phone&&s.s<.3&&d>45)continue;const k=s.k%5+(d>(phone?26:55)?5:0);(B.get(k)||B.set(k,[]).get(k)).push(s);spot(s.x,s.z,s.s*1.7,.55);if(s.s>.42)near.push({x:s.x,z:s.z,y:s.y,k:3,s:s.s,r:s.s*1.1,top:s.y+s.s*.8*s.sq})}
   this.lay(g,B);
   // the water sheet follows the river, fine close by
-  const P=[],A=[],I=[],us=[];for(let u=-40;u<330;u+=u<60?.55:u<130?1.4:4)us.push(u);const nv=56;us.forEach((u,j)=>{for(let i=0;i<=nv;i++){const v=mid(u)+(i/nv*2-1)*(half(u)+4),[px,pz]=toXZ(u,v);P.push(px,0,pz);A.push(u,v,-riverHeight(px,pz),0);if(j&&i){const a=j*(nv+1)+i,b=a-nv-1;I.push(b-1,a-1,b,b,a-1,a)}}});
+  const P=[],A=[],I=[],us=[];for(let u=-40;u<430;u+=u<60?.55:u<130?1.4:4)us.push(u);const nv=56;us.forEach((u,j)=>{for(let i=0;i<=nv;i++){const v=mid(u)+(i/nv*2-1)*(half(u)+4),[px,pz]=toXZ(u,v);P.push(px,0,pz);A.push(u,v,-riverHeight(px,pz),0);if(j&&i){const a=j*(nv+1)+i,b=a-nv-1;I.push(b-1,a-1,b,b,a-1,a)}}});
   for(const s of this.stones){if(s.s<.3||s.y-s.s*.7>0||s.y+s.s*.8*s.sq<.05)continue;const j0=us.findIndex(u=>u>=s.u-2.5);if(j0<0)continue;for(let j=j0;j<us.length&&us[j]<s.u+1.8;j++)for(let i=0;i<=nv;i++){const o=(j*(nv+1)+i)*4,du=A[o]-s.u,dv=A[o+1]-s.v,r=Math.hypot(du<0?du*.5:du,dv)/(s.s*1.15);if(r<1.4)A[o+3]=Math.max(A[o+3],1-ss(.9,1.4,r))}} // white water trails downstream, towards you
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(P,3));wg.setAttribute('aW',new THREE.Float32BufferAttribute(A,4));wg.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));wg.setIndex(I);this.mWater.side=THREE.DoubleSide;const wm=new THREE.Mesh(wg,this.mWater);wm.receiveShadow=true;wm.renderOrder=1;wm.frustumCulled=false;wm.userData.own=1;g.add(wm);
   // spruce: photographs again, the bare lower trunk sunk out of sight
-  for(const t of this.trees){const d=Math.hypot(t.x-x,t.z-z),a=ang(t.x,t.z);if(d<9||a>arc+28&&d>30||clear&&d<20&&a<arc+8)continue;if(d<200)near.push({x:t.x,z:t.z,y:t.y,k:5,s:t.s,r:.35});const pine=t.k===5,A=AT.trees[pine?'pine':'cedar'],h=(pine?21:15.5)*t.s*(.9+t.t*.2),fl=t.a*7%1>.5,[u,v,w,hh]=A.r,sink=pine?.17*h:.03*h;if(d<130)spot(t.x,t.z,2.6*t.s,.55);
+  for(const t of this.trees){const d=Math.hypot(t.x-x,t.z-z),a=ang(t.x,t.z);if(d<9||a>arc+28&&d>30||clear&&d<20&&a<arc+8)continue;if(d<390)near.push({x:t.x,z:t.z,y:t.y,k:5,s:t.s,r:.35});const pine=t.k===5,A=AT.trees[pine?'pine':'cedar'],h=(pine?21:15.5)*t.s*(.9+t.t*.2),fl=t.a*7%1>.5,[u,v,w,hh]=A.r,sink=pine?.17*h:.03*h;if(d<130)spot(t.x,t.z,2.6*t.s,.55);
    const c=(pine?.74:.52)+.30*(t.t*5%1);F.push({d,p:[t.x,t.y-sink,t.z,h*A.asp*(pine?.92:.72)],b:[h,A.foot,0,0],r:fl?[u+w,v,-w,hh]:A.r,c:[c,1,0,0]})}
   // bank grass and low brush, thickest on the terrace above the stones
   this.grass(x,z,ya,arc,F,AT,.62,(px,pz,p)=>{const[u,v]=toUV(px,pz);return edge(u,v)>1.2&&bar(u,v)<.1&&gravel(px,pz)<.35+p*.5});

@@ -1,8 +1,8 @@
 // The hunting ground: terrain, photographed timber and brush, sky, light, weather and the final film-look pass.
 import * as THREE from '../lib/three.min.js?v=2';
-import {WX} from './data.js?v=2';
-import {Ridge} from './oak.js?v=2';
-import {River,land,riverCover,riverHeight,gravel} from './river.js?v=2';
+import {WX} from './data.js?v=3';
+import {Ridge} from './oak.js?v=3';
+import {River,land,riverCover,riverHeight,gravel} from './river.js?v=3';
 
 const V3=THREE.Vector3;
 export const rnd=s=>{let a=s|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};
@@ -13,21 +13,26 @@ export function noise(x,y){const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u
 export const fbm=(x,y)=>noise(x,y)*.5+noise(x*2.1+7,y*2.1+3)*.27+noise(x*4.3+1,y*4.3+9)*.15+noise(x*8.7,y*8.7)*.08;
 const lerp=(a,b,t)=>a+(b-a)*t,ss=(a,b,x)=>{x=Math.min(1,Math.max(0,(x-a)/(b-a)));return x*x*(3-2*x)};
 export const creekX=z=>-190+45*Math.sin(z*.012)+.18*z;
+// along and across the view from the oak ridge
+const glade=(x,z)=>[(x+52)*-.6691+(z-118)*.7431,(x+52)*-.7431-(z-118)*.6691];
 export function cover(x,z){
  if(land.river)return riverCover(x,z);
  const w=(fbm(x*.03,z*.03)-.5)*22;
- const qx=Math.abs(x)-72,qz=Math.abs(z+98)-62,d=Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-24+w;
+ const qx=Math.abs(x)-72,qz=Math.abs(z+178)-142,d=Math.hypot(Math.max(qx,0),Math.max(qz,0))+Math.min(Math.max(qx,qz),0)-24+w;
  const field=1-ss(-3,3,d);
  const m=Math.hypot((x-190)/66,(z-30)/78)+w*.008,meadow=1-ss(.94,1.04,m);
- const lane=(1-ss(9,12.5,Math.abs(x-60)+w*.12))*ss(18,34,z)*(1-ss(330,350,z));
+ const lane=(1-ss(14,18,Math.abs(x-60)+w*.12))*ss(18,34,z)*(1-ss(415,435,z)),[gu,gv]=glade(x,z),open=1-ss(.92,1.04,Math.hypot((gu-196)/138,gv/52)+w*.008);
  const c=Math.abs(x-creekX(z)),creek=1-ss(2,9,c);
- return{field,meadow,lane,creek,timber:Math.max(0,1-Math.max(field,meadow,lane,ss(.35,.8,creek)))};
+ return{field,meadow:Math.max(meadow,open),lane,creek,timber:Math.max(0,1-Math.max(field,meadow,lane,open,ss(.35,.8,creek)))};
 }
+const cutH=z=>1-5*ss(50,150,z)+17*ss(150,420,z);
 export function height(x,z){
  if(land.river)return riverHeight(x,z);
  let h=(fbm(x*.0065+3,z*.0065)-.5)*22+(fbm(x*.03,z*.03)-.5)*2.4;
  h+=5*ss(20,-150,x)*ss(60,170,z)-3*ss(-120,-200,x);
- const c=cover(x,z);h=h*(1-c.field*.62)+c.field*.5;
+ const c=cover(x,z);h=h*(1-c.field*.80)+c.field*.5+9*ss(-70,-370,z)*(1-ss(115,200,Math.abs(x))); // open ground tilts up towards the far trees, so nothing hides in a dip
+ const cut=(1-ss(20,44,Math.abs(x-60)))*ss(16,60,z);h+=(cutH(z)+(h-cutH(60))*.12-h)*cut;
+ const[gu,gv]=glade(x,z),far=(1-ss(48,85,Math.abs(gv)))*ss(48,95,gu)*(1-ss(330,400,gu));h+=(8-6*ss(44,112,gu)+15*ss(125,320,gu)+(h-3)*.12-h)*far;
  const d=Math.abs(x-creekX(z));h-=1.9*(1-ss(1.2,8.5,d));
  h+=(noise(x*.35,z*.35)-.5)*.16*(1-c.field*.6);
  return h;
@@ -167,9 +172,9 @@ export class World{
  }
  // decide where every tree in the valley grows, once
  plant(){
-  const R=rnd(77),T=this.trees=[],st=this.stands=[];
+  const R=rnd(77),N=66,T=this.trees=[],st=this.stands=[];
   const bare=[0,0,2,2,3,7,7,1];
-  for(let i=-46;i<46;i++)for(let j=-46;j<46;j++){
+  for(const far of[0,1])for(let i=-N;i<N;i++)for(let j=-N;j<N;j++){if((Math.max(Math.abs(i+.5),Math.abs(j+.5))>46)!=far)continue;
    const x=(i+R()*.9)*7.4,z=(j+R()*.9)*7.4,r=R(),c=cover(x,z),e=1-Math.abs(c.timber*2-1);
    if(c.timber<.3||r>.80+.1*e)continue;
    let k,s=.78+R()*.5;const cl=fbm(x*.02+40,z*.02);
@@ -183,8 +188,9 @@ export class World{
   this.focus.set(x,height(x,z),z);const R=rnd(9),q=this.q,ya=yaw*Math.PI/180;
   const ang=(a,b)=>{const t=Math.atan2(a-x,-(b-z))-ya;return Math.abs(Math.atan2(Math.sin(t),Math.cos(t)))*57.3};
   // ground: a polar grid, dense underfoot
-  const nr=q.rings,na=q.segs,lay=[],pos=[],mix=[],idx=[],uv=[];
-  for(let i=0;i<=nr;i++){const rr=i?.8*Math.pow(520/.8,(i-1)/(nr-1)):0;for(let j=0;j<=na;j++){const a=j/na*6.28318,px=x+Math.sin(a)*rr,pz=z-Math.cos(a)*rr,c=cover(px,pz),cd=Math.abs(px-creekX(pz));
+  const rad=[0,.8],gk=Math.pow(520/.8,1/(q.rings-1)),cap=q.rings>100?4.5:6;while(rad.at(-1)<520){const o=rad.at(-1);rad.push(o<400?Math.min(o*gk,o+cap):o*1.09)} // rings stay close together as far out as deer walk
+  const nr=rad.length-1,na=q.segs,turn=j=>{const o=(j/na*2-1)*Math.PI;return ya+o*(.4+.6*o*o/9.8696)},lay=[],pos=[],mix=[],idx=[],uv=[];
+  for(let i=0;i<=nr;i++){const rr=rad[i];for(let j=0;j<=na;j++){const a=turn(j),px=x+Math.sin(a)*rr,pz=z-Math.cos(a)*rr,c=cover(px,pz),cd=Math.abs(px-creekX(pz));
     pos.push(px,height(px,pz),pz);uv.push(px,pz);const plot=c.field*ss(26,20,Math.hypot((px+18)/1.6,(pz+62)));
     if(land.river){mix.push(c.timber*.75,gravel(px,pz),0,0);continue}mix.push((this.real?ss(.45,.60,fbm(px*.05+21,pz*.05)+.03*Math.min(1,rr/60)):.35*ss(.6,1,c.timber))*(1-c.field),1-ss(1.6,3.4,cd),plot,c.lane)}}
   // how far the litter picture has run by each ring: slower where the ground is seen edge-on
@@ -203,9 +209,9 @@ export class World{
   const shade=this.shadeMap(),spot=(px,pz,rx,k)=>shade(px-x,pz-z,rx,k);
   const lit=(px,pz,c)=>1-.72*c.timber*ss(.36,.58,fbm(px*.06+3,pz*.06+8)); // sun reaches the floor of the woods in patches
   this.uRiv.value=land.river?1:0;this.river.drops.visible=false;
-  this.uReal.value=real;if(land.river)this.river.build(x,z,ya,arc,clear,eye,spot,F,AT);else if(real){F.push(...this.ridge.build(x,z,yaw,arc,clear,eye,spot,shoot));this.river.grass(x,z,ya,arc,F,AT,.55,(a,b)=>fbm(a*.05+21,b*.05)<.54&&Math.hypot(a-x,b-z)>(clear?14:5),5,110,.8);if(!clear)this.river.boulders(x,z,ya,arc,20,15,90,F,spot,this.near)}else{
-  for(const t of this.trees){const d=Math.hypot(t.x-x,t.z-z);if(d>345)continue;const a=ang(t.x,t.z);if(a>arc+32&&d>40)continue;
-   if(d<6||a<arc+8&&(clear?clear(t,d,a):shoot(t,d,t.x-x,t.z-z,c0)))continue;if(d<260)this.near.push(t);
+  this.uReal.value=real;if(land.river)this.river.build(x,z,ya,arc,clear,eye,spot,F,AT);else if(real){F.push(...this.ridge.build(x,z,yaw,arc,clear,eye,spot,shoot));this.river.grass(x,z,ya,arc,F,AT,.55,(a,b)=>fbm(a*.05+21,b*.05)<.54&&Math.hypot(a-x,b-z)>(clear?14:5),5,250,.8);if(!clear)this.river.boulders(x,z,ya,arc,20,15,90,F,spot,this.near)}else{
+  for(const t of this.trees){const d=Math.hypot(t.x-x,t.z-z);if(d>395)continue;const a=ang(t.x,t.z);if(a>arc+32&&d>40)continue;
+   if(d<6||a<arc+8&&(clear?clear(t,d,a):shoot(t,d,t.x-x,t.z-z,c0)))continue;if(d<390)this.near.push(t);
    const A=AT.trees[KIND[t.k]],h=TALL[t.k]*t.s*(.94+t.t*.12),fl=(t.a*7%1)>.5,[u,v,w,hh]=A.r;
    if(d<SHADE*.7){spot(t.x,t.z,t.k===6?1.7*t.s:t.k===4?.35:.9*t.s,.5);spot(t.x,t.z,t.k===6?2.4:t.k===4?1:3.2,.16)}
    F.push({d,p:[t.x,t.y-(t.k===5?.13*h:0),t.z,h*A.asp],b:[h,fl?1-A.foot:A.foot,0,0],r:fl?[u+w,v,-w,hh]:A.r,c:[.78+.34*(t.t*5%1),lit(t.x,t.z,cover(t.x,t.z)),t.k===6||t.k===4?0:1,0]})}
@@ -234,11 +240,13 @@ export class World{
   if(!clear)for(const t of this.trees){const d=Math.hypot(t.x-x,t.z-z);if(d>70&&d<300&&t.t<.75&&ang(t.x,t.z)<arc+12)strip('woods',t.x+R()*4-2,t.z+R()*4-2,.7+R()*.6,.4+R()*.5)} // thick cover in the deep timber
   for(let i=0;i<60;i++){const d=17+R()*70,a=ya+(R()*2-1)*(arc+20)/57.3,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d;if(cover(px,pz).timber>.8&&Math.abs(px-creekX(pz))>6&&!clear&&i%3===0)strip('log',px,pz,.55+R()*.5,1)}
   // beyond the valley: two more ranks of the same timber over thick brush, soft in the haze
-  for(let i=0;i<q.far;i++){const d=350+R()*110,a=ya+(R()*2-1)*(arc+34)/57.3,k=R()<.2?5:R()<.2?1:R()<.3?7:R()*4|0,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d,y=height(px,pz)*.5+this.focus.y*.5-2,A=AT.trees[KIND[k]],h=TALL[k]*(1+R()*.5);
+  for(let i=0;i<q.far;i++){const d=(c0.field>.5||c0.lane>.5?385:350)+R()*110,a=ya+(R()*2-1)*(arc+34)/57.3,k=R()<.2?5:R()<.2?1:R()<.3?7:R()*4|0,px=x+Math.sin(a)*d,pz=z-Math.cos(a)*d,y=height(px,pz)*.5+this.focus.y*.5-2,A=AT.trees[KIND[k]],h=TALL[k]*(1+R()*.5);
    F.push({d,p:[px,y,pz,h*A.asp],b:[h,.5,0,0],r:A.r,c:[.85+R()*.2,.4,0,0]});
    if(i%3===0){const W=30+R()*20,B=AT.strips.woodsS;F.push({d:d-.1,p:[px,y-1,pz,W],b:[W/B.asp*.8,.5,0,1],r:B.r,c:[.6,.3,0,0]})}}}
   this.uShade.value=shade();
   // painted back to front from the stand, so every twig can be truly see-through
+  // cropped short where the long shots are, so a deer stands clear of the grass
+  if(!clear)for(const f of F)if(f.b[3]===1&&f.d>70&&f.d<345&&f.b[0]>.34&&cover(f.p[0],f.p[2]).timber<.5)f.b[0]=.34;
   F.sort((a,b)=>b.d-a.d);const fg=new THREE.InstancedBufferGeometry(),pq=new THREE.PlaneGeometry(1,1);fg.index=pq.index;fg.setAttribute('position',pq.attributes.position);fg.setAttribute('uv',pq.attributes.uv);fg.instanceCount=F.length;
   for(const[n,k]of[['iPos','p'],['iB','b'],['iR','r'],['iC','c']])fg.setAttribute(n,new THREE.InstancedBufferAttribute(new Float32Array(F.flatMap(f=>f[k])),4));
   const fm=new THREE.Mesh(fg,real?this.ridge.mFar:this.mForest);fm.customDepthMaterial=this.mForestD;fm.castShadow=!real;fm.frustumCulled=false;fm.renderOrder=2;fm.userData.own=1;g.add(fm);
@@ -255,16 +263,16 @@ export class World{
   // hay bales in the field, fence along its south side
   if(!this.hay){this.hay=this.atm(new THREE.MeshStandardMaterial({map:this.T.grass,roughness:1,color:0xe8cf9a}),{key:'prop'})}
   const bg=new THREE.CylinderGeometry(.78,.78,1.3,22,1);bg.rotateZ(Math.PI/2);
-  for(const[bx,bz,a]of[[-58,-128,.4],[34,-140,1.2],[66,-84,2.2],[-82,-74,.9],[12,-170,.2]]){if(Math.hypot(bx-x,bz-z)>260)continue;const m=new THREE.Mesh(bg,this.hay);m.userData.own=1;m.position.set(bx,height(bx,bz)+.7,bz);m.rotation.y=a;m.castShadow=m.receiveShadow=true;g.add(m)}
+  for(const[bx,bz,a]of[[-58,-128,.4],[34,-140,1.2],[66,-84,2.2],[-82,-74,.9],[12,-170,.2],[-46,-236,.7],[50,-268,1.7],[-6,-306,.3]]){if(Math.hypot(bx-x,bz-z)>380)continue;const m=new THREE.Mesh(bg,this.hay);m.userData.own=1;m.position.set(bx,height(bx,bz)+.7,bz);m.rotation.y=a;m.castShadow=m.receiveShadow=true;g.add(m)}
   const pr=new THREE.CylinderGeometry(.065,.075,1.5,6);
   const ps=[];for(let px=-108;px<=108;px+=4){const pz=2+(fbm(px*.03,0)-.5)*6;if(Math.hypot(px-x,pz-z)<230&&Math.abs(px+12)>3)ps.push([px,pz])}
   if(ps.length){const im=new THREE.InstancedMesh(pr,wood,ps.length),M=new THREE.Matrix4();ps.forEach(([px,pz],i)=>{M.makeRotationZ((hash(px,3)-.5)*.14);M.setPosition(px,height(px,pz)+.6,pz);im.setMatrixAt(i,M)});im.castShadow=true;im.frustumCulled=false;im.userData.own=1;g.add(im);
    const lp=[];for(const hh of[.45,.8,1.15])for(let i=1;i<ps.length;i++){const a=ps[i-1],b=ps[i];if(b[0]-a[0]>5)continue;lp.push(a[0],height(...a)+hh,a[1],b[0],height(...b)+hh,b[1])}const L=new THREE.BufferGeometry();L.setAttribute('position',new THREE.Float32BufferAttribute(lp,3));const lm=new THREE.LineSegments(L,this.atm(new THREE.LineBasicMaterial({color:0x1d1b19}),{key:'wire'}));lm.userData.own=1;g.add(lm)}
  }
  // wooden H-frames and sagging wires down the middle of the cut
- powerline(x,z){const g=this.group,P=[],wood=this.wood,add=(geo,m,a,b,c,ry=0,rz=0)=>{const k=new THREE.Mesh(geo,m);k.position.set(a,b,c);k.rotation.set(0,ry,rz);k.castShadow=true;k.userData.own=1;g.add(k)},pole=new THREE.CylinderGeometry(.15,.21,15.5,10),arm=new THREE.BoxGeometry(9.4,.24,.2),brace=new THREE.BoxGeometry(6.6,.11,.1),ins=new THREE.CylinderGeometry(.09,.09,.8,8),pot=this.pot??=this.atm(new THREE.MeshStandardMaterial({color:0x4a2c20,roughness:.3}),{key:'prop'}),zs=[-46,34+44,34+122,34+200,34+278];
-  for(const Z of zs){const y=height(60,Z);for(const s of[-1,1])add(pole,wood,60+s*2.4,y+7.4,Z);add(arm,wood,60,y+13.4,Z);for(const s of[-1,1])add(brace,wood,60,y+10.6,Z,0,s*.75);for(const s of[-4.2,0,4.2])add(ins,pot,60+s,y+12.9,Z);P.push(y+12.5)}
-  const L=[];for(let i=1;i<zs.length;i++)for(const s of[-4.2,0,4.2])for(let j=0;j<16;j++)for(const t of[j/16,(j+1)/16])L.push(60+s,lerp(P[i-1],P[i],t)-4*t*(1-t)*2.2,lerp(zs[i-1],zs[i],t));const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(L,3));const m=new THREE.LineSegments(G,this.atm(new THREE.LineBasicMaterial({color:0x1d1d1f}),{key:'wire'}));m.userData.own=1;m.frustumCulled=false;g.add(m)}
+ powerline(x,z){const PX=71,g=this.group,P=[],wood=this.wood,add=(geo,m,a,b,c,ry=0,rz=0)=>{const k=new THREE.Mesh(geo,m);k.position.set(a,b,c);k.rotation.set(0,ry,rz);k.castShadow=true;k.userData.own=1;g.add(k)},pole=new THREE.CylinderGeometry(.15,.21,15.5,10),arm=new THREE.BoxGeometry(9.4,.24,.2),brace=new THREE.BoxGeometry(6.6,.11,.1),ins=new THREE.CylinderGeometry(.09,.09,.8,8),pot=this.pot??=this.atm(new THREE.MeshStandardMaterial({color:0x4a2c20,roughness:.3}),{key:'prop'}),zs=[-46,34+44,34+122,34+200,34+278,34+356];
+  for(const Z of zs){const y=height(PX,Z);for(const s of[-1,1])add(pole,wood,PX+s*2.4,y+7.4,Z);add(arm,wood,PX,y+13.4,Z);for(const s of[-1,1])add(brace,wood,PX,y+10.6,Z,0,s*.75);for(const s of[-4.2,0,4.2])add(ins,pot,PX+s,y+12.9,Z);P.push(y+12.5)}
+  const L=[];for(let i=1;i<zs.length;i++)for(const s of[-4.2,0,4.2])for(let j=0;j<16;j++)for(const t of[j/16,(j+1)/16])L.push(PX+s,lerp(P[i-1],P[i],t)-4*t*(1-t)*2.2,lerp(zs[i-1],zs[i],t));const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(L,3));const m=new THREE.LineSegments(G,this.atm(new THREE.LineBasicMaterial({color:0x1d1d1f}),{key:'wire'}));m.userData.own=1;m.frustumCulled=false;g.add(m)}
  makeSky(){
   this.mSky=new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,uniforms:{...this.u,t:{value:this.T.skydawn},uK:{value:1},uYaw:{value:0},uTint:{value:new THREE.Color(1,1,1)}},
    vertexShader:'varying vec3 d;void main(){d=position;gl_Position=projectionMatrix*mat4(mat3(viewMatrix))*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',

@@ -19,9 +19,9 @@ export const LOADS=[
 ];
 export const SCOPES=[
  {id:'iron',name:'Iron sights',min:1.6,max:1.6,price:0,light:.85,ret:'iron',note:'Post and notch. Close range only.'},
- {id:'s39',name:'Timberline 3-9x40',min:3,max:9,price:200,light:1,ret:'duplex',note:'Standard deer glass with a duplex reticle.'},
- {id:'s412',name:'Dawnlight 4-12x50',min:4,max:12,price:650,light:1.25,ret:'bdc',note:'Big bright lens for first and last light. Holdover dots.'},
- {id:'s525',name:'Surveyor 5-25x56',min:5,max:25,price:1700,light:1.35,ret:'moa',turret:true,note:'Marked reticle and a dial-up elevation turret.'},
+ {id:'s39',name:'Timberline 4-16x40',min:4,max:16,price:200,light:1,ret:'duplex',note:'Standard deer glass with a duplex reticle.'},
+ {id:'s412',name:'Dawnlight 5-20x50',min:5,max:20,price:650,light:1.25,ret:'bdc',note:'Big bright lens for first and last light. Holdover dots.'},
+ {id:'s525',name:'Surveyor 6-30x56',min:6,max:30,price:1700,light:1.35,ret:'moa',turret:true,note:'Marked reticle and a dial-up elevation turret.'},
 ];
 export const UPGRADES=[
  {id:'trigger',name:'Trigger job',price:[160,320,620],note:'Less jerk when the shot breaks.'},
@@ -38,16 +38,16 @@ export const GEAR=[
  {id:'bleat',name:'Doe bleat can',price:40,note:'Estrus bleat. Best from pre-rut on.'},
  {id:'rattle',name:'Rattling antlers',price:80,note:'A fake fight. Loud, best in the rut, spooks young deer.'},
  {id:'lure',name:'Doe-in-heat scent',price:120,note:'Bucks that cross your downwind side stop to check it instead of running, sometimes.'},
- {id:'range',name:'Laser rangefinder',price:220,note:'Exact yards to whatever you aim at.'},
+ {id:'range',name:'Laser rangefinder',price:220,note:'Reads the yards and the holdover for any deer in your scope.'},
  {id:'cams',name:'Trail cameras',price:260,note:'Shows which bucks are using each stand, and on what wind.'},
  {id:'seat',name:'Quiet seat and boots',price:150,note:'You make half as much noise moving.'},
 ];
 // x east, z south, metres. yaw: 0 north, 90 east.
 export const STANDS=[
- {id:'field',name:'Hayfield blind',x:-12,z:14,h:4.0,yaw:0,arc:78,type:'box',desc:'Tower blind on the south edge of a cut hayfield. Long, open shots of 35 to 140 yards.',far:[34,125],cover:.15},
- {id:'oak',name:'White oak ridge',x:-52,z:118,h:5.6,yaw:222,arc:80,type:'tree',desc:'Ladder stand in the acorns. Deer come close, 20 to 75 yards, and see and smell well.',far:[20,66],cover:.55},
- {id:'creek',name:'Creek crossing',x:-168,z:-22,h:1.35,yaw:284,arc:75,type:'ground',desc:'A gravel bar on a shallow mountain river. Deer wade across in the open, 15 to 70 yards. Your scent hangs low here.',far:[15,62],cover:.6},
- {id:'lane',name:'Powerline cut',x:60,z:34,h:6,yaw:180,arc:44,type:'tree',desc:'High stand looking down a cleared line. Deer cross fast at 45 to 180 yards.',far:[42,165],cover:.35},
+ {id:'field',name:'Hayfield blind',x:-12,z:14,h:4.0,yaw:0,arc:78,type:'box',desc:'Tower blind on the south edge of a cut hayfield. The longest open shots here, 100 to 390 yards.',far:[92,350],cover:.15},
+ {id:'oak',name:'White oak ridge',x:-52,z:118,h:5.6,yaw:222,arc:80,type:'tree',desc:'Ladder stand among old oaks, looking over a hollow to the grassy far slope. Shots of 140 to 330 yards.',far:[128,300],cover:.55},
+ {id:'creek',name:'Creek crossing',x:-168,z:-22,h:2.3,yaw:284,arc:75,type:'ground',desc:'A gravel bar on a shallow mountain river. Deer wade across in the open, 100 to 350 yards up the valley.',far:[92,320],cover:.6},
+ {id:'lane',name:'Powerline cut',x:60,z:34,h:6,yaw:180,arc:44,type:'tree',desc:'High stand looking down a cleared line. Deer cross the gap at 100 to 400 yards.',far:[92,362],cover:.35},
 ];
 export const WX={
  clear:{name:'Clear and frosty',sky:'skydawn',sun:5.2,amb:.55,fog:.0008,mist:.0045,snow:0,expo:1.02,move:1.05},
