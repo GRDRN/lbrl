@@ -74,9 +74,9 @@ const ease=t=>{t=clamp(t,0,1);return t*t*(3-2*t)};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 
 /* ---------- sculpted models and pictures ---------- */
-const MODELS=await fetch('models.json').then(r=>{if(!r.ok)throw Error('models '+r.status);return r.json()}),PIC={};
+const PIC={},MODELS=Object.assign({},...await Promise.all(['models.json','models2.json'].map(f=>fetch(f).then(r=>{if(!r.ok)throw Error(f+' '+r.status);return r.json()}))));
 const picture=(n,srgb,rep)=>{const t=new T.Texture();t.flipY=false;t.anisotropy=4;if(srgb)t.encoding=T.sRGBEncoding;if(rep)t.wrapS=t.wrapT=T.RepeatWrapping;PIC[n]=t;return new Promise((ok,no)=>{const i=new Image();i.onload=()=>{t.image=i;t.needsUpdate=true;ok()};i.onerror=()=>no(Error('picture '+n));i.src=n+'.webp'})};
-await Promise.all([...['soldier','zombie0','zombie1','zombie2','b0','b1','b2','g','cars'].flatMap(n=>[picture(n+'_c',true),picture(n+'_n')]),picture('road_c',true,true),picture('road_n',false,true),picture('road_r',false,true),picture('sea_n',false,true)]);
+await Promise.all([...['soldier','zombie0','zombie1','zombie2','b0','b1','b2','g','cars'].flatMap(n=>[picture(n+'_c',true),picture(n+'_n')]),picture('titan_c',true),picture('titan_n'),picture('titan_m'),picture('army_c',true),picture('army_n'),picture('army_m'),picture('road_c',true,true),picture('road_n',false,true),picture('road_r',false,true),picture('sea_n',false,true)]);
 const raw=(b,A)=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<u.length;i++)u[i]=s.charCodeAt(i);return new A(u.buffer)};
 function sculpt(n,mirror){const d=MODELS[n],p=Float32Array.from(raw(d.p,Int16Array),v=>v*d.s),q=raw(d.n,Int8Array),t=raw(d.t,Uint16Array),N=p.length/3,g=new T.BufferGeometry();
  if(mirror){for(let i=0;i<N;i++){p[i*3]*=-1;q[i*3]*=-1}for(let i=0;i<t.length;i+=3){const k=t[i];t[i]=t[i+1];t[i+1]=k}}
@@ -293,6 +293,10 @@ function hud(){const show=G.mode==='play'||G.mode==='pause';const live=show?Obje
  if(key!==hudKey){hudKey=key;const w=WEAPONS[G.w],c='#'+new T.Color(w.c).getHexString();$('boost').innerHTML=show?`<div class="w" style="--c:${c}">${w.name}<b>${WEAPONS.map((_,i)=>`<u class="${i<=G.w?'on':''}"></u>`).join('')}</b></div>`+(show?`<div class="a">${LADDER.map(k=>`<svg viewBox="0 0 24 24" class="${has(k)?'on':''}${has(k)>1?' x':''}"><path d="${MAJORS[k].i}"/></svg>`).join('')}</div>`:'')+live.map(k=>`<div style="--c:${BOOSTS[k].c}">${BOOSTS[k].name}<i data-k="${k}"></i></div>`).join(''):''}
  for(const e of $('boost').querySelectorAll('i'))e.style.transform=`scaleX(${Math.min(1,G.on[e.dataset.k]/(BOOSTS[e.dataset.k].secs*(1+up('long')*.4)))})`}
 
+/* ---------- sculpted machines ---------- */
+const machine=(p,A,B)=>{const m=new T.MeshStandardMaterial({map:PIC[p+'_c'],normalMap:PIC[p+'_n'],normalScale:new T.Vector2(1.2,1.2),roughness:.55,metalness:0,envMapIntensity:.85});m.onBeforeCompile=s=>{Object.assign(s.uniforms,{mK:{value:PIC[p+'_m']},mA:{value:A},mB:{value:B}});
+ s.fragmentShader='uniform sampler2D mK;uniform vec3 mA,mB;\n'+s.fragmentShader.replace('#include <map_fragment>','#include <map_fragment>\nvec3 mk=texture2D(mK,vUv).rgb;diffuseColor.rgb*=mix(vec3(1.),mA,mk.r)*mix(vec3(1.),mB,mk.g);').replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(.62,.36,mk.b);').replace('#include <metalnessmap_fragment>','float metalnessFactor=mk.b*.8;')};return m};
+const PA=new T.Color(1,1,1),PB=new T.Color(1,1,1),tM=machine('titan',PA,PB),aM=machine('army',PA.clone(),PB.clone()),GEO={},geo=(n,mir)=>GEO[n+(mir?'-':'')]||(GEO[n+(mir?'-':'')]=sculpt(n,mir)),tP=(p,n,mir)=>add(p,geo('t_'+n,mir),tM),aP=(p,n,mir)=>add(p,geo('m_'+n,mir),aM),grp=(p,x=0,y=0,z=0)=>{const g=new T.Group();g.position.set(x,y,z);p.add(g);return g};
 /* ---------- the titan, the sword and the rock ---------- */
 const slab=(w,h,d,b=.18,tx=1,tz=1)=>{ // bevelled block, optionally tapered toward the bottom
  b=Math.min(b,w/3,h/3,d/3);const s=new T.Shape(),x=w/2-b,y=h/2-b,c=b*1.4;
@@ -310,58 +314,19 @@ const pT=tex(plate,.12,.12),P={map:pT,bumpMap:pT,bumpScale:.03};
 const M={armor:mat(0xe9ecee,.34,.3,{envMapIntensity:.95,...P}),trim:mat(0xd8432f,.36,.3,P),dark:mat(0x25282e,.42,.75),mid:mat(0x70767e,.36,.8,P),glow:new T.MeshBasicMaterial({color:0xffb020,toneMapped:false})};
 const titan=new T.Group(),torso=new T.Group(),head=new T.Group();
 titan.scale.setScalar(.84);titan.position.set(-7.9,-5.3,-17.2);titan.rotation.y=.34;titan.add(torso);torso.position.y=8;torso.add(head);scene.add(titan);
-{
- const cyl=(a,b,h,s=14)=>new T.CylinderGeometry(a,b,h,s);
- for(const s of[-1,1]){ // legs
-  add(titan,slab(2.6,5,2.8,.3,.8,.8),M.armor,s*2.2,6.3,.6).rotation.x=-.25;add(titan,cyl(1,1,2.9).rotateZ(Math.PI/2),M.dark,s*2.2,3.9,1.2);
-  add(titan,slab(2.4,1.9,1,.25,.7),M.trim,s*2.2,4.1,2.3);add(titan,slab(3,6,3.2,.35,1.15,1.1),M.armor,s*2.3,.6,.9);add(titan,slab(.9,3.4,.5,.12),M.mid,s*2.3,1,2.6)}
- add(titan,slab(4.4,2,2.8,.3,.6),M.dark,0,8.4,0);add(titan,slab(1.7,2.3,.8,.2,.5),M.armor,0,8.3,1.5);
- for(let i=0;i<4;i++)add(torso,cyl(1.75-i*.08,1.85-i*.08,.42,18),i%2?M.mid:M.dark,0,.9+i*.45,0);
- add(torso,slab(6,3.6,3.8,.45,.6,.7),M.armor,0,4.4,.1); // chest
- add(torso,slab(3.1,2.4,.7,.25,.55),M.armor,0,4.5,2);add(torso,slab(1.5,.9,.4,.15,.7),M.trim,0,5.4,2.35);
- M.core=add(torso,cyl(.55,.55,.3,20).rotateX(Math.PI/2),M.glow,0,4.3,2.4,false);add(torso,new T.TorusGeometry(.68,.14,8,24),M.dark,0,4.3,2.42);
- for(const s of[-1,1]){
-  for(let i=0;i<3;i++)add(torso,slab(.95,.2,.3,.05),M.glow,s*2.05,4.75-i*.38,1.82,false).rotation.z=s*.18;
-  add(torso,slab(1.7,.9,2.6,.2),M.trim,s*2.1,6.2,.1).rotation.z=-s*.2;
-  const p=add(torso,slab(3,2.7,3.7,.45,.85,.85),M.armor,s*4.5,5.9,0);p.rotation.z=-s*.24; // shoulders
-  add(p,slab(2.2,.4,3,.12),M.trim,s*.15,1.4,0);add(p,cyl(.6,.6,.25,16).rotateX(Math.PI/2),M.mid,0,.1,1.85);add(p,cyl(.32,.32,.3,12).rotateX(Math.PI/2),M.dark,0,.1,1.92);
-  const t=add(torso,cyl(.55,.8,4.4,10),M.mid,s*2,6.6,-2.4);t.rotation.x=-.3;t.rotation.z=-s*.16; // exhaust stacks
-  add(t,cyl(.66,.66,.5,10),M.trim,0,1.7,0);add(t,cyl(.42,.42,.1,10),M.glow,0,2.22,0,false)}
- add(torso,slab(3.6,3.2,1.6,.3),M.dark,0,4.8,-2.2);
- head.position.set(0,7.7,.7);head.scale.setScalar(1.25); // head: domed helm, one round eye
- add(head,cyl(.7,.9,.9,12),M.dark,0,-.5,0);add(head,new T.SphereGeometry(1.25,20,12,0,6.3,0,1.75).scale(1,1.1,1.12),M.armor,0,.45,0);
- add(head,slab(2.1,1,1.9,.25,.7,.8),M.armor,0,0,.25);add(head,slab(1.1,.55,.5,.12,.6),M.mid,0,-.2,1.2);
- add(head,cyl(.62,.7,.45,20).rotateX(Math.PI/2),M.dark,0,.75,1.12);M.eye=add(head,new T.SphereGeometry(.44,16,10),M.glow,0,.75,1.2,false);
- add(head,slab(.32,.7,2.6,.1),M.trim,0,1.75,-.15).rotation.x=.12;
- for(const s of[-1,1]){add(head,cyl(.5,.5,.35,14).rotateZ(Math.PI/2),M.mid,s*1.25,.45,0)}
-}
-{ // cables, pistons and lamps that catch the light
- const tube=(o,a,b,c,r,m)=>add(o,new T.TubeGeometry(new T.QuadraticBezierCurve3(new T.Vector3(...a),new T.Vector3(...b),new T.Vector3(...c)),14,r,7),m);
- for(const s of[-1,1]){tube(torso,[s*1.6,1.2,1.3],[s*2.9,1.6,2.1],[s*2.1,3.2,1.9],.14,M.dark);tube(torso,[s*1,1,1.6],[s*1.7,1.6,2.6],[s*1.3,3.1,2.1],.11,M.trim);
-  tube(torso,[s*1.1,6.3,1.4],[s*1.9,7.6,1.8],[s*.7,7.3,1],.12,M.dark);add(titan,new T.CylinderGeometry(.16,.16,3,8),M.mid,s*3.4,5.2,1.9).rotation.x=-.2;add(titan,new T.CylinderGeometry(.26,.26,1.6,8),M.dark,s*3.4,4.3,2.1).rotation.x=-.2;
-  add(torso,new T.SphereGeometry(.16,8,6),M.glow,s*3.6,7.4,1.3,false)}
-}
-const mkArm=()=>{const u=new T.Group(),f=new T.Group();
- add(u,new T.SphereGeometry(1.05,14,10),M.dark);add(u,slab(1.5,1.5,3.6,.25),M.mid,0,0,2);add(u,slab(2,2,1.9,.3),M.armor,0,0,2);
- add(f,new T.SphereGeometry(.95,14,10),M.dark);add(f,slab(2.2,2.2,3.4,.4),M.armor,0,0,2.1);add(f,slab(1.2,.4,2.6,.1),M.trim,0,1.15,2.1);
- add(f,new T.CylinderGeometry(.8,.8,.5,12).rotateX(Math.PI/2),M.dark,0,0,4);
- add(f,slab(1.7,1.6,1.3,.25),M.armor,0,0,4.6);for(let i=0;i<4;i++)add(f,slab(.42,.5,1,.1),M.mid,-.63+i*.42,-.65,5.1);
- u.scale.setScalar(.84);f.scale.setScalar(.84);scene.add(u,f);return[u,f]};
-const arms=[mkArm(),mkArm()],V=()=>new T.Vector3(),vA=V(),vB=V(),vC=V(),vD=V(),vE=V();
+for(const m of[true,false])tP(titan,'leg',m);tP(titan,'hip');tP(torso,'torso');tP(head,'head');head.position.set(0,7.7,.7);head.scale.setScalar(1.25);
+M.core=add(torso,new T.CylinderGeometry(.56,.56,.1,24).rotateX(Math.PI/2),M.glow,0,4.3,2.42,false);M.eye=add(head,new T.SphereGeometry(.44,18,12),M.glow,0,.75,1.16,false);
+for(const s of[-1,1]){for(let i=0;i<3;i++)add(torso,slab(1.0,.2,.16,.05),M.glow,s*2.05,4.75-i*.38,1.78,false).rotation.set(0,s*.16,s*.18);
+ const t=new T.Group();t.position.set(s*2,6.6,-2.4);t.rotation.set(-.3,0,-s*.16);torso.add(t);add(t,new T.CylinderGeometry(.48,.48,.1,14),M.glow,0,2.08,0,false);add(torso,new T.SphereGeometry(.13,8,6),M.glow,s*3.75,7.55,1.6,false)}
+const mkArm=m=>{const u=new T.Group(),f=new T.Group();tP(u,'upper',m);tP(f,'fore',m);u.scale.setScalar(.84);f.scale.setScalar(.84);scene.add(u,f);return[u,f]};
+const arms=[mkArm(true),mkArm(false)],V=()=>new T.Vector3(),vA=V(),vB=V(),vC=V(),vD=V(),vE=V();
 function poseArms(){titan.updateMatrixWorld(true);sword.updateMatrixWorld(true);
  [-1,1].forEach((s,i)=>{const[u,f]=arms[i],a=torso.localToWorld(vA.set(s*4.4,5.2,.5)),h=sword.localToWorld(vB.set(0,s<0?9.7:8.3,0));
   const L1=3.5,L2=4,d=vC.copy(h).sub(a),len=Math.min(d.length(),L1+L2-.05);d.normalize();
   const k=clamp((L1*L1+len*len-L2*L2)/(2*L1*len),-1,1),out=vD.set(s*1.1,-1.1,-.3).applyQuaternion(titan.quaternion);out.addScaledVector(d,-out.dot(d)).normalize();
   const el=vE.copy(a).addScaledVector(d,L1*k).addScaledVector(out,L1*Math.sqrt(1-k*k));u.position.copy(a);u.lookAt(el);f.position.copy(el);f.lookAt(h)})}
 const sword=new T.Group(),bladeGlow=new T.MeshBasicMaterial({color:0xffb020,toneMapped:false});scene.add(sword);
-{
- const b=new T.Shape();[[0,-1],[.75,.7],[.62,6],[-.62,6],[-.75,.7]].forEach((p,i)=>i?b.lineTo(...p):b.moveTo(...p));
- add(sword,new T.ExtrudeGeometry(b,{depth:.22,bevelSize:.08,bevelThickness:.1,bevelSegments:1}),M.dark,0,0,-.11);
- for(const s of[-1,1])add(sword,slab(.3,5.6,.5,.08),bladeGlow,s*.6,3.2,0,false);add(sword,slab(.16,5,.54,.05),bladeGlow,0,3.2,0,false);
- add(sword,slab(2.9,.75,.9,.2),M.trim,0,6.4,0);for(const s of[-1,1])add(sword,slab(.6,1.5,.8,.16),M.dark,s*1.4,6.8,0).rotation.z=-s*.4;
- add(sword,new T.CylinderGeometry(.26,.26,4.2,10),M.dark,0,8.8,0);for(let i=0;i<5;i++)add(sword,new T.TorusGeometry(.28,.06,6,12).rotateX(Math.PI/2),M.mid,0,7.4+i*.7,0);
- add(sword,new T.OctahedronGeometry(.5,0),bladeGlow,0,11.2,0,false);
-}
+tP(sword,'sword');for(const s of[-1,1])add(sword,slab(.12,5.2,.44,.05),bladeGlow,s*.66,3.5,0,false);add(sword,slab(.12,4.6,.56,.04),bladeGlow,0,3.4,0,false);add(sword,new T.OctahedronGeometry(.42,0),bladeGlow,0,11.25,0,false);
 const rock=new T.Group();rock.position.set(-3,0,-11.4);scene.add(rock);
 const crackC=canv(512,512,()=>{}),crackT=tex(crackC),cracks=[];
 for(let i=0;i<16;i++){let x=256+rnd(-60,60),y=20,a=[[x,y]];const dx=(i%8-3.5)*9;for(let j=0;j<13;j++)a.push([x+=dx+rnd(-26,26),y+=rnd(22,50)]);cracks.push(a)}
@@ -471,27 +436,24 @@ const MAJORS={ // the ladder: each vault holds the next one down this list, then
 const LADDER=Object.keys(MAJORS),nextPrize=m=>{const l=Math.min(...LADDER.map(k=>m[k]||0));return LADDER.find(k=>(m[k]||0)===l)};
 const kit=()=>{const A=mat(0x4d6b8f,.45,.35,P),S=mat(0x7b828a,.4,.75,P),D=mat(0x23262c,.6,.5),Y=mat(0xe0a526,.45,.25,P),L=new T.MeshBasicMaterial({color:lin(0x5fe8ff).multiplyScalar(2),toneMapped:false});return{A,S,D,Y,L}};
 const K=kit(),cy=(a,b,h,s=14)=>new T.CylinderGeometry(a,b,h,s);
-function mkTank(){const o=new T.Group();add(o,slab(2.5,.75,3.9,.2),K.A,0,.95,0);add(o,slab(1.9,.4,1.1,.12),K.A,0,.9,-2).rotation.x=.45;for(const s of[-1,1]){add(o,slab(.62,.85,4.2,.25),K.D,s*1.3,.48,0);for(let i=0;i<5;i++)add(o,cy(.34,.34,.66,12).rotateZ(Math.PI/2),K.S,s*1.32,.42,-1.55+i*.78);add(o,slab(.7,.12,4.1,.04),K.Y,s*1.3,1,0)}
- const t=new T.Group();t.position.y=1.35;o.add(t);add(t,slab(1.75,.7,2,.22,1.15,1.1),K.A,0,.3,.1);add(t,cy(.17,.2,2.7,12).rotateX(Math.PI/2),K.S,0,.35,-2);add(t,cy(.27,.27,.5,12).rotateX(Math.PI/2),K.D,0,.35,-3.2);add(t,cy(.38,.42,.22,14),K.D,-.4,.75,.4);add(t,slab(.5,.1,.08,.03),K.L,.45,.55,-.98,false);add(t,cy(.025,.025,1.6,5),K.D,.7,1.3,.8);o.t=t;return o}
-function mkTurret(){const o=new T.Group();add(o,cy(.62,.8,.35,8),K.D,0,.18,0);add(o,cy(.24,.32,.8,10),K.S,0,.7,0);const t=new T.Group();t.position.y=1.35;o.add(t);add(t,slab(.95,.75,1.15,.16),K.A,0,0,.1);add(t,slab(1,.16,.7,.05),K.Y,0,.42,.1);const g=new T.Group();g.position.z=-.5;t.add(g);t.g=g;for(let i=0;i<6;i++)add(g,cy(.075,.075,1.7,7).rotateX(Math.PI/2),K.S,Math.cos(i*1.047)*.2,Math.sin(i*1.047)*.2,-.85);for(const z of[-.35,-1.15,-1.62])add(g,cy(.31,.31,.14,12).rotateX(Math.PI/2),K.D,0,0,z);add(t,cy(.42,.42,.6,12).rotateZ(Math.PI/2),K.Y,.65,-.1,.2);add(t,new T.SphereGeometry(.13,10,8),K.L,0,.2,-.52,false);o.t=t;return o}
-function mkJet(){const o=new T.Group();add(o,bone(.42,.36,[0,0,1.8],[0,0,-1.6],12),K.A);add(o,new T.ConeGeometry(.42,1.5,12).rotateX(-Math.PI/2),K.S,0,0,-2.5);add(o,new T.SphereGeometry(.34,12,8).scale(.8,.8,2),K.L,0,.32,-1.1,false);const w=new T.Shape();[[0,-1],[3,.9],[3,1.4],[0,1.2]].forEach((p,i)=>i?w.lineTo(...p):w.moveTo(...p));const g=new T.ExtrudeGeometry(w,{depth:.1,bevelEnabled:false}).rotateX(Math.PI/2);
- for(const s of[-1,1]){const q=add(o,g,K.A);q.scale.x=s;q.material=K.A2||(K.A2=Object.assign(K.A.clone(),{side:T.DoubleSide}));const v=add(o,slab(.1,1.1,.9,.03,1,1.3),K.Y,s*.5,.6,1.5);v.rotation.z=-s*.35;add(o,cy(.24,.2,.5,10).rotateX(Math.PI/2),K.D,s*.28,0,2.1);add(o,cy(.17,.17,.1,10).rotateX(Math.PI/2),K.L,s*.28,0,2.36,false)}return o}
+function mkTank(){const o=new T.Group();aP(o,'hull');const t=grp(o,0,1.35,0);aP(t,'tur');add(t,slab(.34,.12,.04,.03),K.L,.45,.8,-.72,false);add(t,cy(.02,.012,1.7,5),K.D,.72,1.4,.95);add(t,cy(.02,.012,1.3,5),K.D,-.78,1.2,.95);o.t=t;return o}
+function mkTurret(){const o=new T.Group();aP(o,'gbase');const t=grp(o,0,1.35,0);aP(t,'ghead');t.g=grp(t,0,0,-.5);aP(t.g,'gbar');add(t,new T.SphereGeometry(.07,10,8),K.L,-.28,.24,-.44,false);o.t=t;return o}
+function mkJet(){const o=new T.Group();aP(o,'jet');for(const s of[-1,1])add(o,cy(.17,.17,.06,12).rotateX(Math.PI/2),K.L,s*.28,0,2.24,false);return o}
 const domeMat=()=>new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{a:{value:1},t:uT},vertexShader:'varying vec3 n,v,p;void main(){p=position;n=normalize(normalMatrix*normal);vec4 q=modelViewMatrix*vec4(position,1.);v=normalize(-q.xyz);gl_Position=projectionMatrix*q;}',fragmentShader:'varying vec3 n,v,p;uniform float a,t;void main(){float f=pow(1.-abs(dot(n,v)),2.2);float l=smoothstep(.93,1.,abs(sin(p.y*9.-t*2.)));gl_FragColor=vec4(vec3(.2,.7,1.)*(f*1.1+l*.12+.04)*a,1.);}'});
-function mkShield(){const o=new T.Group();add(o,cy(.9,1.1,.5,8),K.D,0,.25,0);add(o,cy(.35,.6,.9,10),K.S,0,.9,0);const t=add(o,new T.IcosahedronGeometry(.6,0),K.L,0,2.1,0,false);for(let i=0;i<3;i++){const a=add(o,slab(.2,1.9,.35,.06),K.Y,Math.cos(i*2.09)*.95,1.3,Math.sin(i*2.09)*.95);a.rotation.y=-i*2.09}o.add(new T.Mesh(new T.SphereGeometry(1.5,20,14),domeMat()));o.children[o.children.length-1].position.y=1.7;o.t=t;return o}
-function mkDrone(){const o=new T.Group();add(o,slab(.42,.2,.6,.07),K.A,0,0,0);add(o,new T.SphereGeometry(.13,10,8),K.L,0,-.08,-.3,false);add(o,cy(.04,.04,.4,6).rotateX(Math.PI/2),K.D,0,-.16,-.3);o.r=[];for(const x of[-1,1])for(const z of[-1,1]){add(o,bone(.035,.03,[0,0,0],[x*.42,.05,z*.38],5),K.D);add(o,new T.TorusGeometry(.23,.03,6,16).rotateX(Math.PI/2),K.Y,x*.42,.08,z*.38);const b=add(o,new T.BoxGeometry(.42,.015,.05),K.S,x*.42,.1,z*.38,false);o.r.push(b)}return o}
+function mkShield(){const o=new T.Group();aP(o,'shield');const t=add(o,new T.IcosahedronGeometry(.42,1),K.L,0,2.1,0,false);o.add(new T.Mesh(new T.SphereGeometry(1.5,20,14),domeMat()));o.children[o.children.length-1].position.y=1.7;o.t=t;return o}
+function mkDrone(){const o=new T.Group();aP(o,'drone');add(o,new T.SphereGeometry(.075,10,8),K.L,0,-.1,-.36,false);o.r=[];for(const x of[-1,1])for(const z of[-1,1])o.r.push(add(o,new T.BoxGeometry(.42,.012,.045),K.S,x*.42,.12,z*.38,false));return o}
 function mkSwarm(){const o=new T.Group();for(const[x,y,z]of[[0,1.9,0],[-.7,1,.3],[.7,1.1,-.3]]){const d=mkDrone();d.position.set(x,y,z);d.scale.setScalar(1.15);o.add(d)}return o}
-function mkMech(){const o=new T.Group();o.legs=[-1,1].map(s=>{const g=new T.Group();g.position.set(s*.55,1.75,0);o.add(g);add(g,slab(.42,1,.55,.1),K.A,0,-.35,-.12).rotation.x=.4;add(g,cy(.2,.2,.5,10).rotateZ(Math.PI/2),K.D,0,-.85,-.32);add(g,slab(.36,1,.42,.09),K.S,0,-1.25,-.1).rotation.x=-.35;add(g,slab(.62,.22,1,.07),K.D,0,-1.66,-.05);return g});
- const b=new T.Group();b.position.y=1.85;o.add(b);o.b=b;add(b,slab(1.1,.4,.7,.1),K.D,0,0,0);add(b,slab(1.7,1.35,1.2,.22,.7,.8),K.A,0,.85,.1);add(b,slab(1,.7,.35,.1),K.Y,0,.55,-.55);add(b,new T.SphereGeometry(.5,14,10,0,6.3,0,1.7),new T.MeshStandardMaterial({color:lin(0x8fdcff),transparent:true,opacity:.45,roughness:.05}),0,1.35,-.15);add(b,ball(.2,0,1.5,-.1),mat(0x2a6bdc,.6,.1));add(b,slab(.9,.9,.5,.12),K.D,0,.9,.85);for(const s of[-1,1])add(b,cy(.13,.17,.7,8),K.S,s*.3,1.55,.9);
- for(const s of[-1,1]){add(b,slab(.75,.65,.85,.16),K.Y,s*1.2,1.25,.05);add(b,slab(.4,.75,.45,.1),K.S,s*1.3,.75,0);add(b,slab(.5,.5,1,.1),K.A,s*1.3,.4,-.45);if(s<0)for(let i=0;i<4;i++)add(b,cy(.07,.07,.9,7).rotateX(Math.PI/2),K.D,-1.3+(i%2-.5)*.2,.4+((i>>1)-.5)*.2,-1.2);else add(b,cy(.18,.22,.9,10).rotateX(Math.PI/2),K.D,1.3,.4,-1.2)}
- add(b,slab(.9,.5,.8,.08),K.D,-.75,1.95,.25);for(let i=0;i<6;i++)add(b,cy(.09,.09,.1,8).rotateX(Math.PI/2),K.L,-1.03+(i%3)*.28,1.85+(i>2?.22:0),-.16,false);return o}
+const mGlass=new T.MeshStandardMaterial({color:lin(0x9fdcff),transparent:true,opacity:.34,roughness:.04,envMapIntensity:1.6,depthWrite:false});
+function mkMech(){const o=new T.Group();o.legs=[-1,1].map(s=>{const g=grp(o,s*.55,1.75,0);aP(g,'mleg',s<0);return g});const b=o.b=grp(o,0,1.85,0);aP(b,'mbody');add(b,ball(.2,0,1.42,-.12),mat(0x2a5fc0,.6,.1));add(b,new T.SphereGeometry(.5,18,12,0,6.3,0,1.6),mGlass,0,1.3,-.15,false);
+ for(let i=0;i<6;i++)add(b,cy(.085,.085,.06,10).rotateX(Math.PI/2),K.L,-1.03+(i%3)*.28,1.84+(i>2?.22:0),-.18,false);return o}
 const gSkin=new T.MeshStandardMaterial({map:PIC.g_c,normalMap:PIC.g_n,normalScale:new T.Vector2(1.2,1.2),roughness:.78,envMapIntensity:.6}),gPart=(p,n,mir)=>add(p,sculpt('g_'+n,mir),gSkin);
 function mkGiant(){const o=new T.Group(),b=new T.Group(),h=new T.Group();gPart(o,'legs');b.position.y=6;o.add(b);gPart(b,'body');h.position.set(0,5.5,.3);b.add(h);gPart(h,'head');o.b=b;o.h=h;return o}
 function mkGiantToy(){const o=new T.Group(),g=mkGiant();g.scale.setScalar(.27);o.add(g);for(const s of[-1,1]){const u=gPart(g,'upper',s<0),f=gPart(g,'fore',s<0);u.position.set(s*2.9,10.1,.2);u.lookAt(s*3.8,7.1,1.2);f.position.set(s*3.8,7.1,1.2);f.lookAt(s*1.9,7.6,4.6)}return o}
 const MAKE={tank:mkTank,turret:mkTurret,jet:mkJet,shield:mkShield,drone:mkSwarm,mech:mkMech,giant:mkGiantToy};
 const vault=new T.Group();vault.position.set(-3,0,-11.5);scene.add(vault);const prize={},vParts=[];
 {const G2=new T.MeshStandardMaterial({color:lin(0x8fdcff),transparent:true,opacity:.2,roughness:.05,metalness:.2,envMapIntensity:1.6,depthWrite:false,side:T.DoubleSide});vault.glass=add(vault,cy(2.05,2.05,4.6,28,1,true),G2,0,3,0,false);
- add(vault,cy(2.5,2.75,.9,8),K.D,0,.45,0);add(vault,cy(2.3,2.5,.3,8),K.Y,0,1,0);add(vault,cy(1.9,1.9,.08,24),K.L,0,1.18,0,false);const cap=add(vault,cy(1.7,2.4,.9,8),K.A,0,5.7,0);add(cap,cy(.8,1.2,.5,8),K.D,0,.65,0);add(cap,cy(2.42,2.42,.12,8),K.L,0,-.42,0,false);vault.cap=cap;
- for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,g=new T.Group();g.position.set(Math.sin(a)*2.2,3,Math.cos(a)*2.2);g.rotation.y=a;add(g,slab(1.25,i%2?1.5:2.1,.35,.1),i%2?K.S:K.A,0,i%2?-1.2:-.9,.1);add(g,slab(.24,4.5,.4,.06),K.D,-.82,0,0);if(i%2===0)add(g,slab(.7,.14,.1,.03),K.Y,0,-.5,.32);vault.add(g);vParts.push(g)}
+ aP(vault,'vbase');add(vault,cy(1.9,1.9,.06,28),K.L,0,1.17,0,false);const cap=vault.cap=grp(vault,0,5.7,0);aP(cap,'vcap');add(cap,cy(2.5,2.5,.09,8),K.L,0,-.44,0,false);
+ for(let i=0;i<8;i++){const a=i*Math.PI/4+.39,g=new T.Group();g.position.set(Math.sin(a)*2.2,3,Math.cos(a)*2.2);g.rotation.y=a;aP(g,'vpan'+i%2);vault.add(g);vParts.push(g)}
  for(const k in MAKE){const p=MAKE[k]();p.scale.setScalar(k==='tank'?.62:k==='jet'?.6:k==='turret'?1.25:k==='mech'?.95:k==='drone'?1.3:1);p.position.y=k==='jet'?3.2:1.25;vault.add(p);prize[k]=p}}
 const tankO=mkTank(),jetO=mkJet(),sentry=[mkTurret(),mkTurret()],dome=new T.Mesh(new T.SphereGeometry(1,32,16,0,6.3,0,Math.PI/2),domeMat());tankO.scale.setScalar(.92);jetO.scale.setScalar(1.35);scene.add(tankO,jetO,...sentry,dome);sentry.forEach((s,i)=>s.position.set(i?5.05:-5.05,.25,-3.2));
 const has=k=>(G.major&&G.major[k])||0;
@@ -563,7 +525,7 @@ function pickLeft(){ // a vault first, then mostly alternate, so no two attempts
 function reset(lvl,kind='colossus'){giant.up=0;clearZones();bossM.forEach(b=>b.o.visible=false);while(gates.length)drop(gates,0);while(barrels.length)drop(barrels,0);while(crates.length)drop(crates,0);pp.length=deb.length=sm.length=0;hudKey='';
  const t=titanOf(lvl);t.hp=kind==='major'?vaultHp(0,lvl):Math.round(t.hp*TUNE.hp/1000)*1000;G={mode:'title',lvl,t,kind,prize:kind==='major'?nextPrize(save.major):'',got:[],vi:0,major:{...save.major},hp:t.hp,z:[],b:[],x:-2.6,tx:-2.6,n:0,waves:0,gates:0,tail:-44,sq:[],w:Math.min(up('arms'),3),on:{},guns:0,fire:0,time:0,kills:0,shake:0,fin:0,msgT:0,most:0,stage:0,killZ:9};
  for(let i=0;i<3+up('start')*3;i++)join(false);
- M.armor.color.set(t.armor).convertSRGBToLinear();M.trim.color.set(t.trim).convertSRGBToLinear();M.glow.color.set(t.glow).convertSRGBToLinear().multiplyScalar(2);bladeGlow.color.copy(M.glow.color);wave.material.color.set(t.glow);
+ M.armor.color.set(t.armor).convertSRGBToLinear();M.trim.color.set(t.trim).convertSRGBToLinear();PA.copy(M.armor.color);PB.copy(M.trim.color);M.glow.color.set(t.glow).convertSRGBToLinear().multiplyScalar(2);bladeGlow.color.copy(M.glow.color);wave.material.color.set(t.glow);
  setLeft();shells.forEach(s=>s.visible=true);wave.visible=false;crackStage=-1;titan.position.y=-5.3;torso.rotation.set(0,0,0);G.shield=shieldMax();addCrate(-27,'rapid',10);feed();
  $('lvl').innerHTML=`Bridge ${lvl}<small>${kind==='major'?'Beat the boss':'Free '+t.name}</small>`}
 function join(fx=true){G.sq.push({ox:0,oz:0,p:rnd(6),j:fx?1:0});if(G.sq.length>G.most)G.most=G.sq.length}

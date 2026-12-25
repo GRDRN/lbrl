@@ -41,7 +41,7 @@ window.GAMES = [
     blurb: "Stock kart thunder with the LBRL field. Pick one of 22 league drivers in their own car and a speed class from 50cc to 200cc, then race seven rivals on eight tracks: a desert canyon, a banked superspeedway, a mountain road, a bayou, a snow pass, a night city, a dirt oval and a beach. Run single races or an eight-race season for the LBRL Cup. Slide to earn boosts, bank up to five, and draft your way to the front.",
     controls: [["Phone", "Thumb slider to steer, with Gas, Brake, E-brake and Boost buttons. Tap the E-brake while steering to drift."],
                ["Keyboard", "Arrows or WASD to drive and brake, Space for the E-brake to drift, Shift to boost, E to use an item, P to pause."]] },
-  { title: "Colossus Bridge", url: "games/colossus-bridge/", image: "assets/games/colossus-bridge.jpg?v=2", label: "Crowd shooter",
+  { title: "Colossus Bridge", url: "games/colossus-bridge/", image: "assets/games/colossus-bridge.jpg?v=3", label: "Crowd shooter",
     blurb: "Hold the bridge against a horde that never stops coming. Shoot the gates to grow your squad, then break open vaults for Gatling guns, air strikes, mech suits and a giant, and take down the boss.",
     controls: [["Phone", "Drag left and right to move your squad. It fires on its own."],
                ["Keyboard", "Left and Right arrows or A and D to move, P to pause."]] },
