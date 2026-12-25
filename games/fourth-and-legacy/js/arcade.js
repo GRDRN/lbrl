@@ -27,19 +27,19 @@ class Arcade{
 }
 Object.assign(Play.prototype,{
  arcFire(t){return this.arc&&this.arc.on&&this.arc.fire[this.tm[t]]>0},
- arcStep(dt){const X=this.arc;if(!X||!X.on)return;const hs=this.human=='off'?0:this.human=='def'?1:-1,c=this.car,run=c&&(c!=this.qb||this.mode=='run');
+ arcStep(dt){const X=this.arc;if(!X||!X.on)return;const c=this.car,run=c&&(c!=this.qb||this.mode=='run');
   if(this.frz>0)this.frz-=dt;for(const a of this.A){a.bst=1;a.tb=0;const p=a.pw;if(p){p.T-=dt;if(p.T<=0)a.pw=null;else if(p.k=='speed')a.bst=1.22;else if(p.k=='giant')a.bst=1.05}if(this.frz>0&&a.t==this.frT)a.bst*=.58}
   for(const t of[0,1]){const T=this.tm[t],fire=X.fire[T]>0;let a=null;
-   if(t==hs){const h=this.ctl;if(this.inp.turbo&&h&&h.t==t)a=h}
+   if(this.H[t]){const h=this.C[t];if(this.I[t].turbo&&h&&h.t==t)a=h}
    else if(run){const ok=X.st[T]>(this['cp'+t]?0:40);if(c.t==t){const[,m]=this.near(c,c.t?this.O:this.D,d=>!d.down&&d.stun<=0&&!d.eng);if(ok&&m<6)a=c}else{const[d,m]=this.near(c,c.t?this.O:this.D,d=>!d.down&&d.stun<=0&&!d.eng);if(ok&&m>1.6&&m<9)a=d}this['cp'+t]=!!a}
    const go=a&&!a.down&&a.stun<=0&&!a.eng&&hyp(a.vx,a.vy)>1.5&&!X.wind[T];
-   if(go){a.bst*=t==hs?ARC.turbo:ARC.cpu[X.lv??1];a.tb=1;if(!fire){X.st[T]=Math.max(0,X.st[T]-ARC.drain*dt);if(X.st[T]<=0){X.wind[T]=1;if(t==hs)this.e('wind')}}}
+   if(go){a.bst*=this.H[t]?ARC.turbo:ARC.cpu[X.lv??1];a.tb=1;if(!fire){X.st[T]=Math.max(0,X.st[T]-ARC.drain*dt);if(X.st[T]<=0){X.wind[T]=1;if(this.H[t])this.e('wind',T)}}}
    else{X.st[T]=Math.min(100,X.st[T]+ARC.regen*dt);if(X.st[T]>ARC.wake)X.wind[T]=0}}
-  for(const t of[0,1]){const T=this.tm[t],to=t==hs?this.ctl:c&&c.t==t?c:null;
+  for(const t of[0,1]){const T=this.tm[t],to=this.H[t]?this.C[t]:c&&c.t==t?c:null;
    // a boost follows the ball on a throw, or you when you switch defenders
    if(to&&!to.pw){const a=this.A.find(a=>a.pw&&a.t==t&&a!=to);if(a){to.pw=a.pw;a.pw=null}}
    // the computer spends its own when a tackler closes in, or to run down a big gain
-   if(t!=hs&&run&&X.hold[T].length&&rnd()<dt*1.5){if(c.t==t){if(this.near(c,c.t?this.O:this.D,d=>!d.down&&d.stun<=0&&!d.eng)[1]<4.5)this.arcUse(t,c)}else if(!c.t&&c.y>this.los+6){const[d,m]=this.near(c,this.D,d=>!d.down&&d.stun<=0&&!d.eng);if(d&&m<8)this.arcUse(t,d)}}}},
+   if(!this.H[t]&&run&&X.hold[T].length&&rnd()<dt*1.5){if(c.t==t){if(this.near(c,c.t?this.O:this.D,d=>!d.down&&d.stun<=0&&!d.eng)[1]<4.5)this.arcUse(t,c)}else if(!c.t&&c.y>this.los+6){const[d,m]=this.near(c,this.D,d=>!d.down&&d.stun<=0&&!d.eng);if(d&&m<8)this.arcUse(t,d)}}}},
  arcUse(t,a){const h=this.arc.hold[this.tm[t]];if(this.ph!='live'||!a||a.down||a.pw||!h.length)return false;this.arcTake(a,h.shift());return true},
  arcTake(a,k){const X=this.arc,T=this.tm[a.t];if(k=='freeze'){this.frz=POW.freeze.T;this.frT=1-a.t}else{a.pw={k,T:POW[k].T};if(k=='speed'){X.st[T]=100;X.wind[T]=0}if(k=='shield'&&a!=this.car){a.free=POW.shield.T;if(a.eng)this.unlock(a)}}this.e('pow',{k,a})},
  // chance that a tackle sticks, after boosts
@@ -65,7 +65,7 @@ Object.assign(Match.prototype,{
    // slide the same thumb onto a move or the power-up and it fires, with turbo still held
    mv=e=>{if(!t0)return;const x=document.elementFromPoint(e.clientX,e.clientY),h=x&&x.closest('.ab,#pu');if(h&&h!=over&&this.el.contains(h))h.onpointerdown({preventDefault(){},stopPropagation(){}});if(h)t0=1;over=h};b.onpointerdown=dn;b.onpointermove=mv;b.onpointerup=up;b.onpointercancel=up;b.oncontextmenu=e=>e.preventDefault();b.onclick=e=>{if(e.detail===0)this.inp.turbo=this.inp.turbo?0:1};
   this.el.querySelectorAll('.tm').forEach(e=>e.append(el('<i class="hy"><b></b></i>'),el('<i class="rn"></i>')))},
- arcTick(){const X=this.arc,P=this.P,me=this.me,on=X.on&&P&&!P.kick&&P.ph=='live'&&!!P.human;if(this.keys.ShiftLeft&&on)this.inp.turbo=1;else if(this.shK)this.inp.turbo=0;this.shK=!!this.keys.ShiftLeft;if(!on&&this.inp.turbo&&(!P||P.ph!='live'))this.inp.turbo=0;
+ arcTick(){const X=this.arc,P=this.P,me=this.me,on=X.on&&P&&!P.kick&&(P.ph=='live'||P.ph=='pre'&&P.human=='def')&&!!P.human;if(this.keys.ShiftLeft&&on)this.inp.turbo=1;else if(this.shK)this.inp.turbo=0;this.shK=!!this.keys.ShiftLeft;if(!on&&this.inp.turbo&&(!P||P.ph!='live'))this.inp.turbo=0;
   if(on!=this.tbOn){this.tbOn=on;this.tb.classList.toggle('on',on);this.el.classList.toggle('tbo',on)}
   const H=X.on&&P&&!P.kick&&(P.ph=='live'||P.ph=='pre')&&P.human?X.hold[me]:[],hk=H.join();if(hk!=this.puK){this.puK=hk;const u=this.pu_;u.className=H.length?'on':'';if(H.length){u.style.setProperty('--c',POW[H[0]].c);u.innerHTML=ico(H[0],30)+`<b>${POW[H[0]].nm.split(' ')[0]}</b>`+(H.length>1?'<i>2</i>':'');u.setAttribute('aria-label','Use '+POW[H[0]].nm)}}
   if(on){const s=Math.round(X.st[me]),f=X.fire[me]>0,c=(f?'fire ':'')+(X.wind[me]?'out ':'')+(this.inp.turbo?'dn ':'');if(s!=this.tbS){this.tbS=s;this.tb.style.setProperty('--p',(f?100:s)+'%')}if(c!=this.tbC){this.tbC=c;this.tb.className='on '+c}}
@@ -73,10 +73,11 @@ Object.assign(Match.prototype,{
  arcSay(k,t){const e=this.pwE;e.style.setProperty('--c',POW[k].c);e.innerHTML=ico(k,26)+`<b>${t}</b>`;e.className='on';clearTimeout(this.pwt);this.pwt=setTimeout(()=>e.className='',1300)},
  arcEvent(n,d){const P=this.P,V=this.V;if(n=='pow'){const p=POW[d.k],mine=P.ctl==d.a||this.P.tm[d.a.t]==this.me,[x,z]=W2(d.a.x,d.a.y);this.arcSay(d.k,(mine?'':TEAMS[this.G.t[P.tm[d.a.t]]].ab+': ')+(d.a.t&&!P.ret&&p.nd||p.nm));V.puff(x,1.1,z,20,[p.c,'#ffffff'],5,3,.6);Snd.tone(mine?[520,780,1040]:[420,320])}
   else if(n=='shield'){this.arcSay('shield','Tackle blocked');const[x,z]=W2(d.x,d.y);V.puff(x,1.2,z,24,['#4aa8ff','#ffffff'],7,3,.6);Snd.tone([300,900]);V.shk=Math.max(V.shk,.2)}
-  else if(n=='wind')Snd.tone([240,160],.12)},
+  else if(n=='wind'){if(d==this.me)Snd.tone([240,160],.12)}},
  // spend the first power-up you hold on the player you control
  arcFireUp(){const P=this.P;if(!this.paused&&P&&!P.kick&&P.human)P.arcUse(P.human=='off'?0:1,P.ctl)},
- arcAfter(R,e,o){const X=this.arc;X.rest();if(!X.on||e=='two'||e=='notwo')return;const L=X.score(R,e,o),f=L.find(x=>x.fire),mine=L.find(x=>x.k&&x.t==this.me);if(!f&&!mine)return;
+ arcAfter(R,e,o){const X=this.arc;X.rest();if(!X.on||e=='two'||e=='notwo')return;this.arcShow(X.score(R,e,o))},
+ arcShow(L){const f=L.find(x=>x.fire),mine=L.find(x=>x.k&&x.t==this.me);if(!f&&!mine)return;
   const say=(html,c,big)=>{if(this.ended||!this.el.isConnected)return;const E=this.pwE;E.style.setProperty('--c',c);E.innerHTML=html;E.className='on'+(big?' big':'');clearTimeout(this.pwt);this.pwt=setTimeout(()=>E.className='',2100)};
   if(mine)setTimeout(()=>{say(ico(mine.k,26)+`<b>${mine.why}: ${POW[mine.k].nm} earned</b>`,POW[mine.k].c);Snd.tone([520,780])},250);
   if(f)setTimeout(()=>{say(ico('speed',26)+`<b>${TEAMS[this.G.t[f.t]].name} on fire</b>`,'#ff8a1c',1);Snd.tone(f.t==this.me?[392,523,659,784]:[392,330,262],.16);if(f.t==0)Snd.play('cheer',.6)},mine?1500:250)}

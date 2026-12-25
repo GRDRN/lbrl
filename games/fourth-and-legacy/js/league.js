@@ -49,7 +49,9 @@ class League{
  // ---- finishing a game
  finish(g,G){g.s=[...G.sc];if(this.ph=='season'){this.record(g.h,[G.sc[0],G.sc[1]],g.a);this.record(g.a,[G.sc[1],G.sc[0]],g.h)}
   for(const id in G.st){const p=this.P[id];if(!p)continue;const s=G.st[id];if(this.ph=='season'){for(const k in s)p.st[k]=(p.st[k]||0)+s[k];p.st.gp++}this.xp(p,60+this.pts(p,s)*9)}
-  for(const t of[g.h,g.a]){const L=this.lineup(t);for(const pos in POS)L[pos].slice(0,POS[pos].st+1).forEach(p=>{if(!G.st[p.id]){this.xp(p,55);if(this.ph=='season')p.st.gp++}if(rnd()<.022*(t==this.me?1-this.fac.medical*.12:1)&&!p.inj&&pos!='K'&&pos!='P'){p.inj=ri(1,rnd()<.2?10:4);if(t==this.me)this.note(`${p.fn} ${p.ln} (${p.pos}) is hurt and will miss ${p.inj} week${p.inj>1?'s':''}.`)}})}
+  for(const t of[g.h,g.a]){const L=this.lineup(t);for(const pos in POS)L[pos].slice(0,POS[pos].st+1).forEach(p=>{if(!G.st[p.id]){this.xp(p,55);if(this.ph=='season')p.st.gp++}if(!G.live&&rnd()<.022*(t==this.me?1-this.fac.medical*.12:1)&&!p.inj&&pos!='K'&&pos!='P'){p.inj=ri(1,rnd()<.2?10:4);if(t==this.me)this.note(`${p.fn} ${p.ln} (${p.pos}) is hurt and will miss ${p.inj} week${p.inj>1?'s':''}.`)}})}
+  // knocks picked up on the field: one more week than they miss, because the calendar turns right after
+  for(const x of G.inj||[])if(x.wk&&this.P[x.p.id]){const p=this.P[x.p.id];p.inj=x.wk+1;if(x.t==(g.h==this.me?0:1))this.note(`${p.fn} ${p.ln} (${p.pos}) has a ${x.nm.toLowerCase()} and will miss ${x.wk} week${x.wk>1?'s':''}.`)}
   // keep the box score of the user's games
   if(g.h==this.me||g.a==this.me){g.box=this.box(G);const m=g.h==this.me?0:1,win=G.sc[m]>G.sc[1-m];const inc=(m==0?28:12)+this.fac.stadium*(m==0?9:2)+(win?18:0);this.cash+=inc;g.inc=inc;this.sec=cl(this.sec+(win?4:-3)*(this.ph=='playoffs'?2:1),0,100)}}
  pts(p,s){return(s.py||0)*.04+(s.ptd||0)*4-(s.pint||0)*2+((s.ry||0)+(s.rcy||0))*.1+((s.rtd||0)+(s.rctd||0))*6+(s.rc||0)*.4+(s.tk||0)*.9+(s.sck||0)*5+(s.int||0)*6+(s.fgm||0)*3+(s.dtd||0)*6}
