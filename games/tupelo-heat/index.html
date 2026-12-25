@@ -1,102 +1,17 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tupelo Heat</title>
 <meta name="description" content="Tupelo Heat is a free open-world crime driving game on the real map of Tupelo, Mississippi. Plays on phones and computers.">
 <meta property="og:title" content="Tupelo Heat">
 <meta property="og:description" content="Take jobs, borrow cars and outrun the law. Free to play in your browser.">
-<meta property="og:image" content="https://grdrn.github.io/lbrl/assets/games/tupelo-heat.jpg">
-<link rel="icon" href="../../assets/img/favicon.png?v=1" type="image/png">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Barlow+Condensed:wght@500;600;700&display=swap">
-<style>
-:root{--ink:#fff4dc;--hot:#ff6b35;--gold:#ffc24b;--night:#14202b;--sl:env(safe-area-inset-left,0px);--sr:env(safe-area-inset-right,0px);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--night);color:var(--ink);font:600 17px/1.3 "Barlow Condensed","Arial Narrow",sans-serif;user-select:none;-webkit-user-select:none;touch-action:none;overscroll-behavior:none}
-canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
-.slab{font-family:"Alfa Slab One",Rockwell,serif;font-weight:400}
-#hud,#touch{position:fixed;inset:0;pointer-events:none}
-#hud{text-shadow:0 1px 3px #000a}
-#mapwrap{position:absolute;left:calc(12px + var(--sl));top:calc(12px + var(--st));pointer-events:auto;cursor:pointer}
-#mini{display:block;width:150px;height:150px;border-radius:14px;border:3px solid #fff4dcdd;background:#26343a}
-#street{margin-top:5px;font-size:17px;max-width:230px}
-#street small{display:block;font-size:14px;opacity:.8}
-#right{position:absolute;right:calc(14px + var(--sr));top:calc(12px + var(--st));text-align:right}
-#cash{font-size:27px;color:var(--gold)}
-#heat{display:flex;gap:5px;justify-content:flex-end;margin:5px 0}
-#heat i{width:25px;height:11px;border-radius:3px;background:#0b1118a8;border:1px solid #fff5}
-#heat i.on:nth-child(odd){background:#f0352a;border-color:#ffb0a8}#heat i.on:nth-child(even){background:#2f6bff;border-color:#b6ccff}
-#heat.hide i.on{animation:bl .7s steps(2) infinite}@keyframes bl{50%{opacity:.25}}
-#heatmsg{font-size:15px;min-height:19px;color:#ffd9b8}
-#gun{font-size:20px}
-.bar{width:150px;height:9px;border-radius:5px;background:#0b1118a8;overflow:hidden;margin:5px 0 0 auto}.bar b{display:block;height:100%;width:100%;background:#e9553d;transition:width .15s}#carbar b{background:#7fc8d8}
-#speed{font-size:40px;line-height:1;margin-top:8px}#speed span{font-size:17px}
-#obj{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);max-width:min(34vw,440px);text-align:center;font-size:19px;background:#101a23b8;border-radius:10px;padding:6px 14px}#obj:empty{display:none}#obj b{color:var(--gold)}
-#toast{position:absolute;left:50%;bottom:21%;transform:translateX(-50%);width:min(84vw,520px);text-align:center;font-size:21px;opacity:0;transition:opacity .25s}
-#banner{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:clamp(34px,8vw,68px);opacity:0;transition:opacity .35s;color:var(--hot);text-shadow:0 3px 0 #3a120a,0 8px 24px #000a}#banner small{display:block;font:600 22px "Barlow Condensed",sans-serif;color:var(--ink)}
-#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px;border:2px solid #fffc;border-radius:50%;display:none}#cross::after{content:"";position:absolute;inset:7px;background:#fff;border-radius:50%}
-#lock{position:absolute;width:46px;height:46px;margin:-23px;display:none;border:3px solid var(--hot);border-radius:50%;border-left-color:#0000;border-right-color:#0000}
-#hurt{position:absolute;inset:0;box-shadow:inset 0 0 120px 30px #b3140a;opacity:0}
-#bPause{position:absolute;right:calc(178px + var(--sr));top:calc(12px + var(--st));pointer-events:auto;min-height:44px;font-size:16px;padding:4px 14px}
-#act{position:absolute;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}
-button{font:700 19px "Barlow Condensed","Arial Narrow",sans-serif;color:var(--ink);background:#14202be0;border:2px solid #fff4dc99;border-radius:11px;min-height:46px;padding:6px 16px;cursor:pointer}
-button:focus-visible{outline:3px solid var(--gold)}button.hot{background:var(--hot);border-color:#ffd2b8;color:#2a0f06}
-#talk{position:absolute;left:50%;bottom:calc(14px + var(--sb));transform:translateX(-50%);width:min(92vw,620px);background:#14202bf2;border:2px solid #fff4dc55;border-radius:14px;padding:14px 16px;pointer-events:auto;display:none}
-#talk b{color:var(--gold);font-size:20px}#talk p{margin:4px 0 12px;font-size:20px}#talk div{display:flex;flex-wrap:wrap;gap:8px}
-#touch{display:none}.touch #touch{display:block}.touch #act{bottom:calc(20px + var(--sb))}
-.tb{position:absolute;pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;border-radius:50%;background:#14202b8c;border:2px solid #fff4dc88;font-size:16px;line-height:1;width:66px;height:66px}
-.tb.dn{background:#ff6b35cc}.incar .foot,.onfoot .car{display:none}
-#stick{position:absolute;width:124px;height:124px;border-radius:50%;border:2px solid #fff4dc55;background:#14202b55;left:calc(24px + var(--sl));bottom:calc(26px + var(--sb))}#knob{position:absolute;left:34px;top:34px;width:56px;height:56px;border-radius:50%;background:#fff4dc99}
-#bGas{right:calc(18px + var(--sr));bottom:calc(28px + var(--sb));width:88px;height:112px;border-radius:18px;font-size:21px}#bBrk{right:calc(116px + var(--sr));bottom:calc(28px + var(--sb));width:78px;height:84px;border-radius:18px}#bSlide{right:calc(116px + var(--sr));bottom:calc(122px + var(--sb));width:78px;height:50px;border-radius:14px}
-#bFire{right:calc(24px + var(--sr));bottom:calc(34px + var(--sb));width:92px;height:92px;font-size:20px}#bRun{right:calc(130px + var(--sr));bottom:calc(26px + var(--sb))}#bJump{right:calc(124px + var(--sr));bottom:calc(104px + var(--sb))}
-#bFire2{right:calc(26px + var(--sr));bottom:calc(152px + var(--sb))}
-#bWep{right:calc(26px + var(--sr));bottom:calc(140px + var(--sb));width:60px;height:60px}#bUse{right:calc(108px + var(--sr));bottom:calc(184px + var(--sb));width:78px;height:50px;border-radius:14px}
-.full{position:fixed;inset:0;display:none;z-index:5}
-#title{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:calc(20px + var(--st)) calc(28px + var(--sr)) calc(24px + var(--sb)) calc(32px + var(--sl));background:linear-gradient(0deg,#0d161eee,#0d161e55 46%,#0000 75%)}
-#title h1{font-size:clamp(46px,min(12.5vw,23vh),136px);line-height:.88;margin:0;color:var(--hot);text-shadow:0 3px 0 #ffd38a,0 8px 0 #3b150b}#title p{font-size:20px;margin:16px 0;max-width:34em}
-#title div{display:flex;gap:10px;flex-wrap:wrap}#title button{font-size:22px;padding:9px 24px}#title small,.panel small{font-size:14px;opacity:.75;line-height:1.35;margin-top:14px;max-width:62em}a{color:var(--gold)}
-#load{height:8px;width:min(420px,80vw);background:#fff3;border-radius:4px;overflow:hidden}#load b{display:block;height:100%;width:0;background:var(--gold)}
-#mapui{background:#1c2a30}#mapui canvas{width:100%;height:100%;display:block;touch-action:none}#mapui .top{position:absolute;left:calc(14px + var(--sl));right:calc(14px + var(--sr));top:calc(12px + var(--st));display:flex;gap:8px;flex-wrap:wrap;align-items:center;pointer-events:none}#mapui .top *{pointer-events:auto}#mapui .top span{background:#14202bdd;border-radius:9px;padding:9px 14px}
-.panel{background:#0d161ee8;align-items:center;justify-content:center;overflow:auto;touch-action:pan-y}.panel>div{width:min(680px,92vw);padding:18px 0;margin:auto}.panel h2{font-size:34px;color:var(--hot);margin:0 0 12px}.panel .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
-.panel dl{display:grid;grid-template-columns:auto 1fr;gap:3px 16px;margin:8px 0;font-size:17px}.panel dt{color:var(--gold)}dd{margin:0}
-@media(max-height:430px){#title h1{font-size:17vh}#mini{width:118px;height:118px}#speed{font-size:32px}#cash{font-size:23px}#title p{margin:10px 0}#touch{font-size:15px}#bUse{bottom:calc(180px + var(--sb))}#bWep{bottom:calc(134px + var(--sb))}}
-@media(max-width:560px){#obj{top:calc(214px + var(--st));max-width:92vw}#mini{width:122px;height:122px}.touch #act{bottom:calc(262px + var(--sb))}}
-#home{position:absolute;left:calc(32px + var(--sl));top:calc(14px + var(--st));padding:10px 12px 10px 0;color:var(--ink);text-decoration:none;text-shadow:0 1px 4px #000}
-</style></head>
-<body class="onfoot">
-<canvas id="c"></canvas>
-<div id="hud" style="display:none">
-  <div id="hurt"></div><div id="cross"></div><div id="lock"></div>
-  <div id="mapwrap" role="button" aria-label="Open the city map"><canvas id="mini" width="300" height="300"></canvas><div id="street"></div></div>
-  <div id="right"><div id="cash" class="slab">$0</div><div id="heat"><i></i><i></i><i></i><i></i><i></i></div><div id="heatmsg"></div><div id="gun"></div><div class="bar"><b id="hp"></b></div><div class="bar" id="carbar"><b></b></div><div id="speed" class="slab"></div></div>
-  <div id="obj"></div><div id="toast"></div><div id="banner" class="slab"></div><div id="act"></div>
-  <div id="talk"><b id="tn"></b><p id="tt"></p><div id="tb"></div></div>
-</div>
-<div id="touch" style="visibility:hidden">
-  <div id="stick"><div id="knob"></div></div>
-  <div class="tb car" id="bGas">Gas</div><div class="tb car" id="bBrk">Brake</div><div class="tb car" id="bSlide">Slide</div><div class="tb car" id="bFire2">Shoot</div>
-  <div class="tb foot" id="bFire">Shoot</div><div class="tb foot" id="bRun">Sprint</div><div class="tb foot" id="bJump">Jump</div><div class="tb foot" id="bWep">Swap</div><div class="tb" id="bUse">Get in</div>
-</div>
-<div id="title" class="full"><a id="home" href="../../#/games">‹ LBRL games</a><h1 class="slab">Tupelo<br>Heat</h1><p>Tupelo, Mississippi, rebuilt from a laser survey: the real hills, streets, roofs and trees. A made-up town full of crooks lives in it. Take jobs, borrow cars, and outrun the law.</p><div id="load"><b></b></div><div id="go" style="display:none"><button class="hot" id="play">Play</button><button id="fresh">Start over</button><button id="help">Controls</button></div><small>Everyone in this game is fictional. Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, <a href="https://overturemaps.org">Overture Maps Foundation</a> and Microsoft building footprints, under ODbL. Ground, roof and tree heights: USGS 3DEP lidar. Aerial photos: USGS National Map, USDA NAIP. Contains modified Copernicus Sentinel data 2024-2026.</small></div>
-<div id="mapui" class="full"><canvas></canvas><div class="top"><button id="mapx" class="hot">Close map</button><button id="mapc">Clear route</button><span>Tap a place to set a route. Drag to pan, pinch or scroll to zoom.</span></div></div>
-<div id="pause" class="full panel"><div><h2 class="slab">Paused</h2><div class="row"><button class="hot" id="resume">Resume</button><button id="pmap">City map</button><button id="full">Full screen</button></div><div class="row"><button id="qual">Graphics: auto</button><button id="snd">Sound: on</button><button id="radio">Radio: Kudzu FM</button><button id="drop">Drop the current job</button></div>
-<dl><dt>Touch, on foot</dt><dd>Left stick moves, drag the right side to look, Shoot aims for you</dd><dt>Touch, driving</dt><dd>Left stick steers, Gas and Brake pedals, Slide is the handbrake</dd><dt>Keyboard</dt><dd>WASD or arrows, mouse to look and shoot, Shift sprint, Space jump or handbrake</dd><dt></dt><dd>F get in or out, E talk or use, Q swap weapon, H horn, R radio, M map, Esc pause</dd><dt>Losing the police</dt><dd>Break line of sight and leave the red circle on the map until the lights stop flashing. A tire and auto shop will respray your car if nobody sees you go in.</dd></dl>
-<small>Tupelo Heat is a work of fiction. Streets, building shapes, roofs, hills and trees come from open map and survey data. Most house fronts and wall colours are guesses, and the people, police and events are invented. Map data © OpenStreetMap contributors, Overture Maps Foundation, Microsoft, ODbL 1.0. Heights from USGS 3DEP lidar, 2018. Contains modified Copernicus Sentinel data 2024-2026.</small></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="tupelo-map.js?v=3"></script>
-<script>
-window.oops = m => { if (document.getElementById('oops')) return; const e = document.createElement('div'); e.id = 'oops'; e.textContent = 'Something went wrong. Please send a screenshot of this: ' + m; e.style.cssText = 'position:fixed;z-index:99;left:10px;right:10px;bottom:10px;padding:10px 14px;background:#7a1a10;color:#fff;border-radius:8px;font:600 15px/1.35 sans-serif'; e.onclick = () => e.remove(); document.body.append(e); };
-addEventListener('error', e => { if (e.message && /^Script error/.test(e.message)) return; oops((e.message || 'could not load ' + (e.target && (e.target.src || e.target.href) || 'a file').split('/').pop()) + (e.lineno ? ' (' + (e.filename || '').split('/').pop() + ':' + e.lineno + ':' + e.colno + ')' : '')); });
-(async () => {                             // unpack the survey data, then start the game files in order
-  const say = t => document.getElementById('load').outerHTML = '<p>' + t + '</p>';
-  try {
-    const s = atob(TUPELO.gz), b = new Uint8Array(s.length); TUPELO.gz = null; for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
-    if (!window.DecompressionStream) {
-      await new Promise((ok, no) => { const e = document.createElement('script'); e.src = 'inflate.js'; e.onload = ok; e.onerror = no; document.body.append(e); });
-      const n = b.length, len = b[n - 4] | b[n - 3] << 8 | b[n - 2] << 16 | b[n - 1] << 24, f = b[3]; let p = 10; if (f & 4) p += 2 + b[p] + b[p + 1] * 256; if (f & 8) while (b[p++]); if (f & 16) while (b[p++]); if (f & 2) p += 2;
-      const o = new Uint8Array(len); inflateRaw(b.subarray(p, n - 8), o); TUPELO.buf = o.buffer;
-    } else TUPELO.buf = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  } catch (e) { return say('This browser is too old to unpack the map. Please update Chrome, Safari or Firefox.'); }
-  for (const f of ['world', 'look', 'sky', 'city', 'downtown', 'actors', 'play']) { const s = document.createElement('script'); s.src = f + '.js?v=3'; s.async = false; document.body.append(s); }
-})();
-</script>
-</body></html>
+<meta property="og:image" content="https://grdrn.github.io/Games/covers/tupelo-heat.jpg">
+<link rel="canonical" href="https://grdrn.github.io/Games/tupelo-heat/">
+<script>location.replace('https://grdrn.github.io/Games/tupelo-heat/'+location.search+location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://grdrn.github.io/Games/tupelo-heat/"></noscript>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#05070c;color:#fff;font:600 18px/1.5 system-ui,sans-serif}a{color:#fff}</style>
+</head>
+<body><p>Tupelo Heat has moved. <a href="https://grdrn.github.io/Games/tupelo-heat/">Play it here</a></p></body>
+</html>
