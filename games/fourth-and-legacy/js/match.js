@@ -114,7 +114,7 @@ class Match{
    let n=0;while(this.acc>=1/60&&n++<4){this.acc-=1/60;P.step(1/60);this.events(P)}if(n>=4)this.acc=0;
    if(P.kick&&P.ball.st=='air'&&P.ball.t>(P.pu?1.05:.85)&&(P.kind=='ko'||P.fair)&&P.ph!='dead'){this.toRet();this.V.frame(.001);return}
    if(P.ph=='live'&&!P.kick){this.live0+=dt*sp*(P.kind?.5:1);this.ctx(P)}
-   if(P.ph=='dead'&&!this.done){if(P.deadT>(P.kick?(P.car?1.1:.7):P.res.k=='td'?.7:P.res.k=='inc'?.9:P.tk?P.tk.sty?P.tk.late?3:2.35:1.6:1.15)){this.done=1;P.kick?this.kickDone():this.after()}}}
+   if(P.ph=='dead'&&!P.wh_&&!this.done){if(P.deadT>(P.kick?(P.car?1.1:.7):P.res.k=='td'?.7:P.res.k=='inc'?.9:P.tk?P.tk.sty?P.tk.late?3:2.35:1.6:1.15)){this.done=1;P.kick?this.kickDone():this.after()}}}
   this.arcTick();this.V.frame(dt*(this.slow>0?.35:1));if(P&&!P.kick&&P.human=='off')this.icPos();if(P&&P.ph=='live')this.clock(dt);Snd.tick(dt,this.V.exc||.2)}
  clock(){const G=this.G,c=Math.max(0,Math.ceil(G.clk-(G.try2?0:this.live0||0)));const t=(G.q>4?'OT':ORD[G.q])+' '+(c/60|0)+':'+String(c%60).padStart(2,'0');if($('#qc').textContent!=t)$('#qc').textContent=t}
  ctx(P){if(P.kind){this.ctxR(P);return}if(P.human!='off'){const air=P.ball.st=='air';const b=$('#acts .a0');if(b){const t=air?'Swat':'Tackle';if(b.textContent!=t)b.textContent=t;$('#acts').classList.toggle('air',air)}if(P.ret&&this.mode!='run'){this.mode='run';this.runBtns()}return}const c=P.car,m=P.ret?'none':c&&(c!=P.qb||P.mode=='run')?'run':c==P.qb&&P.play.t=='pass'&&P.qb.y<P.los?'pass':'none';if(m!=this.mode){this.mode=m;if(m=='run')this.runBtns();else if(m=='pass')this.acts([['away','Throw away',0,()=>this.away()]]);else this.acts([])}}

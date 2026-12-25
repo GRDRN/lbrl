@@ -30,7 +30,7 @@ class Ret extends Play{
  kb(c){return super.kb(c)*(1-RET.tire*cl((c.y-this.los-22)/25,0,1))}
  // whoever can get under it takes it
  kicked(b){const X=-b.tx,Y=100-b.ty;if(this.kind=='ko'){const q=this.O.filter(a=>a.rl=='ret'||a.rl=='up'||a.rl=='md'&&Y>18),m=q.sort((a,c)=>hyp(a.x-X,a.y-Y)-hyp(c.x-X,c.y-Y)+(c.rl=='ret'?1:0)-(a.rl=='ret'?1:0))[0];this.rt=m}this.ball={...b,x:-b.x,y:100-b.y,sx:-b.sx,sy:100-b.sy,tx:-b.tx,ty:100-b.ty,h:b.h+Math.PI,r:this.rt};this.let=this.kind=='punt'&&this.ball.ty<5;this.los=Math.max(1,this.ball.ty)}
- out(k,spot){if(this.res)return;this.ph='dead';this.deadT=0;this.res={k,spot,yds:0,x:0,ret:1};this.ball.r=null;this.e('whistle',k);for(const a of this.D)if(a.eng)this.unlock(a)}
+ out(k,spot){if(this.res)return;this.ph='dead';this.deadT=0;this.res={k,spot,yds:0,x:0,ret:1};this.ball.r=null;this.wh_=null;this.e('whistle',k);for(const a of this.D)if(a.eng)this.unlock(a)}
  end(r,c){if(this.res)return;super.end(r,c);const R=this.res;R.ret=1;if(R.safety){R.safety=0;R.k='tb'}}
  flight(dt){const b=this.ball,r=this.rt;if(this.ph=='dead'){if(b.st=='air'){b.t+=dt;b.z=Math.max(.15,b.z-dt*6);if(b.z<=.15)b.st='ground'}return}
   b.t+=dt;const u=Math.min(1,b.t/b.T);b.x=b.sx+(b.tx-b.sx)*u;b.y=b.sy+(b.ty-b.sy)*u;b.z=Math.max(.1,b.z0+b.vz*b.t-G*b.t*b.t/2);b.spin+=dt*30;if(u<1)return;

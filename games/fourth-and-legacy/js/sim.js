@@ -3,6 +3,8 @@
 const HW=26.65,G=10.7;
 const cl=(v,a,b)=>v<a?a:v>b?b:v,hyp=Math.hypot,rnd=Math.random,gs=()=>(rnd()+rnd()+rnd()+rnd()-2)*1.0;
 const TOP=s=>6.35+(s-55)*.066; // speed rating -> yards per second
+// pass rush. rate: how fast rushers beat their man, push: how hard they drive him back, qb: extra time the computer's quarterback holds the ball, tap: what one press of Tackle is worth against a block
+const RUSH={rate:2.3,push:1.4,qb:.4,tap:.5};
 class Agent{constructor(t,slot,p,x,y,bon){this.t=t;this.slot=slot;this.p=p;this.x=this.x0=x;this.y=this.y0=y;this.vx=this.vy=0;this.h=t?Math.PI:0;this.r=new Proxy(p.r,{get:(o,k)=>o[k]+bon});this.R={};for(const k of AT)this.R[k]=cl(p.r[k]+bon,30,110);this.top=TOP(this.R.spd);this.stun=0;this.cd=0;this.mcd=0;this.act=null;this.arms='';this.eng=null;this.free=0;this.delay=0;this.mv=null;this.mvT=0;this.down=0}
  set(n,T){this.act={n,t:0,T:T||.6}}}
 class Play{
@@ -67,7 +69,8 @@ class Play{
   const b=this.ball;
   if(b.st=='snap'){b.t+=dt;const q=this.S.QB,T=hyp(q.x-this.bx,q.y-this.los)>3?.36:.1,k=Math.min(1,b.t/T),c=this.ol[2];b.x=c.x+(q.x-c.x)*k;b.y=this.los+(q.y-this.los)*k;b.z=.4+1*k+Math.sin(k*3.14)*.25;if(k>=1){this.car=q;b.st='held';q.arms='hold';if(this.play.sneak){q.arms='carry';this.mode='run'}}}
   if(b.st=='air')this.flight(dt);
-  if(this.ph=='dead'){this.deadT+=dt;if(this.tk)this.tk.sty?this.smash(dt):this.wrap(dt);for(const a of this.A){if(a.air){this.airStep(a,dt)}else if(this.tk&&a==this.tk.late&&!a.down){}else if(this.tk&&!a.down&&(a==this.tk.c||a==this.tk.d&&(!this.tk.sty||this.tk.t<.8)||a==this.tk.d2&&!this.tk.sty)){}else if(a.down){a.vx*=.86;a.vy*=.86}else if(a.eng){if(this.tk&&!this.tk.sty&&(!this.tk.dn||this.tk.t-this.tk.dn<.25)){a.vx*=.93;a.vy*=.93}else{const o=a.eng;if(o.eng==a)o.eng=null;a.eng=null;a.arms=''}}else{if(a.arms=='block'||a.arms=='reach'||a.arms=='reachc')a.arms='';this.go(a,0,0,0,dt,null)}this.move(a,dt)}this.sep(dt);this.hold();return}
+  if(this.ph=='dead'){this.deadT+=dt;if(this.wh_&&this.grounded()){this.e('whistle',this.wh_.k);this.wh_=null;this.over=1}const lv=this.wh_&&this.wh_.k!='oob';if(this.tk)this.tk.sty?this.smash(dt):this.wrap(dt);for(const a of this.A){if(a.air){this.airStep(a,dt)}else if(this.tk&&a==this.tk.late&&!a.down){}else if(this.tk&&!a.down&&(a==this.tk.c||a==this.tk.d&&(!this.tk.sty||this.tk.t<.8)||a==this.tk.d2&&!this.tk.sty)){}else if(a.down){a.vx*=.86;a.vy*=.86}else if(a.eng){if(this.tk&&!this.tk.sty&&(!this.tk.dn||this.tk.t-this.tk.dn<.25)){a.vx*=.93;a.vy*=.93}else{const o=a.eng;if(o.eng==a)o.eng=null;a.eng=null;a.arms=''}}else if(lv&&!(a.stun>0)){// still playing: close in on the pile, or finish the run
+    const c=this.tk?this.tk.c:this.ball,d=hyp(c.x-a.x,c.y-a.y),f=this.tk&&a.t!=c.t;if(f&&d>1.9)this.go(a,c.x-a.x,c.y-a.y,Math.min(a.top*.9,1.5+d*1.5),dt);else this.go(a,a.vx,a.vy,hyp(a.vx,a.vy)*.97,dt)}else{if(a.arms=='block'||a.arms=='reach'||a.arms=='reachc')a.arms='';this.go(a,0,0,0,dt,null)}this.move(a,dt)}this.sep(dt);this.hold();return}
   this.arcStep(dt);this.offence(dt);this.defence(dt);this.blocks(dt);
   for(const a of this.A)this.move(a,dt);this.sep(dt);this.hold();if(this.ph=='live')this.contact(dt);if(this.ph=='live')this.bounds();
   if(this.t>14&&this.ph=='live'&&!(this.car&&this.car.y>this.los+2)&&this.car==this.qb&&!this.H[0])this.away()}
@@ -113,7 +116,7 @@ class Play{
  qbAI(dt){const q=this.qb,P=this.play,t=this.t;this.drop(dt);const[pd,pm]=this.near(q,this.D,a=>!a.eng&&a.stun<=0&&!a.down);const press=pm<2.6;
   // slide away from pressure
   if(pm<2.9-(99-q.R.awr)*.02&&t>1.1){const dx=q.x-pd.x,dy=q.y-pd.y;this.go(q,dx+(q.x>this.bx?-.4:.4)*(Math.abs(q.x-this.bx)>5?3:0),Math.max(dy,.2)*.8+.3,q.top*.72,dt,0)}
-  this.think=(this.think||0)-dt;if(this.think>0)return;this.think=.1;const t0=({quick:.95,mid:1.65,deep:2.35,pa:2.1,screen:1.35,short:1.3}[P.tag]||1.6)*(this.hot?.68:1),dly=(99-q.R.awr)*.006;if(t<t0+dly&&!(press&&t>.9&&rnd()<.25))return;if(press&&!this.hot&&rnd()<.25)return;
+  this.think=(this.think||0)-dt;if(this.think>0)return;this.think=.1;const t0=({quick:.95,mid:1.65,deep:2.35,pa:2.1,screen:1.35,short:1.3}[P.tag]||1.6)*(this.hot?.68:1)+(this.hot?0:RUSH.qb),dly=(99-q.R.awr)*.006;if(t<t0+dly&&!(press&&t>.9&&rnd()<.25))return;if(press&&!this.hot&&rnd()<.25)return;
   let best=null,bs=-9;const al=cl((t-t0)/2.6,0,1),th=2.55-al*1.5-(press?.7:0)-(this.hot?.35:0);P.read.forEach((k,i)=>{const r=this.S[k];if(!r||!r.rt||(t<t0+i*.32&&!press))return;const[x,y,T]=this.lead(q,r,this.vel(q,15));if(Math.abs(x)>HW-.8||y>108.5||y<q.y+.2&&!r.scr)return;const D=hyp(x-q.x,y-q.y);if(D>46+(q.R.thp-75)*.5)return;let o=this.open(r,T,[x,y])+gs()*(99-q.R.awr)*.018;const s=Math.min(o,4)+cl((y-this.los)*.035,-.2,.9)+(this.los+this.togo<=y?.35:0)-(D>28?.5:0);if(o>th&&s>bs){bs=s;best=r}});
   if(best){const D=hyp(best.x-q.x,best.y-q.y);this.throwTo(best,D>20||best.scr);return}
   if(press||t>4){const sp=(q.R.spd-62)*.018;if(rnd()<.05+sp+(t>3.6?.1:0)){this.mode='run';for(const a of this.D)a.see=Math.min(a.see||9,this.t+.25);return}if(rnd()<(t>3?.3:.12)&&Math.abs(q.x-this.bx)>1.5||t>5.2)this.away()}}
@@ -129,7 +132,7 @@ class Play{
  defence(dt){const c=this.car,q=this.qb,b=this.ball,I=this.I[1];
   if(this.H[1]&&!this.ret){if(!this.C[1]||this.C[1].t!=1)this.C[1]=this.lb[this.lb.length>2?1:0];if(I.sw){I.sw=0;const tx=c||{x:b.tx??b.x,y:b.ty??b.y};const L=this.D.filter(a=>a!=this.C[1]&&!a.down).sort((x,y)=>hyp(x.x-tx.x,x.y-tx.y)-hyp(y.x-tx.x,y.y-tx.y));this.C[1]=L[0];this.e('switch')}}
   if(this.ret){this.retD(dt);return}
-  for(const a of this.D){if(a.down||a.stun>0||a.eng){if(this.isH(a)&&a.eng&&I.tackle){I.tackle=0;a.shed=(a.shed||0)+.35}continue}
+  for(const a of this.D){if(a.down||a.stun>0||a.eng){if(this.isH(a)&&a.eng&&I.tackle){I.tackle=0;a.shed=(a.shed||0)+RUSH.tap}continue}
    if(this.isH(a)){this.userD(a,dt);continue}
    const run=this.mode=='run'&&c;if(run&&a.see==null)a.see=this.t+.12+rnd()*.15;const seen=this.t>(a.see??9);
    // the ball is in the air
@@ -156,7 +159,7 @@ class Play{
   for(const o of this.O){if(o==c||o==q||o.stun>0||o.down||o.eng||this.ret)continue;if(this.play.t=="pass"&&!run&&o.rt&&!o.pb)continue;for(const d of this.D){if(d.stun>0||d.down||d.free>0||d.diveT||(d.eng&&d.eng2))continue;if(d.eng&&!(o.ol!=null))continue;if(!run&&d.eng&&o.as&&!o.as.eng&&o.as.stun<=0)continue;if(hyp(d.x-o.x,d.y-o.y)<(!run&&o.as==d?1.55:o.ol!=null||this.kind?1.15:.98)&&(o.ol!=null||rnd()<dt*(this.kind?RET.grab:9))){if(d.eng)d.eng2=o;else d.eng=o;o.eng=d;d.et=0;d.shed=0;if(this.t<1.5)this.e('hit',.25);break}}}
   for(const d of this.D){if(!d.eng)continue;const o=d.eng,o2=d.eng2;if(o.down||o.stun>0||hyp(o.x-d.x,o.y-d.y)>1.9){this.unlock(d);continue}d.et+=dt;d.arms='block';o.arms='block';const dbl=o2?.42:1;let rate,ux,uy,pw;
    if(run){const rb=o.ol!=null||o.slot=='Y'?o.R.rbk:(o.R.rbk*.7+o.R.str*.3);const D=c?hyp(c.x-d.x,c.y-d.y):9;rate=(this.kind?RET.shed[this.kind]:1)*(D<2.6?3.6:d.et>.45?.5:.14)*(d.slot[0]=='D'?1.1:2.4)*Math.exp((d.R.bsh-rb)/21)*dbl;const hx=this.bx+this.hx();ux=c&&this.handed?(d.x>=c.x?.62:-.62):(d.x>hx?.5:-.5);uy=.85;pw=cl(.35+(rb-d.R.bsh)*.035+(o2?.6:0),-.6,2.2);if(d.et<.15)pw=0}
-   else{rate=(.062*d.et)*Math.exp((d.R.prs-o.R.pbk)/19)*dbl*(d.job.bl?1.2:1);const dx=q.x-d.x,dy=q.y-d.y,l=hyp(dx,dy)||1;ux=dx/l;uy=dy/l;pw=cl(.85+(d.R.prs-o.R.pbk)*.03-(o2?.6:0),-.1,2)}
+   else{rate=(.062*RUSH.rate*d.et)*Math.exp((d.R.prs-o.R.pbk)/19)*dbl*(d.job.bl?1.2:1);const dx=q.x-d.x,dy=q.y-d.y,l=hyp(dx,dy)||1;ux=dx/l;uy=dy/l;pw=cl(.85+(d.R.prs-o.R.pbk)*.03-(o2?.6:0),-.1,2)*RUSH.push}
    if(rnd()<rate*dt||d.shed>1){d.free=1.1;o.stun=.75;d.sw=.5;d.sws=o.x>d.x?1:-1;o.wh=.6;if(o2)o2.eng=null;this.unlock(d);d.swim=this.t;if(rnd()<.3){this.floor(o,1.3,'prone')}continue}
    const f=Math.atan2(o.x-d.x,o.y-d.y);d.vx+=(ux*pw-d.vx)*Math.min(1,dt*7);d.vy+=(uy*pw-d.vy)*Math.min(1,dt*7);d.h=f;const gx=d.x+Math.sin(f)*.82,gy=d.y+Math.cos(f)*.82;let tx=ux,ty=uy;if(!run){const l=1;o.vx=d.vx+(d.x+ux*.82-o.x)*5;o.vy=d.vy+(d.y+uy*.82-o.y)*5}else{o.vx=d.vx+(gx-o.x)*5;o.vy=d.vy+(gy-o.y)*5}o.h=f+Math.PI;if(o2){o2.vx=d.vx+(d.x-ux*0+(o2.x>d.x?.7:-.7)-o2.x)*4;o2.vy=d.vy+(d.y-.55-o2.y)*4;o2.h=Math.atan2(d.x-o2.x,d.y-o2.y);o2.arms='block'}}}
  unlock(d){for(const o of[d.eng,d.eng2])if(o){o.eng=null;o.arms=''}d.eng=d.eng2=null;d.arms=''}
@@ -194,6 +197,8 @@ class Play{
  wrap(dt){const k=this.tk,{c,d,d2}=k;k.t+=dt;const u=k.t/k.T;if(!k.dn){const s=1-.55*Math.min(1,u);c.vx=k.vx*s;c.vy=k.vy*s;c.arms='carry';const r=k.ty=='front'?.70:.62,x=c.x+k.ox*r,y=c.y+k.oy*r;d.vx=c.vx+(x-d.x)*11;d.vy=c.vy+(y-d.y)*11;d.h=Math.atan2(c.x-d.x,c.y-d.y);d.arms='wrap';if(d2){const l=hyp(d2.x-c.x,d2.y-c.y)||1,g=Math.min(4.5,Math.max(0,l-.75)*6);d2.vx=c.vx+(c.x-d2.x)/l*g;d2.vy=c.vy+(c.y-d2.y)/l*g;d2.h=Math.atan2(c.x-d2.x,c.y-d2.y);d2.arms='wrap'}
    if(u>=1){k.dn=k.t;const h=c.h;this.floor(c,9,k.back?'fallback':'fallfwd');this.floor(d,9,'tackle');if(d2&&rnd()<.65)k.pile=.16+rnd()*.15;if(k.back){c.h=Math.atan2(k.ox,k.oy)}else if(k.ty!='low'&&hyp(k.vx,k.vy)>1)c.h=h+cl(((Math.atan2(k.vx,k.vy)-h+Math.PI*3)%(Math.PI*2))-Math.PI,-.6,.6)}}
   else{const e=k.t-k.dn;for(const a of[c,d])if(a.hurt&&e>.55&&a.act&&a.act.n!='hurt')a.act={n:'hurt',t:0,T:99,hold:1};if(e<.7){const f=k.back?.95:.9,ax=k.back?k.ox:-Math.sin(c.h)*.8+k.ox*.35,ay=k.back?k.oy:-Math.cos(c.h)*.8+k.oy*.35,x=c.x+ax*f,y=c.y+ay*f;d.vx=c.vx+(x-d.x)*5;d.vy=c.vy+(y-d.y)*5}else{d.vx*=.8;d.vy*=.8}if(d2&&!d2.down&&k.pile&&e>k.pile){this.floor(d2,9,'tackle');d2.vx=(c.x-d2.x)*1.6;d2.vy=(c.y-d2.y)*1.6}if(d2&&!d2.down){d2.vx*=.85;d2.vy*=.85;d2.arms=''}}}
+ // the whistle waits until the runner, or the loose ball, is on the ground
+ grounded(){const w=this.wh_,k=this.tk,c=w.c;if(this.deadT>2)return true;if(w.k=='oob')return true;if(w.k=='inc')return this.ball.st=='ground';if(k)return k.sty?this.deadT>.1&&!k.hold&&c.down&&(!c.air||c.air.b>0):!!k.dn&&k.t-k.dn>(k.back?.5:.4);return true}
  goal(c){return c.t?c.y<=0:c.y>=100}
  bounds(){const c=this.car;if(!c)return;if(this.goal(c)&&(Math.abs(c.x)<HW)){this.score();return}if(Math.abs(c.x)>HW-.2)this.end({k:'oob'},c);else if(!c.t&&c.y<-9.6)this.end({k:'oob'},c)}
  score(){this.end({k:'td',td:1},this.car)}
@@ -201,6 +206,6 @@ class Play{
   if(r.k=='inc'){R.yds=0;R.spot=L;R.x=this.bx}
   else if(this.int){R.turn=1;R.dt=!!r.td;R.td=0;R.spot=r.tb||y>=100?80:Math.max(1,y);R.iby=this.int.p;R.ret=this.int.y;R.yds=0}
   else{const e=this.comp&&!r.td?Math.min(y,99.4):y;R.spot=r.td?100:Math.min(99.4,e);R.yds=Math.round(R.spot-L);if(r.td)R.yds=Math.round(100-L);if(R.spot<=0){R.safety=1}if(this.comp)R.rec=c.p;else if(c){R.runner=c.p;if(c==this.qb&&r.k!='sack')R.scr=1}R.turn=r.fum?1:0;R.first=!R.turn&&R.spot>=this.fd-.01}
-  if(r.td)this.e('td',{def:c.t});else this.e('whistle',r.k);if(c&&r.td&&!c.down)c.cel=1;for(const a of this.A)if(a!=c){if(a.eng&&a.t==1)this.unlock(a)}}
+  if(r.td)this.e('td',{def:c.t});else this.wh_={k:r.k,c};if(c&&r.td&&!c.down)c.cel=1;for(const a of this.A)if(a!=c){if(a.eng&&a.t==1)this.unlock(a)}}
 }
 if(typeof module!='undefined')module.exports={};
