@@ -7,9 +7,9 @@ Race Hard. Win Easy. The league site reads standings, results and the schedule l
 - **Backup:** `data/fallback.json` is used only if the sheet can't be reached (the site shows a notice).
 - **Stories:** add a Markdown file to `articles/` and list it in `data/articles.json`. The newest story is the home page feature; its `image` (in `assets/news/`, 16:9 JPG) is the big photo. Stories without an image get a checkered-flag cover.
 - **History:** reads the sheet's Awards & History tab (Season, Series, Award, Winner, Team, Notes). Point `history` in `config.js` at a separate archive sheet later if wanted.
-- **Games:** the Games tab, in the top strip, lists `GAMES` in `config.js`. Each game is one page in its own folder under `games/`, with a 16:9 cover in `assets/games/`.
+- **Games:** they moved to [their own site](https://grdrn.github.io/Games/) (repository GRDRN/Games). The Games tab links there, and each page in `games/` only sends old links on. The other files in those folders are the old copies: nothing uses them, so update games in GRDRN/Games.
 - **Logos:** `assets/logos/`. Team names in `config.js` must match the sheet's Team column.
-- **Sister banner:** the black "League Hub" strip at the top is the same on both sites, plus a Games tab here.
+- **Sister banner:** the black "League Hub" strip at the top is the same on both sites, plus a Games link here.
 
 ## Cache busting
 After changing app.js, style.css or config.js, bump the `?v=` number on their tags in index.html so visitors' browsers load the new copy.
