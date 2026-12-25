@@ -1,7 +1,8 @@
 'use strict';
 // ---- Head to head. One phone (the host) runs the game; the other sends its thumbs and draws what the host reports.
 const SITE='https://grdrn.github.io/lbrl/games/fourth-and-legacy/';
-const ARMS=['','hold','carry','block','wrap','reach','reachc','armsup'],ACTS=['','throw','dive','juke','spin','truck','stiff','catch','leap','getup','prone','fallfwd','fallback','tackle','fly','hurt','liftd','flex','cloth','kick'],PWS=['','speed','shield','giant','freeze'],DO=['juke','spin','truck','dive','tackle','sw','grab'];
+const ARMS=['','hold','carry','block','wrap','reach','reachc','armsup'],ACTS=['','throw','dive','juke','spin','truck','stiff','catch','leap','getup','prone','fallfwd','fallback','tackle','fly','hurt','liftd','flex','cloth','kick'],PWS=['','speed','shield','giant','freeze'],DO=['juke','spin','truck','dive','tackle','sw','grab','fair','kneel'];
+const KW={punt:'is punting',xp:'is kicking the extra point',fg:'is trying a field goal',ko:'is kicking off'};
 const wait_=t=>`<div class="pan mini wt"><i></i><b>${t}</b></div>`;
 // ---- shared by both sides
 const Vs={
@@ -22,7 +23,7 @@ const Vs={
 class HostMatch extends Match{
  // ---- telling the other phone
  msg(m){this.N.send(m)}
- sync(){const G=this.G,o={};for(const k of['sc','q','clk','pos','dn','tg','los','bx','to','pat','try2','over','hurry','koR','_fd','qs','po'])o[k]=G[k];const X=this.arc;o.X=[X.st,X.wind,X.hy,X.run,X.fire,X.hold];return o}
+ sync(){const G=this.G,o={};for(const k of['sc','q','clk','pos','dn','tg','los','bx','to','pat','try2','over','hurry','koR','kp','_fd','qs','po'])o[k]=G[k];const X=this.arc;o.X=[X.st,X.wind,X.hy,X.run,X.fire,X.hold];return o}
  phase(m){this.pid=(this.pid||0)+1;m.id=this.pid;m.g=this.sync();this.lastM=m;this.msg(m)}
  // sounds made while a result is being shown play on both phones
  both(f){const S=Snd,p=S.play,s=S.say,N=this.N;S.play=function(...a){N.send({k:'snd',f:'play',a});return p.apply(S,a)};S.say=function(...a){N.send({k:'snd',f:'say',a});return s.apply(S,a)};try{return f()}finally{S.play=p;S.say=s}}
@@ -33,7 +34,7 @@ class HostMatch extends Match{
  hurtShow(h){super.hurtShow(h);const q=p=>p&&{fn:p.fn,ln:p.ln,pos:p.pos};this.msg({k:'hurt',h:{t:h.t,nm:h.nm,wk:h.wk,p:q(h.p),sub:q(h.sub)}})}
  // ---- flow
  ko(o){this.msg({k:'go'});this.both(()=>super.ko(o))}
- next(){const G=this.G;this.hint('');if(G.over){this.final();return}if(G.pat!=null){this.patMenu();return}const p=G.period();this.bug();if(p=='final'){this.final();return}if(p){super_next_period(this,p);return}G.pre();this.ask()}
+ next(){const G=this.G;this.hint('');if(G.over){this.final();return}if(G.pat!=null){this.patMenu();return}const p=G.period();this.bug();if(p=='final'){this.final();return}if(p){super_next_period(this,p);return}if(G.kp){this.kickoff_();return}G.pre();this.ask()}
  next2(){this.G.pre();this.bug();this.ask()}
  // both coaches call a play at the same time
  ask(){const G=this.G;this.pk={};this.phase({k:'call'});this.hands_=1;G.pos==this.me?this.callO():this.callD();this.clockOn(30,()=>{if(!this.pk.o)this.pk.o={p:G.call().id,fl:false};if(!this.pk.d)this.pk.d={d:G.dcall().id};this.tryGo()})}
@@ -44,14 +45,21 @@ class HostMatch extends Match{
  pickDf(d){this.pk.d={d:d.id};this.tryGo()}
  pickK(k){this.shut();this.lim=null;this.pk={};this.kicker(k)}
  tryGo(){const k=this.pk;if(k.o&&k.d){this.lim=null;this.shut();this.pk={};this.fl=!!k.o.fl;this.line(PLAYS[k.o.p],DPLAYS[k.d.d]);return}const mine=this.G.pos==this.me?k.o:k.d;if(mine)this.waiting(`${this.o.names[1]} is picking a play`)}
- kicker(kind){if(this.G.pos==this.me)this.userKick(kind);else{this.kickPlay(kind);this.shut();const w=kind=='punt'?'is punting':kind=='xp'?'is kicking the extra point':'is trying a field goal';super.ban(`${esc(this.o.names[1])} ${w}`,'','',1500);this.rk=kind}this.clockOn(20,()=>{if(this.mt){$('#meter').className='';$('#meter').innerHTML='';this.mt=null}this.rk=null;if(this.P&&this.P.kick&&this.P.ph=='pre')super.boot(kind,(rnd()-.5)*.5,.8)})}
+ kickoff_(){this.G.kp=0;this.shut();this.kicker('ko')}
+ kicker(kind){if((kind=='ko'?1-this.G.pos:this.G.pos)==this.me)this.userKick(kind);else{this.kickPlay(kind);this.shut();super.ban(`${esc(this.o.names[1])} ${KW[kind]}`,'','',1500);this.rk=kind}this.clockOn(20,()=>{if(this.mt){$('#meter').className='';$('#meter').innerHTML='';this.mt=null}this.rk=null;if(this.P&&this.P.kick&&this.P.ph=='pre')super.boot(kind,(rnd()-.5)*.5,.8)})}
  kickPlay(kind){const P=super.kickPlay(kind);this.phase({k:'kick',kind});return P}
+ // the ball is up: both phones turn to the return
+ startRet(K,kind){super.startRet(K,kind);const P=this.P;P.I[1-P.me_]=this.rin;for(const k of DO)this.rin[k]=0;this.phase({k:'ret',kind,rt:P.A.indexOf(P.rt),let:P.let?1:0})}
+ flagAt(x,y){super.flagAt(x,y);this.msg({k:'flag',x,y})}
+ deadFoul(F){this.msg({k:'aft'});this.both(()=>super.deadFoul(F))}
+ askFlag(){const q=this.fq,x=this.flagTx();if(q.b==this.me){this.phase({k:'wait',t:`${this.o.names[0]} is deciding on the penalty`});this.flagUI(x)}else{this.phase({k:'fq',x});this.waiting(`${this.o.names[1]} is deciding on the penalty`)}this.clockOn(12,()=>this.flagPick(q.good))}
+ flagPick(v){if(this.fq)this.msg({k:'shut'});this.both(()=>super.flagPick(v))}
  boot(...a){if(this.P&&this.P.kick&&this.P.ph=='pre'){this.lim=null;super.boot(...a)}}
  patMenu(){const G=this.G;$('#ban').className='';if(G.pat==this.me){this.phase({k:'wait',t:`${this.o.names[0]} is choosing one or two`});super.patMenu()}else{G.pos=G.pat;this.phase({k:'pat'});this.waiting(`${this.o.names[1]} is choosing one or two`)}this.clockOn(20,()=>this.pat(1))}
  pat(one){if(this.G.pat==null)return;this.lim=null;this.shut();if(one)this.kicker('xp');else{this.G.go2();this.next2()}}
  userKick(k){this.lim=null;super.userKick(k);if(!this.lim)this.clockOn(20,()=>{const m=$('#meter');m.className='';m.innerHTML='';this.mt=null;if(this.P&&this.P.kick&&this.P.ph=='pre')this.boot(k,0,.8)})}
  line(p,d){super.line(p,d);const P=this.P,G=this.G;P.I[1-P.me_]=this.rin;for(const k of DO)this.rin[k]=0;P.C=[P.qb,P.lb[P.lb.length>2?1:0]];this.sn=1e9;this.phase({k:'line',p:p.id,d:d.id,fl:!!this.fl,cut:!this.cutD,hard:P.hard});this.clockOn(20,()=>{this.canSnap=true;this.snap()})}
- snap(){const P=this.P;if(!P||P.ph!='pre'||P.kick)return;this.lim=null;super.snap();this.msg({k:'snap',id:this.pid})}
+ snap(){const P=this.P;if(!P||P.ph!='pre'||P.kick)return;this.lim=null;super.snap();if(P.ph!='pre')this.msg({k:'snap',id:this.pid})}
  pickD(){const P=this.P;if(P&&P.ph=='pre')this.cyc(P);else super.pickD()}
  cyc(P){const L=[...P.lb,...P.sf,...P.dl,...P.cb];P.C[1]=L[(L.indexOf(P.C[1])+1)%L.length]}
  events(P){if(P.ev.length){const A=P.A,s=d=>{if(d instanceof Agent)return{$:A.indexOf(d)};if(d&&typeof d=='object'){const o={};for(const k in d)o[k]=s(d[k]);return o}return d};this.msg({k:'ev',id:this.pid,l:P.ev.map(([n,d])=>[n,s(d)])})}super.events(P)}
@@ -72,6 +80,7 @@ class HostMatch extends Match{
   else if(m.k=='to'){if(!P&&this.pk)this.timeoutFor(op)}
   else if(m.k=='hur'){if(off)G.hurry=!!m.v}
   else if(m.k=='pat'){if(G.pat==op&&this.lim)this.pat(m.one)}
+  else if(m.k=='fpk'){if(this.fq&&this.fq.b==op&&this.lim!=null)this.flagPick(!!m.v)}
   else if(m.k=='boot'){if(this.rk&&Number.isFinite(m.a)&&Number.isFinite(m.p)){const k=this.rk;this.rk=null;this.boot(k,cl(m.a,-1,1),cl(m.p,0,1))}}}
  // the whole field, squeezed into one list of whole numbers
  snapOut(sure){const P=this.P;if(!P)return;const A=P.A,ix=a=>a?A.indexOf(a):-1,r=(v,k)=>Math.round((v||0)*k),L=[];for(const a of A){const c=a.act;L.push(r(a.x,100),r(a.y,100),r(a.vx,20),r(a.vy,20),r(a.h,100),(a.down?1:0)|(a.tb?2:0)|(a.stun>0?4:0)|(c&&c.over?8:0)|(c&&c.hold?16:0)|(c&&c.m?32:0)|(a.diving?64:0)|(a.cel?128:0)|(a.sw>0?256:0)|(a.wh>0?512:0)|(a.up?1024:0)|(c&&c.end=='front'?2048:0)|(c&&c.wrap?4096:0)|(a.air&&!a.air.b?8192:0)|(a.sws>0?16384:0),Math.max(0,ARMS.indexOf(a.arms)),c?Math.max(0,ACTS.indexOf(c.n)):0,c?r(Math.min(c.t,90),100):0,c?r(Math.min(c.T,99),100):0,ix(a.eng),ix(a.eng2),a.pw?PWS.indexOf(a.pw.k):0,r(a.z,100),r(a.rx,100),r(a.cz,100))}
@@ -100,7 +109,10 @@ class GuestMatch extends Match{
   else if(k=='pat'){this.pid=m.id;this.clear();const c=$('#call');c.innerHTML='<div class="pan mini"><div class="tabs"><b>After the touchdown</b></div><div class="two"><button data-x="k" class="go">Kick for 1</button><button data-x="2">Go for 2</button></div></div>';c.className='on';c.onclick=e=>{const b=e.target.closest('button');if(!b)return;this.shut();this.msg({k:'pat',one:b.dataset.x=='k'})}}
   else if(k=='line'){this.pid=m.id;this.begun();this.shut();this.app.st_=0;this.fl=m.fl;this.cutD=!m.cut;this.icl=[];$('#icons').innerHTML='';this.P=null;this.live0=0;this.mode='';super.line(PLAYS[m.p],DPLAYS[m.d]);if(this.cutD)V.cut=0;this.cutD=0;const P=this.P;P.C=[P.qb,P.lb[P.lb.length>2?1:0]];this.sn=1e9;this.sq=0;this.got=0}
   else if(k=='snap'){if(m.id==this.pid)this.begin()}
-  else if(k=='kick'){this.pid=m.id;this.begun();this.clear();this.sq=0;this.got=0;if(G.pos==this.me)this.userKick(m.kind);else{this.kickPlay(m.kind);super.ban(`${esc(this.o.names[1])} ${m.kind=='punt'?'is punting':m.kind=='xp'?'is kicking the extra point':'is trying a field goal'}`,'','',1500)}}
+  else if(k=='kick'){this.pid=m.id;this.begun();this.clear();this.sq=0;this.got=0;if((m.kind=='ko'?1-G.pos:G.pos)==this.me)this.userKick(m.kind);else{this.kickPlay(m.kind);super.ban(`${esc(this.o.names[1])} ${KW[m.kind]}`,'','',1500)}}
+  else if(k=='ret'){this.pid=m.id;this.begun();this.shut();let K=this.P;if(!K||!K.kick||K.kind!=m.kind)K=this.mkKick(m.kind,1-G.pos);if(K.ball.st!='air')Object.assign(K.ball,{st:'air',sx:0,sy:35,tx:0,ty:90,T:4,t:1,z0:0,vz:20});this.sq=0;this.got=0;super.startRet(K,m.kind);const P=this.P;P.rt=P.ball.r=P.A[m.rt];P.let=m.let;P.C[0]=P.rt}
+  else if(k=='flag')this.flagAt(m.x,m.y);else if(k=='shut')this.shut();
+  else if(k=='fq'){this.pid=m.id;this.flagUI(m.x)}
   else if(k=='ev'){const P=this.P;if(!P||m.id!=this.pid)return;const s=d=>d&&typeof d=='object'?'$'in d?P.A[d.$]:Object.fromEntries(Object.entries(d).map(([k,v])=>[k,s(v)])):d;P.ev=m.l.map(([n,d])=>[n,s(d)]).filter(([n,d])=>!(d&&d.a===undefined&&(n=='thud'||n=='pow')));super.events(P)}
   else if(k=='aft'){this.acts([]);$('#icons').innerHTML='';this.icl=[];this.mode='';this.ovr=1}
   else if(k=='snd'){if(m.f=='play'||m.f=='say')Snd[m.f](...m.a)}
@@ -116,6 +128,8 @@ class GuestMatch extends Match{
  timeout(){this.msg({k:'to'})}
  relook(p){this.msg({k:'relook',p:p.id,fl:!!this.fl})}
  snap(){this.msg({k:'snap'})}
+ preFoul(){return null}
+ flagSay(v){this.msg({k:'fpk',v:v?1:0})}
  begin(){const P=this.P;if(P&&P.ph=='pre'&&!P.kick){super.snap();P.ev=[]}}
  thr(a,l){const P=this.P;if(P.car!=P.qb||P.thrown)return false;this.msg({k:'thr',s:a.slot,l:l?1:0});return true}
  away(){this.msg({k:'away'})}
@@ -161,7 +175,7 @@ const Lobby={N:null,
   else if(b.dataset.t!=null&&S){S.me={team:+b.dataset.t,slot:b.dataset.f!=null?+b.dataset.f:-1};S.rd=0;this.tell();this.setup()}
   else if(x=='opt'&&S){S.opt[b.dataset.o]=+b.dataset.v;App.st.vs=S.opt;App.saveSt();S.rd=S.ord=0;this.tell();this.setup()}
   else if(x=='rdy'&&S){if(S.op&&S.op.team==S.me.team)return;S.rd=S.rd?0:1;this.tell();this.setup();this.maybe()}},
- begin(role,name,code){const N=this.N=new Net;this.S={role,name,on:'',me:{team:App.L?App.L.me:ri(0,31),slot:App.L?Saves.m.cur:-1},op:null,rd:0,ord:0,opt:{ql:120,arc:1,hits:1,hurt:1,...(App.st.vs||{})}};
+ begin(role,name,code){const N=this.N=new Net;this.S={role,name,on:'',me:{team:App.L?App.L.me:ri(0,31),slot:App.L?Saves.m.cur:-1},op:null,rd:0,ord:0,opt:{ql:120,arc:1,hits:1,hurt:1,pen:1,...(App.st.vs||{})}};
   N.on={code:c=>this.say(`<div class="inv"><p>Send your friend this code or the link.</p><div class="code">${c}</div><button class="go" data-x="share">Send the link</button><p class="note" id="lbs" role="status">Waiting for your friend to join. Keep this page open.</p></div>`),
    fail:t=>{if(this.M){this.M.gone();return}this.N=null;App.toast(t);this.open(code||'')},open:()=>{N.send({k:'hi',name,in:!!this.M});if(this.M)return;if(role=='join'){this.tell();this.setup()}},
    quiet:q=>{if(this.M)this.M.hold(q);else this.stat(q?'The connection dropped. Trying to get it back.':'')},msg:m=>this.heard(m)};
@@ -174,14 +188,14 @@ const Lobby={N:null,
   if(m.k=='hi'){S.on=String(m.name||'').replace(/[<>&"]/g,'').slice(0,14)||'Your friend';if(S.on==S.name)S.on+=' 2';if(M){if(S.role=='host'&&!M.ended)M.resume(!m.in)}else{this.tell();this.setup()}}
   else if(m.k=='bye'){if(M)M.gone();else{App.toast(`${S.on||'Your friend'} left.`);this.open()}}
   else if(m.k=='hid'){if(M)M.hold(!!m.v)}
-  else if(m.k=='set'){if(!(m.team>=0&&m.team<32))return;S.op={team:m.team|0,slot:m.slot,ov:m.ov|0};S.ord=m.rd?1:0;S.oros=m.ros||null;if(S.role=='join'&&m.opt){const o=m.opt;S.opt={ql:[90,120,180,300].includes(o.ql)?o.ql:120,arc:o.arc?1:0,hits:o.hits?1:0,hurt:o.hurt?1:0};}if(!M){this.setup();this.maybe()}}
+  else if(m.k=='set'){if(!(m.team>=0&&m.team<32))return;S.op={team:m.team|0,slot:m.slot,ov:m.ov|0};S.ord=m.rd?1:0;S.oros=m.ros||null;if(S.role=='join'&&m.opt){const o=m.opt;S.opt={ql:[90,120,180,300].includes(o.ql)?o.ql:120,arc:o.arc?1:0,hits:o.hits?1:0,hurt:o.hurt?1:0,pen:o.pen?1:0};}if(!M){this.setup();this.maybe()}}
   else if(m.k=='start'){if(S.role=='join')this.play(m)}
   else if(m.k=='re'){S.ore=1;this.re()}
   else if(M)M.heard(m)},
  setup(){const S=this.S;if(!S||this.M)return;const w=S.role=='host',fr=Saves.all().filter(Boolean),bt=(t,f)=>`<button data-t="${t}" ${f?`data-f="${f.i}"`:''} class="tb ${t==S.me.team&&(f?f.i:-1)==S.me.slot?'on':''}" style="--c:${TEAMS[t].c1}" aria-label="${f?esc(f.name)+', your franchise':TEAMS[t].city+' '+TEAMS[t].name}">${lg(t,46)}<span>${f?esc(f.name):TEAMS[t].name}</span></button>`;
   const og=$('#lb .tg'),sc=og?og.scrollTop:0,same=S.op&&S.op.team==S.me.team,side=(c,n,r,ov)=>`<div style="--c:${c?TEAMS[c.team].c1:'#222a37'}">${c?lg(c.team,54):''}<b>${esc(n)}</b><span>${c?TEAMS[c.team].name+(c.slot>0||c.slot===0||c===S.me&&c.slot>=0?' franchise':''):'Choosing'}</span><em class="${r?'ok':''}">${r?'Ready':'Picking'}</em></div>`;const op=S.op&&{team:S.op.team,slot:S.op.slot?1:-1};
   const sg=(o,l)=>`<span class="seg">${l.map(([v,n])=>`<button data-x="opt" data-o="${o}" data-v="${v}" class="${S.opt[o]==v?'on':''}" ${w?'':'disabled'}>${n}</button>`).join('')}</span>`;
-  this.say(`<div class="ls"><div class="tg">${fr.length?`<h3>Your franchises</h3><div class="tl">${fr.map(f=>bt(f.me,f)).join('')}</div>`:''}<h3>Clubs</h3><div class="tl">${TEAMS.map(t=>bt(t.i)).join('')}</div></div><div class="lr_"><div class="vss">${side(S.me,S.name,S.rd)}${side(op,S.on||'Your friend',S.ord)}</div><label>Quarter length${sg('ql',[[90,'1.5m'],[120,'2m'],[180,'3m'],[300,'5m']])}</label><div class="tog">${[['arc','Boosts'],['hits','Big hits'],['hurt','Injuries']].map(([o,n])=>`<button data-x="opt" data-o="${o}" data-v="${S.opt[o]?0:1}" aria-pressed="${!!S.opt[o]}" ${w?'':'disabled'}>${n}<b>${S.opt[o]?'On':'Off'}</b></button>`).join('')}</div>${w?'':`<p class="note">${esc(S.on||'Your friend')} sets these.</p>`}<p class="note" id="lbs" role="status">${same?'You both have the same club. One of you pick another.':S.rd&&!S.ord?`Waiting for ${esc(S.on||'your friend')}`:''}</p><button class="go" data-x="rdy" ${same||!S.op?'disabled':''}>${S.rd?'Not ready':'Ready'}</button></div></div>`);const t=$('#lb .tg');if(t)t.scrollTop=sc},
+  this.say(`<div class="ls"><div class="tg">${fr.length?`<h3>Your franchises</h3><div class="tl">${fr.map(f=>bt(f.me,f)).join('')}</div>`:''}<h3>Clubs</h3><div class="tl">${TEAMS.map(t=>bt(t.i)).join('')}</div></div><div class="lr_"><div class="vss">${side(S.me,S.name,S.rd)}${side(op,S.on||'Your friend',S.ord)}</div><label>Quarter length${sg('ql',[[90,'1.5m'],[120,'2m'],[180,'3m'],[300,'5m']])}</label><div class="tog">${[['arc','Boosts'],['hits','Big hits'],['hurt','Injuries'],['pen','Penalties']].map(([o,n])=>`<button data-x="opt" data-o="${o}" data-v="${S.opt[o]?0:1}" aria-pressed="${!!S.opt[o]}" ${w?'':'disabled'}>${n}<b>${S.opt[o]?'On':'Off'}</b></button>`).join('')}</div>${w?'':`<p class="note">${esc(S.on||'Your friend')} sets these.</p>`}<p class="note" id="lbs" role="status">${same?'You both have the same club. One of you pick another.':S.rd&&!S.ord?`Waiting for ${esc(S.on||'your friend')}`:''}</p><button class="go" data-x="rdy" ${same||!S.op?'disabled':''}>${S.rd?'Not ready':'Ready'}</button></div></div>`);const t=$('#lb .tg');if(t)t.scrollTop=sc},
  maybe(){const S=this.S;if(S.role!='host'||!S.rd||!S.ord||!S.op||S.op.team==S.me.team||this.M)return;this.start()},
  // the host builds both teams and sends them over, so both phones have the same 100 players
  start(){const S=this.S,hh=S.home=S.home==null?rnd()<.5:!S.home,L=League.make(0,S.opt.ql),put=(t,r,base)=>{if(!r||!Array.isArray(r.p))return;const ps=r.p.filter(p=>p&&POS[p.pos]&&p.r).slice(0,70),n={};for(const p of ps)n[p.pos]=(n[p.pos]||0)+1;for(const k in POS)if((n[k]||0)<Math.min(POS[k].st,3))return;for(const id in L.P)if(L.P[id].team==t)delete L.P[id];const mp={};ps.forEach((p,i)=>{const id=base+i;mp[p.id]=id;const q={r:{}};for(const a of AT)q.r[a]=cl(+p.r[a]||50,30,99);const str=v=>String(v||'').replace(/[<>&"]/g,'').slice(0,18);L.P[id]={id,fn:str(p.fn)||'A',ln:str(p.ln)||'Player',pos:p.pos,age:cl(p.age|0,20,45),r:q.r,num:cl(p.num|0,0,99),tone:cl(+p.tone||.5,0,1),dev:cl(p.dev|0,0,3),team:t,inj:p.inj>0?1:0,st:{gp:0},yrs:1,sal:10,xp:0,up:0,pot:70,exp:1}});const dc={};if(r.dc&&typeof r.dc=='object')for(const k in POS)if(Array.isArray(r.dc[k]))dc[k]=r.dc[k].map(i=>mp[i]).filter(Boolean);L.T[t].dc=dc};

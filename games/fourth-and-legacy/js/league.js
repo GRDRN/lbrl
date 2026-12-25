@@ -135,7 +135,7 @@ class Game{
  // quarter ends are handled between plays
  period(){if(this.clk>0||this.over)return null;if(this.q==4&&this.sc[0]!=this.sc[1]||this.q>4&&(!this.po||this.sc[0]!=this.sc[1])){this.over=true;return'final'}this.q++;this.clk=this.q>4?this.ql*.8:this.ql;while(this.qs.length<this.q)this.qs.push([0,0]);if(this.q==3){this.to=[3,3];this.pos=1-this.first;this.kickoff(1-this.pos,true);this.newDrive();return'half'}if(this.q>4){this.otp=0;this.to=[2,2];this.pos=rnd()<.5?0:1;this.kickoff(1-this.pos,true);this.newDrive();return'ot'}return'q'}
  newDrive(){this.dn=1;this.tg=Math.min(10,100-this.los);this.dr={n:0,y:0,s:this.los}}
- kickoff(by,set){const r=rnd();let y=r<.5?30:Math.round(24+rnd()*9+(rnd()<.06?25+rnd()*30:0));this.pos=1-by;this.los=Math.min(y,92);this.bx=0;this.koR=y;if(!set)this.otp=(this.otp||0)+1;this.newDrive()}
+ kickoff(by,set){const r=rnd();let y=r<.5?30:Math.round(24+rnd()*9+(rnd()<.06?25+rnd()*30:0));this.pos=1-by;this.los=Math.min(y,92);this.bx=0;this.koR=y;this.kp=1;if(!set)this.otp=(this.otp||0)+1;this.newDrive()}
  turnover(y){this.pos=1-this.pos;this.los=cl(100-y,1,99);this.bx=0;if(this.q>4){this.otp=(this.otp||0)+1;this.sud()}this.newDrive()}
  // result of a scrimmage play -> what happens next: 'td','dtd','safety','to','downs','fd',''
  apply(R,dur=5){const o=this.pos,d=1-o,T=this.ts[o],s=this;const two=this.try2;const sec=dur+(R.k=='inc'||R.k=='oob'||R.turn||R.td||this.stopC?0:this.hurry?2:5);if(!two)this.tick(sec);this.stopC=0;
@@ -173,7 +173,7 @@ class Game{
    else{R.pass=true;const r=rnd();R.target=r<.27?O.WR[0]:r<.48?O.WR[1]:r<.63?O.WR[2]:r<.82?O.TE[0]:r<.96?O.HB[0]:O.HB[1]||O.HB[0];const cp=(qk?.74:deep?.47:.64)+(q.po-e.pd)*.011+.012+(bz?-.02:0),ip=(deep?.03:.0165)*Math.exp((e.pd-q.po)*.04);if(rnd()<ip){R.int=1;R.turn=1;R.iby=pickR([...F.CB.slice(0,3),...F.S.slice(0,2),...F.S.slice(0,2),...F.LB.slice(0,2)]);R.spot=cl(L+(deep?22:9)-rnd()*14,3,99);if(rnd()<.09)R.dt=1;R.k='int'}
     else if(rnd()<cp){R.comp=1;R.rec=R.target;let y=(qk?3.6:deep?16:8)+nrm()*(deep?6:3.2)+(rnd()<.35?-Math.log(1-rnd())*5.2:0);if(P.tag=='screen')y=nrm()*3.4+4+(rnd()<.2?rnd()*14:0);R.yds=Math.round(cl(y,-4,room));R.by=tk();if(rnd()<.006)R.turn=1}else{R.k='inc';R.why='drop'}}}
   if(!R.turn||!R.int){R.spot=L+R.yds;if(R.spot>=99.6&&!R.turn){R.td=1;R.spot=100;R.by=null}else if(R.spot<=0&&!R.turn)R.safety=1;R.spot=cl(R.spot,.5,100);R.first=!R.turn&&R.spot>=this.los0()-.01;if(R.k=='tackle'&&rnd()<.13)R.k='oob'}return R}
- auto(){// one computer decision, returns the event
+ auto(){this.kp=0;// one computer decision, returns the event
   const o=this.pos,df=this.sc[o]-this.sc[1-o];this.pre();this.hurry=(this.q==2||this.q>=4&&df<0)&&this.clk<this.ql*.35;const d=this.decide();if(d=='fg'){const k=this.lu[o].K[0],D=this.fgD(),ok=rnd()<this.fgP(k,D);this.fg(ok,D);return{e:ok?'fg':'nofg',D}}if(d=='punt'){const p=this.lu[o].P[0];const g=Math.round(38+(p.r.kpw-70)*.35+nrm()*5);this.punt(g,Math.max(0,Math.round(nrm()*5+5)));return{e:'punt'}}const R=this.qplay(),e=this.apply(R);if(e=='td'||e=='dtd')this.autoPat();return{e,R}}
  want2(o){const d=this.sc[o]-this.sc[1-o];return this.q>=4&&[-2,-5,-10,1,5].includes(d)}
  autoPat(){const o=this.pat;if(this.want2(o)){this.go2();const R=this.qplay();return this.apply(R)}const ok=rnd()<.945;this.xp(ok);return ok?'xp':'noxp'}
