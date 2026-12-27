@@ -1,0 +1,41 @@
+{
+  "updated": "2026-12-27T05:06Z",
+  "channel": "https://discord.com/channels/1523536222558097428/1534162279547797515",
+  "thisWeek": {
+    "week": "2026-12-21",
+    "cars": 0,
+    "leader": []
+  },
+  "winners": [
+    {
+      "week": "2026-12-14",
+      "end": "2026-12-20",
+      "cars": 1,
+      "winners": [
+        {
+          "driver": "Dano351",
+          "discord": "bertaverse_dano",
+          "votes": 1,
+          "posted": "2026-12-15",
+          "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1582474051358826527",
+          "img": "assets/cotw/1582474051358826527.jpg"
+        }
+      ]
+    },
+    {
+      "week": "2026-11-16",
+      "end": "2026-11-22",
+      "cars": 4,
+      "winners": [
+        {
+          "driver": "FreeTisMs",
+          "discord": "FreeTisMs",
+          "votes": 3,
+          "posted": "2026-11-18",
+          "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1572763304609325137",
+          "img": "assets/cotw/1572763304609325137.jpg"
+        }
+      ]
+    }
+  ]
+}

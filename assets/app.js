@@ -11,7 +11,7 @@
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
   const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null, NUMS = [];
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null, NUMS = [], COTW = null;
 
   /* ---------- data ---------- */
   function parseCSV(txt) {
@@ -197,6 +197,26 @@
     el.innerHTML = items.join(''); el.hidden = !items.length;
   }
 
+  /* Car of the Week: weekly winner of Discord #car-of-the-week (most people reacting, Mon-Sun ET), from data/cotw.json. */
+  function cotwBlock() {
+    const C = COTW; if (!C) return '';
+    const fd = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const nm = w => w.driver ? dlink(w.driver, '') : `<b>${esc(w.discord)}</b>`;
+    const vote = `<a class=more href="${esc(C.channel)}" target=_blank rel=noopener><span>Post or vote in #car-of-the-week ›</span></a>`;
+    const tw = C.thisWeek || {}, open = `<p class=cw-open>Voting now: week of ${fd(tw.week)} · ${tw.cars || 0} car${tw.cars === 1 ? '' : 's'} posted${tw.leader && tw.leader.length ? ' · leading: ' + tw.leader.map(l => esc(l.driver || l.discord)).join(', ') : ''}</p>`;
+    const last = (C.winners || [])[0];
+    if (!last) return `<h2 class=sec>Car of the Week</h2><div class=cotw><div class=cw-txt><p>Post your car in Discord. Most likes wins the week.</p>${open}${vote}</div></div>`;
+    const w = last.winners;
+    return `<h2 class=sec>Car of the Week</h2><div class=cotw>
+      <div class=cw-imgs>${w.map(x => `<a href="${esc(x.link)}" target=_blank rel=noopener><img src="${esc(x.img)}?v=1" alt="Car of the Week" loading=lazy></a>`).join('')}</div>
+      <div class=cw-txt><div class=eyebrow>Week of ${fd(last.week)} – ${fd(last.end)}${w.length > 1 ? ' · tie' : ''}</div>
+        <div class=cw-win>⭐ ${w.map(nm).join(' & ')}</div>
+        <div class=cw-v>${w[0].votes} like${w[0].votes === 1 ? '' : 's'} · ${last.cars} car${last.cars === 1 ? '' : 's'} entered</div>
+        ${open}${vote}
+        ${C.winners.length > 1 ? `<div class=cw-past><b>Past winners</b>${C.winners.slice(1, 6).map(p => `<span>${fd(p.week)}: ${p.winners.map(x => esc(x.driver || x.discord)).join(' & ')} (${p.winners[0].votes})</span>`).join('')}</div>` : ''}
+      </div></div>`;
+  }
+
   /* ---------- pages ---------- */
   function home() {
     const a = ARTICLES[0];
@@ -243,7 +263,7 @@
     }).join('');
 
     const more = ARTICLES.slice(1, 4);
-    return hero +
+    return hero + cotwBlock() +
       `<h2 class=sec>Latest checkered flags <a href="#/schedule">Schedule ›</a></h2><div class=wins4>${wins}</div>
        <h2 class=sec>Standings <a href="#/standings">All ›</a></h2><div class=mini4>${minis}</div>
        <h2 class=sec>Team battle <a href="#/teams">Teams ›</a></h2><div class=battle>${battle}</div>
@@ -745,8 +765,8 @@
   }
   async function init() {
     const getJ = f => fetch(f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-    const [d, , bios, cars, rk, s3, nums] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json'), getJ('data/number-art.json')]);
-    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; NUMS = Array.isArray(nums) ? nums : []; DRAFT = await loadDraft();
+    const [d, , bios, cars, rk, s3, nums, cotw] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json'), getJ('data/number-art.json'), getJ('data/cotw.json')]);
+    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; NUMS = Array.isArray(nums) ? nums : []; COTW = cotw; DRAFT = await loadDraft();
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();
