@@ -6,42 +6,48 @@
    "short": "RBR",
    "logo": "assets/logos/s3/robb-brothers.jpg",
    "owner": "JavierTheImpaler",
-   "home": "N. Chelmsford, MA"
+   "home": "N. Chelmsford, MA",
+   "make": "Toyota"
   },
   {
    "team": "Wake N Bake Racing",
    "short": "",
    "logo": "assets/logos/s3/wake-n-bake.jpg",
    "owner": "Tk_2Shiesty",
-   "home": "Watertown, NY"
+   "home": "Watertown, NY",
+   "make": "Chevy"
   },
   {
    "team": "High Rollerz Motorsports",
    "short": "",
    "logo": "assets/logos/s3/high-rollerz.jpg",
    "owner": "Killa_K_Sho",
-   "home": "Lawrenceville, VA"
+   "home": "Lawrenceville, VA",
+   "make": "Chevy"
   },
   {
    "team": "Two Pump Racing",
    "short": "",
    "logo": "assets/logos/s3/two-pump.jpg",
    "owner": "ofcitslogan",
-   "home": "Talladega, AL"
+   "home": "Talladega, AL",
+   "make": "Chevy"
   },
   {
    "team": "Nitro Knights Motorsports",
    "short": "",
    "logo": "assets/logos/s3/nitro-knights.jpg",
    "owner": "HitEmUpGunzZ",
-   "home": "Baltimore, MD"
+   "home": "Baltimore, MD",
+   "make": "Ford"
   },
   {
    "team": "YellowHammer Racing",
    "short": "",
    "logo": "assets/logos/s3/yellowhammer.jpg",
    "owner": "FuriousStone16",
-   "home": "Oxford, AL"
+   "home": "Oxford, AL",
+   "make": "Ford"
   }
  ]
 }
