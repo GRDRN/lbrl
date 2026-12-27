@@ -198,23 +198,36 @@
   }
 
   /* Car of the Week: weekly winner of Discord #car-of-the-week (most people reacting, Mon-Sun ET), from data/cotw.json. */
-  function cotwBlock() {
+  const cwDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+  const cwName = w => w.driver ? dlink(w.driver, '') : `<b>${esc(w.discord)}</b>`;
+  const cwPl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  function cotwCard(withPast) {
     const C = COTW; if (!C) return '';
-    const fd = d => new Date(d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const nm = w => w.driver ? dlink(w.driver, '') : `<b>${esc(w.discord)}</b>`;
     const vote = `<a class=more href="${esc(C.channel)}" target=_blank rel=noopener><span>Post or vote in #car-of-the-week ›</span></a>`;
-    const tw = C.thisWeek || {}, open = `<p class=cw-open>Voting now: week of ${fd(tw.week)} · ${tw.cars || 0} car${tw.cars === 1 ? '' : 's'} posted${tw.leader && tw.leader.length ? ' · leading: ' + tw.leader.map(l => esc(l.driver || l.discord)).join(', ') : ''}</p>`;
+    const tw = C.thisWeek || {}, open = `<p class=cw-open>Voting now: week of ${cwDate(tw.week)} · ${cwPl(tw.cars || 0, 'car')} posted${tw.leader && tw.leader.length ? ' · leading: ' + tw.leader.map(l => esc(l.driver || l.discord)).join(', ') : ''}</p>`;
     const last = (C.winners || [])[0];
-    if (!last) return `<h2 class=sec>Car of the Week</h2><div class=cotw><div class=cw-txt><p>Post your car in Discord. Most likes wins the week.</p>${open}${vote}</div></div>`;
+    if (!last) return `<div class=cotw><div class=cw-txt><p>Post your car in Discord. Most likes wins the week.</p>${open}${vote}</div></div>`;
     const w = last.winners;
-    return `<h2 class=sec>Car of the Week</h2><div class=cotw>
+    return `<div class=cotw>
       <div class=cw-imgs>${w.map(x => `<a href="${esc(x.link)}" target=_blank rel=noopener><img src="${esc(x.img)}?v=1" alt="Car of the Week" loading=lazy></a>`).join('')}</div>
-      <div class=cw-txt><div class=eyebrow>Week of ${fd(last.week)} – ${fd(last.end)}${w.length > 1 ? ' · tie' : ''}</div>
-        <div class=cw-win>⭐ ${w.map(nm).join(' & ')}</div>
-        <div class=cw-v>${w[0].votes} like${w[0].votes === 1 ? '' : 's'} · ${last.cars} car${last.cars === 1 ? '' : 's'} entered</div>
+      <div class=cw-txt><div class=eyebrow>Week of ${cwDate(last.week)} – ${cwDate(last.end)}${w.length > 1 ? ' · tie' : ''}</div>
+        <div class=cw-win>⭐ ${w.map(cwName).join(' & ')}</div>
+        <div class=cw-v>${cwPl(w[0].votes, 'like')} · ${cwPl(last.cars, 'car')} entered</div>
         ${open}${vote}
-        ${C.winners.length > 1 ? `<div class=cw-past><b>Past winners</b>${C.winners.slice(1, 6).map(p => `<span>${fd(p.week)}: ${p.winners.map(x => esc(x.driver || x.discord)).join(' & ')} (${p.winners[0].votes})</span>`).join('')}</div>` : ''}
+        ${withPast && C.winners.length > 1 ? `<div class=cw-past><b>Past winners</b>${C.winners.slice(1, 6).map(p => `<span>${cwDate(p.week)}: ${p.winners.map(x => esc(x.driver || x.discord)).join(' & ')} (${p.winners[0].votes})</span>`).join('')}<a href="#/cotw">All winners ›</a></div>` : ''}
       </div></div>`;
+  }
+  const cotwBlock = () => COTW ? `<h2 class=sec>Car of the Week <a href="#/cotw">All ›</a></h2>${cotwCard(true)}` : '';
+  function cotwPage() {
+    const C = COTW || { winners: [], thisWeek: {} }, tw = C.thisWeek || {}, ents = tw.entries || [];
+    const tile = (x, cap) => `<a class="card cwt" href="${esc(x.link)}" target=_blank rel=noopener><img src="${esc(x.img)}?v=1" alt="" loading=lazy><div class=cwc><div class=cwn>${esc(x.driver || x.discord)}</div><div class=cwm>${cap}</div></div></a>`;
+    return head('Fan vote', 'Car of the Week', 'Post your car in Discord #car-of-the-week. Everyone votes by reacting. The car with the most people reacting from Monday to Sunday wins the week and goes in the Trophy Room.') +
+      cotwCard(false) +
+      `<h2 class=sec>This week's cars <span class=cw-sm>week of ${cwDate(tw.week)}</span></h2>` +
+      (ents.length ? `<div class=cwgrid>${ents.map(x => tile(x, cwPl(x.votes, 'like') + ' so far')).join('')}</div>` : `<p class=note>No cars posted yet this week. Be the first.</p>`) +
+      `<h2 class=sec>Winners</h2>` +
+      ((C.winners || []).length ? `<div class=cwgrid>${C.winners.flatMap(p => p.winners.map(x => tile(x, `⭐ Week of ${cwDate(p.week)} · ${cwPl(x.votes, 'like')}${p.winners.length > 1 ? ' · tie' : ''}`))).join('')}</div>` : '<p class=note>No winners yet.</p>') +
+      `<p class=note>Each person counts once per car, whatever emoji they use; your own reaction on your own car doesn't count. A week with no votes has no winner. Updated every Monday${C.updated ? ' · last tally ' + esc(C.updated.slice(0, 10)) : ''}.</p>`;
   }
 
   /* ---------- pages ---------- */
@@ -702,7 +715,7 @@
   /* ---------- trophy room ---------- */
   // A series' season is over once every race on its schedule is marked Done.
   const seriesDone = k => { const s = D.SCH.filter(x => x.series === k); return s.length >= 10 && s.every(x => x.done); };
-  const TCOL = { title: '#f2c14e', p2: '#c9d1dc', p3: '#cd8a4f', award: '#5aa0ff' };
+  const TCOL = { title: '#f2c14e', p2: '#c9d1dc', p3: '#cd8a4f', award: '#5aa0ff', cotw: '#ff8a3d' };
   const cupSvg = c => `<svg class=cup viewBox="0 0 24 24" aria-hidden=true><path fill="${c}" d="M7 2h10v2h4v3a5 5 0 0 1-4.6 5 5 5 0 0 1-3.4 3.9V18h3v2H8v-2h3v-2.1A5 5 0 0 1 7.6 12 5 5 0 0 1 3 7V4h4V2Zm-2 4v1a3 3 0 0 0 2 2.8V6H5Zm12 0v3.8A3 3 0 0 0 19 7V6h-2Z"/><rect x="6" y="20.5" width="12" height="2" rx=".5" fill="${c}"/></svg>`;
   function trophyData() {
     const T = {}, get = d => (T[d] = T[d] || { name: d, items: [], wins: {} });
@@ -716,12 +729,14 @@
     const cur = (String(L.season).match(/\d+/) || [''])[0];
     if (!(ARCH || []).some(x => x.season === cur)) SER.filter(s => seriesDone(s.key)).forEach(s => podium(cur, s.key, s.name, rowsFor(s.key).filter(r => r.pos && r.pos <= 3).map(r => ({ driver: r.driver, pos: r.pos, pts: s.chase && r.chase ? r.chasePts : r.pts }))));
     (HISTORY || []).forEach(x => get(x.driver).items.push({ kind: 'award', season: x.season, series: ser(x.series) ? ser(x.series).key : '', label: x.award, note: x.notes || '' }));
+    const sNum = (String(L.season).match(/\d+/) || [''])[0];
+    ((COTW && COTW.winners) || []).forEach(p => p.winners.forEach(x => get(x.driver || x.discord).items.push({ kind: 'cotw', season: sNum, series: '', label: 'Car of the Week', note: 'Week of ' + cwDate(p.week) + ' · ' + cwPl(x.votes, 'like') })));
     D.RES.filter(r => r.finish === 1).forEach(r => { const w = get(r.driver).wins; w[r.series] = (w[r.series] || 0) + 1; });
     const n = (t, k) => t.items.filter(x => x.kind === k).length, wins = t => Object.values(t.wins).reduce((a, b) => a + b, 0);
-    return Object.values(T).sort((a, b) => n(b, 'title') - n(a, 'title') || n(b, 'p2') - n(a, 'p2') || n(b, 'p3') - n(a, 'p3') || n(b, 'award') - n(a, 'award') || wins(b) - wins(a) || a.name.localeCompare(b.name));
+    return Object.values(T).sort((a, b) => n(b, 'title') - n(a, 'title') || n(b, 'p2') - n(a, 'p2') || n(b, 'p3') - n(a, 'p3') || n(b, 'award') - n(a, 'award') || wins(b) - wins(a) || n(b, 'cotw') - n(a, 'cotw') || a.name.localeCompare(b.name));
   }
   function trophyCase(t) {
-    const ord = { title: 0, p2: 1, p3: 2, award: 3 };
+    const ord = { title: 0, p2: 1, p3: 2, award: 3, cotw: 4 };
     const items = t.items.slice().sort((a, b) => ord[a.kind] - ord[b.kind] || String(b.season).localeCompare(String(a.season), undefined, { numeric: true }));
     const plq = items.map(x => `<div class="plq ${x.kind}" style="--sc:${x.series ? sc(x.series) : 'var(--blue2)'}">${cupSvg(TCOL[x.kind])}<div><b>${esc(x.label)}</b><span>Season ${esc(x.season)}${x.series ? ' · ' + esc(ser(x.series).short) : ''}${x.note ? ' · ' + esc(x.note) : ''}</span></div></div>`).join('');
     const w = SER.filter(s => t.wins[s.key]).map(s => `<em>${chip(s.key)} <b>${t.wins[s.key]}</b></em>`).join('');
@@ -731,13 +746,13 @@
     const list = trophyData(), all = list.flatMap(t => t.items), c = k => all.filter(x => x.kind === k).length;
     const wins = t => Object.values(t.wins).reduce((a, b) => a + b, 0), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
     const cards = list.map(t => {
-      const r = D.R.find(x => x.driver === t.name), ti = t.items.filter(x => x.kind === 'title').length, po = t.items.filter(x => x.kind === 'p2' || x.kind === 'p3').length, aw = t.items.filter(x => x.kind === 'award').length;
-      const sub = [ti ? pl(ti, 'title') : '', po ? pl(po, 'podium') : '', aw ? pl(aw, 'award') : '', wins(t) ? pl(wins(t), 'win') : ''].filter(Boolean).join(' · ');
+      const r = D.R.find(x => x.driver === t.name), ti = t.items.filter(x => x.kind === 'title').length, po = t.items.filter(x => x.kind === 'p2' || x.kind === 'p3').length, aw = t.items.filter(x => x.kind === 'award').length, cw = t.items.filter(x => x.kind === 'cotw').length;
+      const sub = [ti ? pl(ti, 'title') : '', po ? pl(po, 'podium') : '', aw ? pl(aw, 'award') : '', wins(t) ? pl(wins(t), 'win') : '', cw ? pl(cw, 'Car of the Week') : ''].filter(Boolean).join(' · ');
       const who = r ? dlink(t.name, sub, { team: r.team, car: r.car }) : `<div class=drv><div style="min-width:0"><div class=n>${esc(t.name)}</div><div class=m>${sub}</div></div></div>`;
       return `<div class="card tcase${ti ? ' champ' : ''}"><div class=tch>${who}${ti ? `<span class=tcn>${cupSvg(TCOL.title)}${ti > 1 ? '×' + ti : ''}</span>` : ''}</div>${trophyCase(t)}</div>`;
     }).join('');
-    return head('Hall of fame', 'Trophy Room', 'Every championship, podium, award and race win, driver by driver. It reads the league sheets, so new trophies show up on their own.') +
-      `<div class=statrow><div class=stat><b>${c('title')}</b><span>Championships</span></div><div class=stat><b>${c('p2') + c('p3')}</b><span>Podium finishes</span></div><div class=stat><b>${c('award')}</b><span>Awards</span></div><div class=stat><b>${list.reduce((a, t) => a + wins(t), 0)}</b><span>${esc(L.season)} wins</span></div></div>` +
+    return head('Hall of fame', 'Trophy Room', 'Every championship, podium, award, race win and Car of the Week, driver by driver. It reads the league sheets, so new trophies show up on their own.') +
+      `<div class=statrow><div class=stat><b>${c('title')}</b><span>Championships</span></div><div class=stat><b>${c('p2') + c('p3')}</b><span>Podium finishes</span></div><div class=stat><b>${c('award')}</b><span>Awards</span></div><div class=stat><b>${list.reduce((a, t) => a + wins(t), 0)}</b><span>${esc(L.season)} wins</span></div><div class=stat><b>${c('cotw')}</b><span>Cars of the Week</span></div></div>` +
       `<div class=tgrid>${cards}</div><p class=note>Championships and podiums come from final standings: the Season 1 archive, plus each ${esc(L.season)} series once its last race is in. Season 1 race-by-race results weren't saved, so race wins count ${esc(L.season)} only. Awards Night winners show up once they're added to the sheet.</p>`;
   }
 
@@ -748,7 +763,7 @@
     if (page === 'games') return location.replace('/Games/'); // the games have their own site now
     if ((page === 'history' || page === 'trophies') && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
     document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
-    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, power: () => power(arg) };
+    const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, power: () => power(arg), cotw: cotwPage };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
     if (keepScroll !== true) { const t = page === 'history' && arg && document.getElementById('wbw'); t ? t.scrollIntoView() : window.scrollTo(0, 0); }
