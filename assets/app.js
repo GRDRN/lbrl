@@ -455,13 +455,11 @@
       return `<a class=tcard style="--tc:${inf.color || '#888'}" href="#/team/${inf.slug || slug(t.team)}"><div class=rk>${t.rank || ''}</div>${tlogo(t.team, 'lg')}
       <div class=tot>${t.total.toLocaleString()}</div><div class=lb>Team points</div>
       <div class=sp>${SER.map(s => `<div><small>${esc(s.short)}</small>${t.bySeries[s.key]}</div>`).join('')}</div></a>`; }).join('');
-    const lead = D.TMS[0], two = D.TMS[1];
-    return head(`${esc(L.season)} · Team Championship`, 'Teams', lead && two ? `<b>${esc(lead.team)}</b> leads <b>${esc(two.team)}</b> by ${(lead.total - two.total).toLocaleString()} points. Team points add up every team driver's season points in all four series.` : '') + `<div class=teams3>${cards}</div>` + season3();
-  }
-  function season3() {
-    const T = S3 && S3.teams; if (!T || !T.length) return '';
-    return draftBoard(T) + `<h2 class=sec>Season 3 teams</h2><p class=note style="margin-top:-6px">The teams lining up for Season 3, with their owners and home base.</p><div class=s3grid>${T.map(t => `<a class=s3card href="#/hq/${slug(t.team)}" style="color:inherit"><img src="${t.logo}?v=1" alt="${esc(t.team)} logo" loading=lazy><div class=s3b><div class=s3n>${esc(t.team)}${t.short ? ` <small>(${esc(t.short)})</small>` : ''}</div>
-      <div class=s3m>Owner: ${esc(t.owner)}${t.make ? ' · ' + esc(t.make) : ''}</div>${t.home ? `<div class=s3m>📍 ${esc(t.home)}</div>` : ''}<div class=s3m style="color:var(--blue2)">Team HQ ›</div></div></a>`).join('')}</div>`;
+    const lead = D.TMS[0], two = D.TMS[1], T = (S3 && S3.teams) || [];
+    const old = `<h2 class=sec>${esc(L.season)} team championship</h2><p class=note style="margin-top:-6px">${lead && two ? `<b>${esc(lead.team)}</b> leads <b>${esc(two.team)}</b> by ${(lead.total - two.total).toLocaleString()} points. ` : ''}Team points add up every team driver's season points in all four series.</p><div class=teams3>${cards}</div>`;
+    if (!T.length) return head(`${esc(L.season)} · Team Championship`, 'Teams', '') + old;
+    return head('Season 3 · Team HQ', 'Teams', `Six teams, four drafted drivers each. Tap a team for its roster and report card. Team stats count only what drivers do for the team, starting with Season 3 on <b>${S3_START_TXT}</b>.`) +
+      hqCards() + draftBoard(T) + old;
   }
   function draftBoard(T) {
     if (!DRAFT) return '';
@@ -712,26 +710,29 @@
       <div class=card style="padding:14px 16px;margin-top:16px"><b style="font:800 italic 17px var(--H);text-transform:uppercase;color:#fff">How the score works</b><p class=note>Out of 100: recent form, last 5 races (35%), finishing spot all season (20%), consistency, meaning starts out of races held minus DNFs (15%), top 5s and top 10s (15%), wins (10%), and speed from poles, fastest laps and starting spot (5%). A missed race counts as finishing 2 spots behind the last car. Rankings reset every season.</p></div>`;
   }
 
-  /* ---------- Team HQ (Season 3 teams): roster from the S3 Draft tab, ratings, wins, trophies, report card ---------- */
+  /* ---------- Team HQ (Season 3 teams, shown on the Teams tab): roster from the S3 Draft tab; team stats count only Season 3 races ---------- */
+  const S3_START = Date.parse('2027-01-04T00:00:00-05:00'), S3_START_TXT = 'Monday, January 4, 2027', S3_COTW_FROM = '2027-01-04';
+  // Team stats are live once the site reads the Season 3 tracker (and the season has started). Until then every team is at 0.
+  const S3LIVE = () => /\b3\b/.test(L.season) && Date.now() >= S3_START;
   const hqSlug = t => slug(t.team);
   function hqTeams() {
-    const T = (S3 && S3.teams) || [], P = (DRAFT && DRAFT.picks) || [], known = allDrivers();
+    const T = (S3 && S3.teams) || [], P = (DRAFT && DRAFT.picks) || [], known = allDrivers(), live = S3LIVE();
     const shownName = d => known.find(k => prNorm(k) === prNorm(d)) || String(d).trim();
-    const pw = {}; SER.forEach(se => prNow(se.key).forEach(x => (pw[prNorm(x.driver)] = pw[prNorm(x.driver)] || []).push(x.score)));
-    const tro = Object.fromEntries(trophyData().map(t => [prNorm(t.name), t]));
+    const pw = {}; if (live) SER.forEach(se => prNow(se.key).forEach(x => (pw[prNorm(x.driver)] = pw[prNorm(x.driver)] || []).push(x.score)));
+    const tro = live ? Object.fromEntries(trophyData().map(t => [prNorm(t.name), t])) : {};
+    const cw = {}; ((COTW && COTW.winners) || []).filter(w => w.week >= S3_COTW_FROM).forEach(w => (w.winners || []).forEach(x => { const k = prNorm(x.driver); cw[k] = (cw[k] || 0) + 1; }));
     return T.map(t => {
       const names = [t.owner, ...P.filter(p => p.team === t.team && p.driver).sort((a, b) => a.pick - b.pick).map(p => p.driver)].map(shownName);
       const ds = names.map((n, i) => {
-        const rows = D.R.filter(r => prNorm(r.driver) === prNorm(n)), tr = tro[prNorm(n)];
-        const titles = tr ? tr.items.filter(x => x.kind === 'title').length : 0, pods = tr ? tr.items.filter(x => x.kind === 'p2' || x.kind === 'p3').length : 0;
-        return { name: n, owner: i === 0, pick: i ? P.find(p => p.team === t.team && shownName(p.driver) === n) : null, rows, known: rows.length > 0,
-          rating: Math.max(0, ...rows.map(r => r.rating || 0)) || null, power: avg1(pw[prNorm(n)] || []), wins: rows.reduce((a, r) => a + (r.wins || 0), 0),
-          top5: rows.reduce((a, r) => a + (r.top5 || 0), 0), pts: rows.reduce((a, r) => a + (r.pts || 0), 0), titles, pods, cotw: tr ? tr.items.filter(x => x.kind === 'cotw').length : 0 };
+        const all = D.R.filter(r => prNorm(r.driver) === prNorm(n)), rows = live ? all : [], tr = tro[prNorm(n)];
+        const s3 = x => String(x.season) === '3', titles = tr ? tr.items.filter(x => x.kind === 'title' && s3(x)).length : 0, pods = tr ? tr.items.filter(x => (x.kind === 'p2' || x.kind === 'p3') && s3(x)).length : 0;
+        return { name: n, owner: i === 0, pick: i ? P.find(p => p.team === t.team && shownName(p.driver) === n) : null, rows, known: all.length > 0,
+          rating: Math.max(0, ...all.map(r => r.rating || 0)) || null, power: live ? avg1(pw[prNorm(n)] || []) : null, starts: rows.reduce((a, r) => a + (r.starts || 0), 0), wins: rows.reduce((a, r) => a + (r.wins || 0), 0),
+          top5: rows.reduce((a, r) => a + (r.top5 || 0), 0), pts: rows.reduce((a, r) => a + (r.pts || 0), 0), titles, pods, cotw: cw[prNorm(n)] || 0 };
       });
-      const rated = ds.filter(d => d.rating), pr = ds.filter(d => d.power != null);
-      const card = reportCard(ds);
-      return { ...t, slug: hqSlug(t), ds, rating: rated.length ? Math.round(rated.reduce((a, d) => a + d.rating, 0) / rated.length) : 0, power: avg1(pr.map(d => d.power)) || 0,
-        wins: ds.reduce((a, d) => a + d.wins, 0), top5: ds.reduce((a, d) => a + d.top5, 0), titles: ds.reduce((a, d) => a + d.titles, 0), pods: ds.reduce((a, d) => a + d.pods, 0), card };
+      const rated = ds.filter(d => d.rating), pr = ds.filter(d => d.power != null), sum = k => ds.reduce((a, d) => a + (d[k] || 0), 0);
+      return { ...t, slug: hqSlug(t), ds, live, rating: rated.length ? Math.round(rated.reduce((a, d) => a + d.rating, 0) / rated.length) : 0, power: avg1(pr.map(d => d.power)) || 0,
+        starts: sum('starts'), wins: sum('wins'), top5: sum('top5'), pts: sum('pts'), titles: sum('titles'), pods: sum('pods'), cotw: sum('cotw'), card: live ? reportCard(ds) : { week: 0, weekly: null, season: null } };
     });
   }
   // Report card: how the roster's drivers did in the latest race week (and season to date). 0-100 -> letter grade.
@@ -760,43 +761,25 @@
   }
   const gradeBox = (g, lbl) => g ? `<div class=hqg><b class="g-${g.grade[0]}">${g.grade}</b><span>${lbl}</span><small>${g.score}/100</small></div>` : `<div class=hqg><b>–</b><span>${lbl}</span></div>`;
   const cardParts = g => g ? `<div class=hqparts>${[['Driver performance', g.parts.perf, '30%'], ['Attendance', g.parts.att, '25%'], ['Race results', g.parts.res, '25%'], ['Production (points)', g.parts.prod, '20%']].map(([n, v, w]) => `<div><span>${n} <em>${w}</em></span><i><u style="width:${v}%"></u></i><b>${v}</b></div>`).join('')}</div>` : '';
-  const HQ_SORTS = [['power', 'Power score'], ['grade', 'Report card'], ['rating', 'Driver rating'], ['wins', 'Wins'], ['titles', 'Titles'], ['name', 'Name']];
-  const hqSortFn = k => ({ power: (a, b) => b.power - a.power, grade: (a, b) => ((b.card.weekly || {}).score || 0) - ((a.card.weekly || {}).score || 0), rating: (a, b) => b.rating - a.rating, wins: (a, b) => b.wins - a.wins || b.top5 - a.top5, titles: (a, b) => b.titles - a.titles || b.pods - a.pods, name: (a, b) => a.team.localeCompare(b.team) })[k];
-  const preNote = () => `<p class=note>Season 3 hasn't started yet, so ratings, wins, titles and report cards come from what these drivers did in ${esc(L.season)} and before. Once Season 3 races are in, they switch to Season 3.</p>`;
-  function hqIndex(sortKey) {
-    const T = hqTeams(); if (!T.length) return head('Season 3', 'Team HQ', '') + '<div class=empty>Teams show once the Season 3 teams are set.</div>';
-    const list = T.slice().sort((a, b) => hqSortFn('grade')(a, b) || hqSortFn('power')(a, b));
-    const opts = sel0 => T.map(t => `<option value="${t.slug}"${t.slug === sel0 ? ' selected' : ''}>${esc(t.team)}</option>`).join('');
-    const cmp = `<div class=hqcmp><b>Compare</b><select id=hqa>${opts(list[0].slug)}</select><span>vs</span><select id=hqb>${opts((list[1] || list[0]).slug)}</select><button onclick="location.hash='#/hq/vs/'+document.getElementById('hqa').value+'/'+document.getElementById('hqb').value">Go</button></div>`;
-    const cards = list.map((t, i) => `<a class="card hqc" href="#/hq/${t.slug}"><div class=hqrk>${i + 1}</div><img src="${t.logo}?v=1" alt="" loading=lazy><div class=hqb><div class=hqn>${esc(t.team)}</div><div class=s3m>Owner ${esc(t.owner)} · ${esc(t.make || '')}${t.home ? ' · ' + esc(t.home) : ''}</div>
-      <div class=hqst><span><b>${t.power || '–'}</b>power</span><span><b>${t.rating || '–'}</b>rating</span><span><b>${t.wins}</b>wins</span><span><b>${t.titles}</b>titles</span></div></div>${gradeBox(t.card.weekly, 'Report card')}</a>`).join('');
-    return head('Season 3', 'Team HQ', 'Every Season 3 team: owner, roster, manufacturer, driver ratings, wins, championship history and a weekly report card.') + `<p class=note style="margin-top:-4px">Ranked by this week's report card.</p><div class=hqbar>${cmp}</div><div class=hqlist>${cards}</div>` + preNote();
+  const hqRank = (a, b) => ((b.card.weekly || {}).score || 0) - ((a.card.weekly || {}).score || 0) || ((b.card.season || {}).score || 0) - ((a.card.season || {}).score || 0) || b.pts - a.pts || a.team.localeCompare(b.team);
+  const preNote = () => `<p class=note>Team stats start at 0 and only count races run for the team, beginning ${S3_START_TXT}. Report card grades show up after the first race week.</p>`;
+  function hqCards() {
+    const list = hqTeams().sort(hqRank), graded = list.some(t => t.card.weekly);
+    return `<div class=hqlist>${list.map((t, i) => `<a class="card hqc${graded ? '' : ' nork'}" href="#/hq/${t.slug}">${graded ? `<div class=hqrk>${i + 1}</div>` : ''}<img src="${t.logo}?v=1" alt="" loading=lazy><div class=hqb><div class=hqn>${esc(t.team)}</div><div class=s3m>Owner ${esc(t.owner)} · ${esc(t.make || '')}${t.home ? ' · ' + esc(t.home) : ''}</div>
+      <div class=hqst><span><b>${t.pts}</b>pts</span><span><b>${t.wins}</b>wins</span><span><b>${t.top5}</b>top 5</span><span><b>${t.titles}</b>titles</span></div></div>${gradeBox(t.card.weekly, t.card.weekly ? 'Week ' + t.card.week : 'Grade')}</a>`).join('')}</div>${graded ? '<p class=note>Ranked by the latest weekly report card.</p>' : preNote()}`;
   }
   function hqTeam(sl) {
-    const t = hqTeams().find(x => x.slug === sl); if (!t) return head('Team HQ', 'Team not found', '<a href="#/hq">All teams</a>');
-    const c = t.card, rows = t.ds.map(d => `<tr><td class=l>${d.known ? `<a href="#/driver/${encodeURIComponent(d.name)}">${esc(d.name)}</a>` : esc(d.name)}${d.owner ? ' <em class=hqown>Owner</em>' : d.pick ? ` <small>Pick ${d.pick.pick}</small>` : ''}</td><td>${d.rating || '–'}</td><td>${d.power != null ? d.power : '–'}</td><td>${d.wins}</td><td>${d.top5}</td><td>${d.titles}${d.pods ? ` <small>+${d.pods} pod</small>` : ''}</td><td>${d.cotw || ''}</td></tr>`).join('');
-    const hist = t.ds.flatMap(d => (trophyData().find(x => prNorm(x.name) === prNorm(d.name)) || { items: [] }).items.filter(x => x.kind !== 'cotw').map(x => ({ ...x, who: d.name })));
-    return `<div class=phead><img class="tlogo lg" src="${t.logo}?v=1" alt=""><div>` + head(`Team HQ · ${esc(t.make || '')}`, esc(t.team), `Owner <b>${esc(t.owner)}</b>${t.home ? ` · 📍 ${esc(t.home)}` : ''}`) + `</div></div>
-      <div class=statrow><div class=stat><b>${t.power || '–'}</b><span>Team power</span></div><div class=stat><b>${t.rating || '–'}</b><span>Avg driver rating</span></div><div class=stat><b>${t.wins}</b><span>Wins (roster)</span></div><div class=stat><b>${t.top5}</b><span>Top 5s</span></div><div class=stat><b>${t.titles}</b><span>Titles (roster)</span></div></div>
-      <h2 class=sec>Report card</h2><div class="card hqrc"><div class=hqgs>${gradeBox(c.weekly, 'Week ' + c.week)}${gradeBox(c.season, 'Season to date')}</div>${cardParts(c.weekly)}
-        <p class=note>${c.weekly ? `${c.weekly.ran} of ${c.weekly.exp} race entries run in week ${c.week}.` : ''} Graded on driver performance (power scores, where 70+ is full marks, 30%), attendance (races run out of races entered, 25%), race results (where they finished in the field, 25%) and production (points compared with the race's top scorer, 20%).</p></div>
-      <h2 class=sec>Roster</h2><div class="card tblwrap"><table class=st><thead><tr><th class=l>Driver</th><th>Rating</th><th>Power</th><th>Wins</th><th>Top 5</th><th>Titles</th><th>⭐ COTW</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <h2 class=sec>Championship history</h2>${hist.length ? `<div class=plqs>${hist.map(x => `<div class="plq ${x.kind}" style="--sc:${x.series ? sc(x.series) : 'var(--blue2)'}">${cupSvg(TCOL[x.kind])}<div><b>${esc(x.who)}: ${esc(x.label)}</b><span>Season ${esc(x.season)}${x.series ? ' · ' + esc(ser(x.series).short) : ''}</span></div></div>`).join('')}</div>` : '<p class=note>No titles yet on this roster. Season 3 is the team\'s first season.</p>'}
-      ${hist.length ? '<p class=note>New team for Season 3, so team titles start now; the history above is what the drivers won before.</p>' : ''}${preNote()}<p class=note><a href="#/hq" style="color:var(--blue2)">‹ All teams</a></p>`;
-  }
-  function hqCompare(a, b) {
-    const T = hqTeams(), x = T.find(t => t.slug === a), y = T.find(t => t.slug === b);
-    if (!x || !y) return hqIndex();
-    const rowsC = [['Team power', t => t.power], ['Avg driver rating', t => t.rating], ['Report card (latest week)', t => t.card.weekly ? t.card.weekly.score : 0, t => t.card.weekly ? t.card.weekly.grade : '–'], ['Season report card', t => t.card.season ? t.card.season.score : 0, t => t.card.season ? t.card.season.grade : '–'], ['Wins (roster)', t => t.wins], ['Top 5s (roster)', t => t.top5], ['Titles (roster)', t => t.titles], ['Podium finishes', t => t.pods]];
-    const tr = rowsC.map(([n, f, show]) => { const va = f(x), vb = f(y); return `<tr><td class="${va > vb ? 'win' : ''}">${show ? show(x) : va}</td><th>${n}</th><td class="${vb > va ? 'win' : ''}">${show ? show(y) : vb}</td></tr>`; }).join('');
-    const roster = t => t.ds.map(d => `<div>${esc(d.name)}${d.owner ? ' <em class=hqown>Owner</em>' : ''} <b>${d.rating || '–'}</b></div>`).join('');
-    return head('Team HQ', 'Head to head', '') + `<div class="card hqvs"><div class=hqvh><a href="#/hq/${x.slug}"><img src="${x.logo}?v=1" alt=""><b>${esc(x.team)}</b><span>${esc(x.make || '')}</span></a><i>VS</i><a href="#/hq/${y.slug}"><img src="${y.logo}?v=1" alt=""><b>${esc(y.team)}</b><span>${esc(y.make || '')}</span></a></div>
-      <table class=hqvt>${tr}</table><div class=hqvr><div>${roster(x)}</div><div>${roster(y)}</div></div></div>${preNote()}<p class=note><a href="#/hq" style="color:var(--blue2)">‹ All teams</a></p>`;
+    const t = hqTeams().find(x => x.slug === sl); if (!t) return head('Teams', 'Team not found', '<a href="#/teams">All teams</a>');
+    const c = t.card, rows = t.ds.map(d => `<tr><td class=l>${d.known ? `<a href="#/driver/${encodeURIComponent(d.name)}">${esc(d.name)}</a>` : esc(d.name)}${d.owner ? ' <em class=hqown>Owner</em>' : d.pick ? ` <small>Pick ${d.pick.pick}</small>` : ''}</td><td>${d.rating || '–'}</td><td>${d.starts}</td><td>${d.wins}</td><td>${d.top5}</td><td>${d.pts}</td><td>${d.cotw}</td></tr>`).join('');
+    return `<div class=phead><img class="tlogo lg" src="${t.logo}?v=1" alt=""><div>` + head(`Season 3 · ${esc(t.make || '')}`, esc(t.team), `Owner <b>${esc(t.owner)}</b>${t.home ? ` · 📍 ${esc(t.home)}` : ''}`) + `</div></div>
+      <div class=statrow><div class=stat><b>${t.pts}</b><span>Team points</span></div><div class=stat><b>${t.wins}</b><span>Wins</span></div><div class=stat><b>${t.top5}</b><span>Top 5s</span></div><div class=stat><b>${t.titles}</b><span>Titles</span></div><div class=stat><b>${t.cotw}</b><span>Cars of the Week</span></div></div>
+      <h2 class=sec>Report card</h2><div class="card hqrc"><div class=hqgs>${gradeBox(c.weekly, c.weekly ? 'Week ' + c.week : 'This week')}${gradeBox(c.season, 'Season to date')}</div>${cardParts(c.weekly)}
+        <p class=note>${c.weekly ? `${c.weekly.ran} of ${c.weekly.exp} race entries run in week ${c.week}. ` : 'No grade yet: the first report card comes after Season 3 week 1. '}Graded on driver performance (power scores, where 70+ is full marks, 30%), attendance (races run out of races entered, 25%), race results (where they finished in the field, 25%) and production (points compared with the race's top scorer, 20%).</p></div>
+      <h2 class=sec>Roster</h2><div class="card tblwrap"><table class=st><thead><tr><th class=l>Driver</th><th>Rating</th><th>Starts</th><th>Wins</th><th>Top 5</th><th>Pts</th><th>⭐ COTW</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <p class=note>Rating is the driver's LBRL Rating (40-99). Everything else counts only Season 3 races for this team.</p>${t.live ? '' : preNote()}<p class=note><a href="#/teams" style="color:var(--blue2)">‹ All teams</a></p>`;
   }
   function hq(arg) {
-    const segs = (location.hash || '').replace(/^#\/?/, '').split('/').map(decodeURIComponent);
-    if (arg === 'vs') return hqCompare(segs[2], segs[3]);
-    if (!arg || /^by-/.test(arg)) return hqIndex(String(arg || '').replace(/^by-/, ''));
+    if (!arg || arg === 'vs' || /^by-/.test(arg)) { location.replace('#/teams'); return ''; }
     return hqTeam(arg);
   }
 
@@ -850,7 +833,7 @@
     const { page, arg } = parseHash();
     if (page === 'games') return location.replace('/Games/'); // the games have their own site now
     if ((page === 'history' || page === 'trophies') && !HISTORY) { $app.innerHTML = '<div class=loading><span class=spin></span>Opening the record books</div>'; await loadHistory(); }
-    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && page === 'team')));
+    document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.dataset.p === page || (a.dataset.p === 'schedule' && page === 'race') || (a.dataset.p === 'drivers' && page === 'driver') || (a.dataset.p === 'teams' && (page === 'team' || page === 'hq'))));
     const views = { '': home, standings: () => standings(arg), schedule: () => schedule(arg), race: () => race(arg), drivers, driver: () => driver(arg), teams, team: () => team(arg), news: () => news(arg), history: () => history(arg), trophies, power: () => power(arg), cotw: cotwPage, hq: () => hq(arg) };
     const warn = SOURCE === 'live' ? '' : `<div class=warn>Showing the backup copy of the league data (${esc(SOURCE.replace(/.*\(|\)/g, ''))}). The live sheet couldn't be reached.</div>`;
     try { $app.innerHTML = warn + (views[page] || home)(); } catch (e) { console.error(e); $app.innerHTML = warn + '<div class=empty>Something went wrong drawing this page.</div>'; }
