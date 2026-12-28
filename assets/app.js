@@ -765,13 +765,12 @@
   const preNote = () => `<p class=note>Season 3 hasn't started yet, so ratings, wins, titles and report cards come from what these drivers did in ${esc(L.season)} and before. Once Season 3 races are in, they switch to Season 3.</p>`;
   function hqIndex(sortKey) {
     const T = hqTeams(); if (!T.length) return head('Season 3', 'Team HQ', '') + '<div class=empty>Teams show once the Season 3 teams are set.</div>';
-    const k = HQ_SORTS.some(x => x[0] === sortKey) ? sortKey : 'power', list = T.slice().sort(hqSortFn(k));
-    const sel = `<label class=prsel>Sort by <select onchange="location.hash=this.value">${HQ_SORTS.map(([v, n]) => `<option value="#/hq/by-${v}"${v === k ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`;
+    const list = T.slice().sort((a, b) => hqSortFn('grade')(a, b) || hqSortFn('power')(a, b));
     const opts = sel0 => T.map(t => `<option value="${t.slug}"${t.slug === sel0 ? ' selected' : ''}>${esc(t.team)}</option>`).join('');
     const cmp = `<div class=hqcmp><b>Compare</b><select id=hqa>${opts(list[0].slug)}</select><span>vs</span><select id=hqb>${opts((list[1] || list[0]).slug)}</select><button onclick="location.hash='#/hq/vs/'+document.getElementById('hqa').value+'/'+document.getElementById('hqb').value">Go</button></div>`;
     const cards = list.map((t, i) => `<a class="card hqc" href="#/hq/${t.slug}"><div class=hqrk>${i + 1}</div><img src="${t.logo}?v=1" alt="" loading=lazy><div class=hqb><div class=hqn>${esc(t.team)}</div><div class=s3m>Owner ${esc(t.owner)} · ${esc(t.make || '')}${t.home ? ' · ' + esc(t.home) : ''}</div>
       <div class=hqst><span><b>${t.power || '–'}</b>power</span><span><b>${t.rating || '–'}</b>rating</span><span><b>${t.wins}</b>wins</span><span><b>${t.titles}</b>titles</span></div></div>${gradeBox(t.card.weekly, 'Report card')}</a>`).join('');
-    return head('Season 3', 'Team HQ', 'Every Season 3 team: owner, roster, manufacturer, driver ratings, wins, championship history and a weekly report card.') + `<div class=hqbar>${sel}${cmp}</div><div class=hqlist>${cards}</div>` + preNote();
+    return head('Season 3', 'Team HQ', 'Every Season 3 team: owner, roster, manufacturer, driver ratings, wins, championship history and a weekly report card.') + `<p class=note style="margin-top:-4px">Ranked by this week's report card.</p><div class=hqbar>${cmp}</div><div class=hqlist>${cards}</div>` + preNote();
   }
   function hqTeam(sl) {
     const t = hqTeams().find(x => x.slug === sl); if (!t) return head('Team HQ', 'Team not found', '<a href="#/hq">All teams</a>');
