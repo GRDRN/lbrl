@@ -1,82 +1,25 @@
 {
-  "updated": "2026-12-27T06:07Z",
+  "updated": "2026-12-28T05:16Z",
   "channel": "https://discord.com/channels/1523536222558097428/1534162279547797515",
   "thisWeek": {
-    "week": "2026-12-21",
-    "cars": 6,
-    "leader": [
-      {
-        "driver": "Brad53",
-        "discord": "Brad53",
-        "votes": 1,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586614266633650297"
-      }
-    ],
-    "entries": [
-      {
-        "driver": "Brad53",
-        "discord": "Brad53",
-        "votes": 1,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586614266633650297",
-        "img": "assets/cotw/1586614266633650297.jpg"
-      },
-      {
-        "driver": "ofcitslogan",
-        "discord": "OfcItsLogan",
-        "votes": 0,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586613818971263007",
-        "img": "assets/cotw/1586613818971263007.jpg"
-      },
-      {
-        "driver": "Routine- Jett 93",
-        "discord": "routine_jett93",
-        "votes": 0,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586614135687225388",
-        "img": "assets/cotw/1586614135687225388.jpg"
-      },
-      {
-        "driver": "Routine- Jett 93",
-        "discord": "routine_jett93",
-        "votes": 0,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586614539607220399",
-        "img": "assets/cotw/1586614539607220399.jpg"
-      },
-      {
-        "driver": "Tk_2Shiesty",
-        "discord": "TKgotdatthangthangin",
-        "votes": 0,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586614764459532298",
-        "img": "assets/cotw/1586614764459532298.jpg"
-      },
-      {
-        "driver": "GWD-90",
-        "discord": "GWD-90",
-        "votes": 0,
-        "posted": "2026-12-27",
-        "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586624154180784260",
-        "img": "assets/cotw/1586624154180784260.jpg"
-      }
-    ]
+    "week": "2026-12-28",
+    "cars": 0,
+    "leader": [],
+    "entries": []
   },
   "winners": [
     {
-      "week": "2026-12-14",
-      "end": "2026-12-20",
-      "cars": 1,
+      "week": "2026-12-21",
+      "end": "2026-12-27",
+      "cars": 8,
       "winners": [
         {
-          "driver": "Dano351",
-          "discord": "bertaverse_dano",
-          "votes": 1,
-          "posted": "2026-12-15",
-          "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1582474051358826527",
-          "img": "assets/cotw/1582474051358826527.jpg"
+          "driver": "Killa_K_Sho",
+          "discord": "Killa_K_Sho",
+          "votes": 3,
+          "posted": "2026-12-27",
+          "link": "https://discord.com/channels/1523536222558097428/1534162279547797515/1586759211063185580",
+          "img": "assets/cotw/1586759211063185580.jpg"
         }
       ]
     },
