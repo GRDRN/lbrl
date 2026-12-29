@@ -109,7 +109,7 @@
     const g = (L.tabs || {}).draft; if (g == null) return null;
     try {
       const rows = objects(await fetchTab(sheetIdOf(L.sheet), g));
-      const picks = rows.filter(o => num(o.Pick)).map(o => ({ pick: num(o.Pick), round: num(o.Round), team: o.Team, owner: o.Owner, driver: o.Driver || '' }));
+      const picks = rows.filter(o => num(o.Pick)).map(o => ({ pick: num(o.Pick), round: num(o.Round), team: o.Team, owner: o.Owner, driver: o.Driver || '', cut: /cut|released/i.test(o.Status || '') }));
       const pool = rows.map(o => o['Draft Pool']).filter(Boolean);
       return picks.length ? { picks, pool } : null;
     } catch (e) { return null; }
@@ -458,7 +458,7 @@
     const lead = D.TMS[0], two = D.TMS[1], T = (S3 && S3.teams) || [];
     const old = `<h2 class=sec>${esc(L.season)} team championship</h2><p class=note style="margin-top:-6px">${lead && two ? `<b>${esc(lead.team)}</b> leads <b>${esc(two.team)}</b> by ${(lead.total - two.total).toLocaleString()} points. ` : ''}Team points add up every team driver's season points in all four series.</p><div class=teams3>${cards}</div>`;
     if (!T.length) return head(`${esc(L.season)} · Team Championship`, 'Teams', '') + old;
-    return head('Season 3 · Team HQ', 'Teams', `Six teams, four drafted drivers each. Tap a team for its roster and report card. Team stats count only what drivers do for the team, starting with Season 3 on <b>${S3_START_TXT}</b>.`) +
+    return head('Season 3 · Team HQ', 'Teams', `Six teams and their drafted drivers. Tap a team for its roster and report card. Team stats count only what drivers do for the team, starting with Season 3 on <b>${S3_START_TXT}</b>.`) +
       hqCards() + draftBoard(T) + old;
   }
   function draftBoard(T) {
@@ -468,10 +468,10 @@
     const dname = d => allDrivers().includes(d) ? `<a href="#/driver/${encodeURIComponent(d)}">${esc(d)}</a>` : esc(d);
     const order = [...new Set(P.filter(p => p.round === 1).sort((a, b) => a.pick - b.pick).map(p => p.team))];
     const cols = order.map((tm, i) => `<div class=dbcol><div class=dbhd>${logo(tm)}<div><div class=dbn>${i + 1}. ${esc(tm)}</div><div class=s3m>${esc((P.find(p => p.team === tm) || {}).owner || '')}</div></div></div>
-      ${P.filter(p => p.team === tm).map(p => `<div class="dbpk${p.driver ? '' : ' open'}${next && next.pick === p.pick ? ' now' : ''}"><span class=dbno>#${p.pick}</span>${p.driver ? dname(p.driver) : (next && next.pick === p.pick ? 'On the clock' : '—')}</div>`).join('')}</div>`).join('');
-    const taken = new Set(made.map(p => p.driver.toLowerCase()));
+      ${P.filter(p => p.team === tm).map(p => `<div class="dbpk${p.driver ? '' : ' open'}${next && next.pick === p.pick ? ' now' : ''}"><span class=dbno>#${p.pick}</span>${p.driver ? (p.cut ? `<s>${dname(p.driver)}</s> <em class=dbcut>Cut</em>` : dname(p.driver)) : (next && next.pick === p.pick ? 'On the clock' : '—')}</div>`).join('')}</div>`).join('');
+    const taken = new Set(made.filter(p => !p.cut).map(p => p.driver.toLowerCase()));
     const left = DRAFT.pool.filter(d => !taken.has(d.toLowerCase()));
-    const status = next ? `<b>${made.length}</b> of ${P.length} picks made · On the clock: <b>Pick ${next.pick}, ${esc(next.team)}</b>` : `Draft complete! ${left.length ? 'Undrafted drivers become Free Agents.' : ''}`;
+    const status = next ? `<b>${made.length}</b> of ${P.length} picks made · On the clock: <b>Pick ${next.pick}, ${esc(next.team)}</b>` : `Draft complete! ${left.length ? 'Undrafted and cut drivers are Free Agents.' : ''}`;
     return `<h2 class=sec>Season 3 Draft Board</h2><p class=note style="margin-top:-6px">Snake draft, ${Math.max(...P.map(p => p.round))} rounds. ${status}</p>
       <div class=dbgrid>${cols}</div>${left.length ? `<h3 class=dbsub>${next ? 'Still available' : 'Free Agents'} (${left.length})</h3><div class=dbpool>${left.map(d => `<span>${dname(d)}</span>`).join('')}</div>` : ''}`;
   }
@@ -654,7 +654,7 @@
     const scores = {}; SER.forEach(se => prNow(se.key).forEach(x => (scores[prNorm(x.driver)] = scores[prNorm(x.driver)] || []).push(x.score)));
     const known = allDrivers(), shown = d => known.find(k => prNorm(k) === prNorm(d)) || String(d).trim();
     const teams = T.map(t => {
-      const names = [t.owner, ...P.filter(p => p.team === t.team && p.driver).sort((a, b) => a.pick - b.pick).map(p => p.driver)];
+      const names = [t.owner, ...P.filter(p => p.team === t.team && p.driver && !p.cut).sort((a, b) => a.pick - b.pick).map(p => p.driver)];
       const ds = names.map(d => { const nm = shown(d); return { name: nm, tag: d === t.owner ? 'owner' : '', rating: avg1(scores[prNorm(d)] || []), dash: known.includes(nm) ? '–' : 'new', note: known.includes(nm) ? 'under 2 full-result races' : 'new to LBRL' }; });
       const rated = ds.filter(d => d.rating != null);
       return { ...t, ds, rated: rated.length, score: avg1(rated.map(d => d.rating)) || 0 };
@@ -722,7 +722,7 @@
     const tro = live ? Object.fromEntries(trophyData().map(t => [prNorm(t.name), t])) : {};
     const cw = {}; ((COTW && COTW.winners) || []).filter(w => w.week >= S3_COTW_FROM).forEach(w => (w.winners || []).forEach(x => { const k = prNorm(x.driver); cw[k] = (cw[k] || 0) + 1; }));
     return T.map(t => {
-      const names = [t.owner, ...P.filter(p => p.team === t.team && p.driver).sort((a, b) => a.pick - b.pick).map(p => p.driver)].map(shownName);
+      const names = [t.owner, ...P.filter(p => p.team === t.team && p.driver && !p.cut).sort((a, b) => a.pick - b.pick).map(p => p.driver)].map(shownName);
       const ds = names.map((n, i) => {
         const all = D.R.filter(r => prNorm(r.driver) === prNorm(n)), rows = live ? all : [], tr = tro[prNorm(n)];
         const s3 = x => String(x.season) === '3', titles = tr ? tr.items.filter(x => x.kind === 'title' && s3(x)).length : 0, pods = tr ? tr.items.filter(x => (x.kind === 'p2' || x.kind === 'p3') && s3(x)).length : 0;
