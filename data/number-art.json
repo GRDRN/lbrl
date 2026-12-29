@@ -8,7 +8,6 @@
   {"driver": "GWD-90", "number": "90", "img": "assets/numbers/90.png", "v": 2},
   {"driver": "NWR_HellcatFin73", "number": "5", "img": "assets/numbers/5.png", "v": 1},
   {"driver": "Killa_K_Sho", "number": "1", "img": "assets/numbers/1.png", "v": 1},
-  {"driver": "Dano351", "number": "36", "img": "assets/numbers/36.png", "v": 2},
   {"driver": "Billybadboy9010", "number": "07", "img": "assets/numbers/07.png", "v": 1},
   {"driver": "MexicanFrog23", "number": "17", "img": "assets/numbers/17.png", "v": 1},
   {"driver": "Jr_MasterTater", "number": "20", "img": "assets/numbers/20.png", "v": 1},
@@ -23,5 +22,8 @@
   {"driver": "Humble6550", "number": "25", "img": "assets/numbers/25.png", "v": 1},
   {"driver": "JavierTheImpaler", "number": "93", "img": "assets/numbers/93.png", "v": 1},
   {"driver": "Xdeedle84x", "number": "84", "img": "assets/numbers/84.png", "v": 1},
-  {"driver": "Routine- Jett 93", "number": "16", "img": "assets/numbers/16.png", "v": 1}
+  {"driver": "Routine- Jett 93", "number": "16", "img": "assets/numbers/16.png", "v": 1},
+  {"driver": "Xl", "number": "11", "img": "assets/numbers/11.png", "v": 1},
+  {"driver": "FuriousStone16", "number": "14", "img": "assets/numbers/14.png", "v": 1},
+  {"driver": "Dano351", "number": "71", "img": "assets/numbers/71.png", "v": 1}
 ]
