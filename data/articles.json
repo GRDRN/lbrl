@@ -1,5 +1,17 @@
 [
   {
+    "id": "s2-orly-champion-gwd",
+    "file": "articles/s2-orly-champion-gwd.md",
+    "date": "2026-12-28",
+    "order": 15,
+    "dateLabel": "Dec 28, 2026 · O'Reilly Chase Finale",
+    "label": "Season 2 Champion",
+    "series": "O'Reilly",
+    "image": "assets/news/s2-orly-champion-gwd.jpg?v=1",
+    "imagePos": "center 55%",
+    "v": 1
+  },
+  {
     "id": "s2-arca-champion-zen",
     "file": "articles/s2-arca-champion-zen.md",
     "date": "2026-12-23",
