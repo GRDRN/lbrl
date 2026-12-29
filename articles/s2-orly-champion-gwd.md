@@ -18,6 +18,7 @@ This one means a little extra. Back in the Truck Series Chase, it was Knighttrai
 |---|---|
 | Winner | Knighttrain41 (28:55.201) |
 | Pole | Tk_2Shiesty (30.273) |
+| Fastest lap | Tk_2Shiesty (30.370) |
 | Stage 1 winner | Knighttrain41 |
 | Stage 2 winner | Knighttrain41 |
 | Hard charger | GWD-90 (11th to 2nd, +9) |
@@ -45,11 +46,11 @@ xShefxBoyardeeX, HitEmUpGunzZ and Killa_K_Sho rounded out the 13 finishers.
 |---|---|---|
 | 1 | GWD-90 | 1,285 |
 | 2 | Knighttrain41 | 1,281 |
-| 3 | Tk_2Shiesty | 1,221 |
+| 3 | Tk_2Shiesty | 1,226 |
 | 4 | ofcitslogan | 1,217 |
 | 5 | Killa_K_Sho | 1,173 |
 
-Tk_2Shiesty took the pole and finished 4th to edge ofcitslogan for 3rd in the final standings by 4 points. Killa_K_Sho held on to 5th.
+Tk_2Shiesty took the pole and the fastest lap and finished 4th, good for 3rd in the final standings, 9 points ahead of ofcitslogan. Killa_K_Sho held on to 5th.
 
 ## Forever in the trophy room
 
