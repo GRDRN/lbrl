@@ -134,6 +134,9 @@
   // Driver number art (data/number-art.json): matched by driver + car number in that series, else team logo.
   const numArt = (driver, car) => { if (!driver) return null; const dn = String(driver).toLowerCase(), c = String(car ?? '').replace(/^#/, '');
     return NUMS.find(n => String(n.driver).toLowerCase() === dn && (n.any || !c || String(n.number) === c)) || null; };
+  // Art for a driver's current number in any series they race (pages without a series).
+  const artFor = d => { const dn = String(d || '').toLowerCase(); for (const r of D.R) if (String(r.driver).toLowerCase() === dn) { const n = numArt(d, r.car); if (n) return n; } return null; };
+  const mini = d => (n => n ? `<img class="numart mini" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}" loading="lazy">` : '')(artFor(d));
   const badge = (row, cls) => { const n = row && numArt(row.driver, row.car); return n ? `<img class="tlogo numart ${cls || ''}" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}" title="#${esc(n.number)}${row.team ? ' · ' + esc(row.team) : ''}" loading="lazy">` : tlogo(row && row.team, cls); };
   const dlink = (name, sub, row) => `<a class="drv" href="#/driver/${encodeURIComponent(name)}">${row ? badge({ driver: name, ...row }) : ''}<div style="min-width:0"><div class="n">${esc(name)}</div>${sub ? `<div class="m">${sub}</div>` : ''}</div></a>`;
   const head = (eyebrow, title, sub) => `<div class=eyebrow>${eyebrow}</div><h1 class=pg>${title}</h1>${sub ? `<div class=sub>${sub}</div>` : ''}`;
@@ -423,7 +426,7 @@
       ${res.map(r => `<tr><td class=l>${chip(r.series)} <a href="#/race/${r.race}" style="color:#fff">Wk ${r.week}</a></td><td class=l>${esc(r.s.track)}</td><td>${r.start || '–'}</td><td class=pts>${r.finish ? ordinal(r.finish) : '–'}</td>
       <td class=l>${r.finish === 1 ? '<span class="pill win">Win</span> ' : ''}${r.pole ? '<span class="pill pole">Pole</span> ' : ''}${r.fl ? '<span class="pill fl">Fast lap</span> ' : ''}${r.s1 === 1 || r.s2 === 1 ? '<span class=pill>Stage win' + (r.s1 === 1 && r.s2 === 1 ? ' x2' : '') + '</span> ' : ''}${r.dnf && !r.finish ? '<span class="pill dnf">No finish</span>' : ''}</td><td>${r.total}</td></tr>`).join('')}</tbody></table></div>
       <p class=note>Only races entered in the league sheet show here. For most Season 2 races before the Chase, the docs only recorded the winner, pole and fastest lap, so the totals above also include points from those older races.</p>` : '<div class=empty>No race-by-race results entered yet.</div>';
-    return `<div class=phead>${(n => n ? `<img class="tlogo numart lg" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}">` : '')(numArt(name))}${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
+    return `<div class=phead>${(n => n ? `<img class="tlogo numart lg" src="${n.img}?v=${n.v || 1}" alt="#${esc(n.number)}">` : '')(artFor(name))}${me.teams.map(t => tlogo(t, 'lg')).join('')}<div>` + head(`Driver · #${rank} by rating`, esc(name), '') + `</div></div>
       <div class=statrow><div class=stat><b>${me.rating}</b><span>Best rating ${stars(me.stars)}</span></div><div class=stat><b>${me.wins}</b><span>Wins</span></div><div class=stat><b>${me.poles}</b><span>Poles</span></div><div class=stat><b>${me.fl}</b><span>Fast laps</span></div><div class=stat><b>${me.pts.toLocaleString()}</b><span>Season pts (all series)</span></div></div>
       ${(t => t && (t.items.length || Object.keys(t.wins).length) ? `<h2 class=sec>Trophy case</h2><div class="card tcase">${trophyCase(t)}</div>` : '')(trophyData().find(t => t.name === name))}
       ${report(name, me, rows)}
@@ -465,7 +468,7 @@
     if (!DRAFT) return '';
     const P = DRAFT.picks, made = P.filter(p => p.driver), next = P.find(p => !p.driver);
     const logo = n => { const t = T.find(x => x.team === n); return t ? `<img class=dblogo src="${t.logo}?v=1" alt="">` : ''; };
-    const dname = d => allDrivers().includes(d) ? `<a href="#/driver/${encodeURIComponent(d)}">${esc(d)}</a>` : esc(d);
+    const dname = d => mini(d) + (allDrivers().includes(d) ? `<a href="#/driver/${encodeURIComponent(d)}">${esc(d)}</a>` : esc(d));
     const order = [...new Set(P.filter(p => p.round === 1).sort((a, b) => a.pick - b.pick).map(p => p.team))];
     const cols = order.map((tm, i) => `<div class=dbcol><div class=dbhd>${logo(tm)}<div><div class=dbn>${i + 1}. ${esc(tm)}</div><div class=s3m>${esc((P.find(p => p.team === tm) || {}).owner || '')}</div></div></div>
       ${P.filter(p => p.team === tm).map(p => `<div class="dbpk${p.driver ? '' : ' open'}${next && next.pick === p.pick ? ' now' : ''}"><span class=dbno>#${p.pick}</span>${p.driver ? (p.cut ? `<s>${dname(p.driver)}</s> <em class=dbcut>Cut</em>` : dname(p.driver)) : (next && next.pick === p.pick ? 'On the clock' : '—')}</div>`).join('')}</div>`).join('');
@@ -770,7 +773,7 @@
   }
   function hqTeam(sl) {
     const t = hqTeams().find(x => x.slug === sl); if (!t) return head('Teams', 'Team not found', '<a href="#/teams">All teams</a>');
-    const c = t.card, rows = t.ds.map(d => `<tr><td class=l>${d.known ? `<a href="#/driver/${encodeURIComponent(d.name)}">${esc(d.name)}</a>` : esc(d.name)}${d.owner ? ' <em class=hqown>Owner</em>' : d.pick ? ` <small>Pick ${d.pick.pick}</small>` : ''}</td><td>${d.rating || '–'}</td><td>${d.starts}</td><td>${d.wins}</td><td>${d.top5}</td><td>${d.pts}</td><td>${d.cotw}</td></tr>`).join('');
+    const c = t.card, rows = t.ds.map(d => `<tr><td class=l>${mini(d.name)}${d.known ? `<a href="#/driver/${encodeURIComponent(d.name)}">${esc(d.name)}</a>` : esc(d.name)}${d.owner ? ' <em class=hqown>Owner</em>' : d.pick ? ` <small>Pick ${d.pick.pick}</small>` : ''}</td><td>${d.rating || '–'}</td><td>${d.starts}</td><td>${d.wins}</td><td>${d.top5}</td><td>${d.pts}</td><td>${d.cotw}</td></tr>`).join('');
     return `<div class=phead><img class="tlogo lg" src="${t.logo}?v=1" alt=""><div>` + head(`Season 3 · ${esc(t.make || '')}`, esc(t.team), `Owner <b>${esc(t.owner)}</b>${t.home ? ` · 📍 ${esc(t.home)}` : ''}`) + `</div></div>
       <div class=statrow><div class=stat><b>${t.pts}</b><span>Team points</span></div><div class=stat><b>${t.wins}</b><span>Wins</span></div><div class=stat><b>${t.top5}</b><span>Top 5s</span></div><div class=stat><b>${t.titles}</b><span>Titles</span></div><div class=stat><b>${t.cotw}</b><span>Cars of the Week</span></div></div>
       <h2 class=sec>Report card</h2><div class="card hqrc"><div class=hqgs>${gradeBox(c.weekly, c.weekly ? 'Week ' + c.week : 'This week')}${gradeBox(c.season, 'Season to date')}</div>${cardParts(c.weekly)}
