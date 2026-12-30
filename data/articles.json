@@ -1,5 +1,17 @@
 [
   {
+    "id": "s2-awards",
+    "file": "articles/s2-awards.md",
+    "date": "2026-12-30",
+    "order": 17,
+    "dateLabel": "Dec 30, 2026 · Season 2 Awards",
+    "label": "Season 2 Awards",
+    "series": "",
+    "image": "assets/news/s2-trk-champion-knighttrain.jpg?v=2",
+    "imagePos": "center",
+    "v": 1
+  },
+  {
     "id": "s2-cup-champion-knighttrain",
     "file": "articles/s2-cup-champion-knighttrain.md",
     "date": "2026-12-29",
