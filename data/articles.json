@@ -1,5 +1,17 @@
 [
   {
+    "id": "s2-cup-champion-knighttrain",
+    "file": "articles/s2-cup-champion-knighttrain.md",
+    "date": "2026-12-29",
+    "order": 16,
+    "dateLabel": "Dec 29, 2026 · Cup Chase Finale",
+    "label": "Season 2 Champion",
+    "series": "Cup",
+    "image": "assets/news/s2-cup-champion-knighttrain.jpg?v=1",
+    "imagePos": "center 60%",
+    "v": 1
+  },
+  {
     "id": "s2-orly-champion-gwd",
     "file": "articles/s2-orly-champion-gwd.md",
     "date": "2026-12-28",
