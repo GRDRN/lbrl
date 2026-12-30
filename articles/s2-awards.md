@@ -48,6 +48,7 @@ Season 2 is in the books in all four series, and the hardware is handed out. **K
 | Mr. Clean | GWD-90 |
 | Paint Scheme of the Year | GWD-90 |
 | Brake Check Award | JavierTheImpaler |
+| Most Improved | ofcitslogan |
 
 BigKountry2040 pulled off the rare triple: League Clown, Most Likely To Cause A Caution and a share of the Nuclear Meltdown Award. GWD-90 went the other way, with Mr. Clean, Paint Scheme of the Year, the Lee Petty and the Jeff Gordon.
 
