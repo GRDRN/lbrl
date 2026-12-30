@@ -847,7 +847,7 @@
     [...new Set((ARCH || []).map(x => x.season))].forEach(sn => SER.forEach(s => { const rows = ARCH.filter(x => x.season === sn && x.series === s.key); if (rows.length) podium(sn, s.key, rows[0].then, rows); }));
     const cur = (String(L.season).match(/\d+/) || [''])[0];
     if (!(ARCH || []).some(x => x.season === cur)) SER.filter(s => seriesDone(s.key)).forEach(s => podium(cur, s.key, s.name, rowsFor(s.key).filter(r => r.pos && r.pos <= 3).map(r => ({ driver: r.driver, pos: r.pos, pts: s.chase && r.chase ? r.chasePts : r.pts }))));
-    (HISTORY || []).forEach(x => get(x.driver).items.push({ kind: 'award', season: x.season, series: ser(x.series) ? ser(x.series).key : '', label: x.award, note: x.notes || '' }));
+    (HISTORY || []).filter(x => !TM[x.driver]).forEach(x => get(x.driver).items.push({ kind: 'award', season: x.season, series: ser(x.series) ? ser(x.series).key : '', label: x.award, note: x.notes || '' }));
     const sNum = (String(L.season).match(/\d+/) || [''])[0];
     ((COTW && COTW.winners) || []).forEach(p => p.winners.forEach(x => get(x.driver || x.discord).items.push({ kind: 'cotw', season: sNum, series: '', label: 'Car of the Week', note: 'Week of ' + cwDate(p.week) + ' · ' + cwPl(x.votes, 'like') })));
     D.RES.filter(r => r.finish === 1).forEach(r => { const w = get(r.driver).wins; w[r.series] = (w[r.series] || 0) + 1; });
