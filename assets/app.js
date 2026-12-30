@@ -11,7 +11,10 @@
   const ordinal = n => n + (['th', 'st', 'nd', 'rd'][((n % 100) - 20) % 10] || ['th', 'st', 'nd', 'rd'][n % 100] || 'th');
   const slug = s => String(s || '').toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null, NUMS = [], COTW = null;
+  let D = null, SOURCE = 'live', ARTICLES = [], HISTORY = null, ARCH = null, LAST_SYNC = null, BIOS = null, CARS = {}, ROOKIES = null, S3 = null, DRAFT = null, NUMS = [], COTW = null, S3S = null;
+  // Season switch (Home + Schedule). Season 3 is the default; the choice is remembered on this device.
+  let SZN = (() => { try { return localStorage.getItem('lbrlSzn') || '3'; } catch (e) { return '3'; } })();
+  window.lbrlSzn = v => { SZN = v; try { localStorage.setItem('lbrlSzn', v); } catch (e) {} route(true); };
 
   /* ---------- data ---------- */
   function parseCSV(txt) {
@@ -235,6 +238,7 @@
 
   /* ---------- pages ---------- */
   function home() {
+    if (SZN === '3') return homeS3();
     const a = ARTICLES[0];
     const leaders = SER.map(s => {
       const r = rowsFor(s.key), top = r[0], two = r[1];
@@ -279,7 +283,7 @@
     }).join('');
 
     const more = ARTICLES.slice(1, 4);
-    return hero + cotwBlock() +
+    return seasonBar() + hero + cotwBlock() +
       `<h2 class=sec>Latest checkered flags <a href="#/schedule">Schedule ›</a></h2><div class=wins4>${wins}</div>
        <h2 class=sec>Standings <a href="#/standings">All ›</a></h2><div class=mini4>${minis}</div>
        <h2 class=sec>Team battle <a href="#/teams">Teams ›</a></h2><div class=battle>${battle}</div>
@@ -344,10 +348,51 @@
       <div><div class=tr>${esc(r.track)}</div><div class=who>${r.done ? `🏆 <b>${esc(r.winner || 'Winner not recorded')}</b> · Pole ${esc(r.pole || '–')} · Fast lap ${esc(r.fl || '–')}` : `${esc(r.date || s.night)} · ${esc(L.raceTime)}`}${r.notes ? ' · ' + esc(r.notes) : ''}</div></div>
       <div class=st8>${/chase/i.test(r.phase) ? '<span class="pill in">Chase</span> ' : ''}${r.done ? (fullResults(r.race) ? '<span class=pill>Full results</span>' : '<span class=pill>Final</span>') : '<span class=pill>Upcoming</span>'}</div></a>`;
   }
+  /* ---------- Season 3 (schedules from Hunter, data/s3-schedule.json) ---------- */
+  const s3Races = k => ((S3S && S3S.races) || []).filter(r => r.series === k).sort((a, b) => a.week - b.week);
+  const dayStr = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+  const todayIso = () => { const d = new Date(Date.now() - 5 * 3600e3); return d.toISOString().slice(0, 10); }; // US Eastern-ish: a race stays "next" through its night
+  const s3Next = k => s3Races(k).find(r => r.date >= todayIso());
+  const seasonBar = () => `<div class=szbar role=tablist aria-label="Season"><span class=szl>Season</span>${['2', '3'].map(v => `<button type=button class="${SZN === v ? 'on' : ''}" onclick="lbrlSzn('${v}')">Season ${v}</button>`).join('')}</div>`;
+  function s3Row(r) {
+    const s = ser(r.series), chase = s.chase && r.week >= 11;
+    return `<div class="rr up${chase ? ' chase' : ''}"><div class=wk><small>Week</small>${r.week}</div>
+      <div><div class=tr>${esc(r.track)}</div><div class=who>${r.name ? `<b>${esc(r.name)}</b> · ` : ''}${esc(dayStr(r.date))} · ${esc((S3S && S3S.time) || L.qualTime)}</div></div>
+      <div class=st8>${chase ? '<span class="pill in">Chase</span> ' : ''}<span class=pill>Upcoming</span></div></div>`;
+  }
+  function scheduleS3(arg) {
+    const s = ser(arg) || SER[0], list = s3Races(s.key);
+    const night = list[0] ? new Date(list[0].date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long' }) : s.night;
+    return seasonBar() + head(`Season 3 · ${esc(s.name)}`, 'Schedule', list.length ? `${esc(s.name)} races <b>${esc(night)} nights</b> at ${esc((S3S && S3S.time) || L.qualTime)}. Weeks 1-10 are the regular season${s.chase ? ', weeks 11-14 are the Chase' : ''}.${list.some(r => r.dateGuess) ? ' Dates are every ' + esc(night) + ' from week 1.' : ''}` : '') +
+      seriesTabs('schedule', s.key) + (list.length ? `<div class=rlist>${list.map(s3Row).join('')}</div>` : `<div class=empty>The Season 3 ${esc(s.name)} schedule is coming soon.</div>`);
+  }
+  function homeS3() {
+    const start = (S3S && S3S.start) || '2027-01-04', days = Math.round((Date.parse(start) - Date.parse(todayIso())) / 864e5);
+    const live = days <= 0;
+    const next = SER.map(s => {
+      const n = s3Next(s.key);
+      if (!n) return `<a class=nx style="--sc:${s.color}" href="#/schedule/${s.slug}">${chip(s.key)}<div class=tr>${s3Races(s.key).length ? 'Season complete' : 'Schedule coming soon'}</div></a>`;
+      return `<a class=nx style="--sc:${s.color}" href="#/schedule/${s.slug}">${chip(s.key)} <span class=pill${s.chase && n.week >= 11 ? ' in' : ''}>${s.chase && n.week >= 11 ? 'Chase · ' : ''}Week ${n.week}</span>
+        <div class=tr>${esc(n.track)}</div>${n.name ? `<div class=w><b>${esc(n.name)}</b></div>` : ''}<div class=w>${esc(dayStr(n.date))} · ${esc((S3S && S3S.time) || L.qualTime)}</div></a>`;
+    }).join('');
+    const firsts = SER.map(s => { const r = s3Races(s.key)[0]; return r ? `<div class=s3f>${chip(s.key)}<div><b>${esc(r.track)}</b><small>${esc(dayStr(r.date))}${r.name ? ' · ' + esc(r.name) : ''}</small></div></div>` : `<div class=s3f>${chip(s.key)}<div><b>Schedule coming soon</b></div></div>`; }).join('');
+    const more = ARTICLES.slice(0, 3);
+    return seasonBar() + `<section class="hero s3hero"><div class=main><div class=txt>
+        <div class=eyebrow>Season 3</div><h2>${live ? 'Season 3 is on' : days === 1 ? 'Season 3 starts tomorrow' : `Season 3 starts in ${days} days`}</h2>
+        <p>Six new teams, four series, fourteen weeks each. The green flag drops ${esc(dayStr(start))} with the Truck Series at ${esc((S3S && S3S.time) || L.qualTime)}.</p>
+        <a class=more href="#/teams"><span>Meet the teams ›</span></a></div></div>
+      <div class=side><h3>Week 1</h3>${firsts}</div></section>` +
+      `<h2 class=sec>Up next <a href="#/schedule">Schedules ›</a></h2><div class=next4>${next}</div>
+       <h2 class=sec>Season 3 teams <a href="#/power/s3-teams">Power rankings ›</a></h2>${hqCards()}
+       ${more.length ? `<h2 class=sec>From the garage <a href="#/news">News ›</a></h2><div class=news3>${more.map(newsCard).join('')}</div>` : ''}
+       <p class=note>Looking for Season 2 champions and final standings? Tap <b>Season 2</b> at the top.</p>`;
+  }
+
   function schedule(arg) {
+    if (SZN === '3') return scheduleS3(arg);
     const s = ser(arg) || SER[0];
     const list = D.SCH.filter(r => r.series === s.key);
-    return head(`${esc(L.season)} · ${esc(s.name)}`, 'Schedule & Results', `${esc(s.name)} races <b>${esc(s.night)} nights</b>. Qualifying ${esc(L.qualTime)}, green flag ${esc(L.raceTime)}. Weeks 1-10 are the regular season${s.chase ? ', weeks 11-14 are the Chase' : ''}. Tap a race for its results.`) +
+    return seasonBar() + head(`${esc(L.season)} · ${esc(s.name)}`, 'Schedule & Results', `${esc(s.name)} races <b>${esc(s.night)} nights</b>. Qualifying ${esc(L.qualTime)}, green flag ${esc(L.raceTime)}. Weeks 1-10 are the regular season${s.chase ? ', weeks 11-14 are the Chase' : ''}. Tap a race for its results.`) +
       seriesTabs('schedule', s.key) + `<div class=rlist>${list.map(raceRow).join('')}</div>`;
   }
 
@@ -854,8 +899,8 @@
   }
   async function init() {
     const getJ = f => fetch(f + '?_=' + Date.now(), { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-    const [d, , bios, cars, rk, s3, nums, cotw] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json'), getJ('data/number-art.json'), getJ('data/cotw.json')]);
-    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; NUMS = Array.isArray(nums) ? nums : []; COTW = cotw; DRAFT = await loadDraft();
+    const [d, , bios, cars, rk, s3, nums, cotw, s3s] = await Promise.all([load(), loadArticles(), getJ('data/driver-bios.json'), getJ('data/driver-cars.json'), getJ('data/rookies.json'), getJ('data/season3-teams.json'), getJ('data/number-art.json'), getJ('data/cotw.json'), getJ('data/s3-schedule.json')]);
+    BIOS = bios; CARS = cars || {}; ROOKIES = rk; S3 = s3; NUMS = Array.isArray(nums) ? nums : []; COTW = cotw; S3S = s3s; DRAFT = await loadDraft();
     D = d; status(); ticker();
     window.addEventListener('hashchange', () => route());
     await route();

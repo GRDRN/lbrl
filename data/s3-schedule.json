@@ -1,0 +1,316 @@
+{
+ "season": "Season 3",
+ "start": "2027-01-04",
+ "time": "7:55 PM ET",
+ "source": "Hunter in admin-bot, 30 Dec 2026",
+ "races": [
+  {
+   "series": "Trucks",
+   "week": 1,
+   "date": "2027-01-04",
+   "track": "Charlotte Motor Speedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 2,
+   "date": "2027-01-11",
+   "track": "EchoPark Speedway (Atlanta)",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 3,
+   "date": "2027-01-18",
+   "track": "Rockingham Speedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 4,
+   "date": "2027-01-25",
+   "track": "Streets of St. Petersburg",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 5,
+   "date": "2027-02-01",
+   "track": "Pocono Raceway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 6,
+   "date": "2027-02-08",
+   "track": "Nashville Superspeedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 7,
+   "date": "2027-02-15",
+   "track": "Daytona International Speedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 8,
+   "date": "2027-02-22",
+   "track": "Bristol Motor Speedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 9,
+   "date": "2027-03-01",
+   "track": "Michigan International Speedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 10,
+   "date": "2027-03-08",
+   "track": "Martinsville Speedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 11,
+   "date": "2027-03-15",
+   "track": "Talladega Superspeedway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 12,
+   "date": "2027-03-22",
+   "track": "Watkins Glen International",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 13,
+   "date": "2027-03-29",
+   "track": "Phoenix Raceway",
+   "name": ""
+  },
+  {
+   "series": "Trucks",
+   "week": 14,
+   "date": "2027-04-05",
+   "track": "Dover International Speedway",
+   "name": ""
+  },
+  {
+   "series": "ARCA",
+   "week": 1,
+   "date": "2027-01-07",
+   "track": "Daytona International Speedway",
+   "name": "The Medevac Frequent Flyer 400"
+  },
+  {
+   "series": "ARCA",
+   "week": 2,
+   "date": "2027-01-14",
+   "track": "Martinsville Speedway",
+   "name": "The Blunt Force Trauma & Broken Ribs 500"
+  },
+  {
+   "series": "ARCA",
+   "week": 3,
+   "date": "2027-01-21",
+   "track": "Kansas Speedway",
+   "name": "The Casino Debt & Life Insurance 400"
+  },
+  {
+   "series": "ARCA",
+   "week": 4,
+   "date": "2027-01-28",
+   "track": "Lime Rock Park",
+   "name": "The Estate Settlement Tree-Impact 150"
+  },
+  {
+   "series": "ARCA",
+   "week": 5,
+   "date": "2027-02-04",
+   "track": "Talladega Superspeedway",
+   "name": "The 200 MPH Mass Casualty Classic"
+  },
+  {
+   "series": "ARCA",
+   "week": 6,
+   "date": "2027-02-11",
+   "track": "Dover Motor Speedway",
+   "name": "The Concrete Meat Grinder 400"
+  },
+  {
+   "series": "ARCA",
+   "week": 7,
+   "date": "2027-02-18",
+   "track": "Phoenix Raceway",
+   "name": "The Heatstroke & Desert Body-Bag 312"
+  },
+  {
+   "series": "ARCA",
+   "week": 8,
+   "date": "2027-02-25",
+   "track": "Rockingham Speedway",
+   "name": "The Ghost Track Organ Donor 400"
+  },
+  {
+   "series": "ARCA",
+   "week": 9,
+   "date": "2027-03-04",
+   "track": "Pocono Raceway",
+   "name": "The Lap 198 Mass-Destruction Pileup 500"
+  },
+  {
+   "series": "ARCA",
+   "week": 10,
+   "date": "2027-03-11",
+   "track": "Michigan International Speedway",
+   "name": "The 210 MPH Sudden Deceleration 400"
+  },
+  {
+   "series": "ARCA",
+   "week": 11,
+   "date": "2027-03-18",
+   "track": "North Wilkesboro Speedway",
+   "name": "The Last Rites & Ambulance Chaser 250"
+  },
+  {
+   "series": "ARCA",
+   "week": 12,
+   "date": "2027-03-25",
+   "track": "Chicagoland Speedway",
+   "name": "The Grand Theft & Total Loss 400"
+  },
+  {
+   "series": "ARCA",
+   "week": 13,
+   "date": "2027-04-01",
+   "track": "Watkins Glen International",
+   "name": "The Blue Guardrail Blunt-Trauma 355"
+  },
+  {
+   "series": "ARCA",
+   "week": 14,
+   "date": "2027-04-08",
+   "track": "Iowa Speedway",
+   "name": "The Cornfield Fertilizer & Roadside Remains 350"
+  },
+  {
+   "series": "O'Reilly",
+   "week": 1,
+   "date": "2027-01-08",
+   "track": "Las Vegas Motor Speedway",
+   "name": "The Vegas Despair",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 2,
+   "date": "2027-01-15",
+   "track": "Charlotte Motor Speedway",
+   "name": "Charlotte Last Stand",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 3,
+   "date": "2027-01-22",
+   "track": "Watkins Glen International",
+   "name": "Glenn’s Mid-Life Crisis",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 4,
+   "date": "2027-01-29",
+   "track": "Iowa Speedway",
+   "name": "Iowa in a Hurry",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 5,
+   "date": "2027-02-05",
+   "track": "Daytona International Speedway",
+   "name": "Daytona Drive-By",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 6,
+   "date": "2027-02-12",
+   "track": "World Wide Technology Raceway",
+   "name": "WWT Wreckfest",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 7,
+   "date": "2027-02-19",
+   "track": "Texas Motor Speedway",
+   "name": "Texas Two-Step",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 8,
+   "date": "2027-02-26",
+   "track": "Indianapolis Motor Speedway",
+   "name": "Brickyard Blues",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 9,
+   "date": "2027-03-05",
+   "track": "Dover Motor Speedway",
+   "name": "Dover’s Last Breath",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 10,
+   "date": "2027-03-12",
+   "track": "Pocono Raceway",
+   "name": "Pocono Panic",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 11,
+   "date": "2027-03-19",
+   "track": "Nashville Superspeedway",
+   "name": "Music City Massacre",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 12,
+   "date": "2027-03-26",
+   "track": "Phoenix Raceway",
+   "name": "Phoenix & Chill",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 13,
+   "date": "2027-04-02",
+   "track": "Martinsville Speedway",
+   "name": "Martinsville Mayhem",
+   "dateGuess": true
+  },
+  {
+   "series": "O'Reilly",
+   "week": 14,
+   "date": "2027-04-09",
+   "track": "Homestead-Miami Speedway",
+   "name": "Homestead Hangover",
+   "dateGuess": true
+  }
+ ]
+}
