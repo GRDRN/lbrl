@@ -447,3 +447,35 @@ body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inse
 .s3f b{display:block;color:#fff;font-weight:700}
 .s3f small{display:block;color:#9aa3b2;font-size:12.5px;margin-top:2px}
 @media(max-width:900px){.s3hero .main{min-height:240px}}
+
+/* record book */
+.recs .stat em{display:block;font:800 italic 16px/1.15 var(--H);margin-top:6px;overflow-wrap:anywhere}
+.recs a,.rec em a,.recone a,.rectrk a{color:#fff;font-weight:700}
+.rec{padding:14px 16px;min-width:0}
+.rec h3{font:900 italic 20px/1.1 var(--H);text-transform:uppercase;color:#fff;margin:0 0 8px}
+.rrow{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.rrow i{font:800 15px var(--H);color:var(--mut)}
+.rrow b{font:900 italic 22px/1 var(--H);color:#fff}
+.rrow.top b{font-size:34px;color:var(--gold)}
+.rec .note{margin:8px 0 0}
+.rl{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-top:1px solid var(--line)}
+.rl span{font:700 11.5px var(--H);letter-spacing:1px;text-transform:uppercase;color:var(--mut)}
+.rl em{font-style:normal;font-size:13.5px;color:var(--mut);overflow-wrap:anywhere}
+.rl b{font:900 italic 20px/1 var(--H);color:#fff}
+.rectrk td div{padding:2px 0}
+.rectrk .trk{white-space:normal;min-width:120px}
+@media(max-width:700px){
+.recone thead,.rectrk thead{display:none}
+.recone tbody,.rectrk tbody{display:block}
+.recone tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 14px;border-top:1px solid var(--line)}
+.recone td,.rectrk td{display:block;border:0;padding:0;white-space:normal;text-align:left;position:static;background:none}
+.recone td:nth-child(1){grid-column:1/-1;color:var(--mut)}
+.recone td:nth-child(2){grid-column:2;grid-row:2/4;align-self:center;font-size:26px;color:var(--gold)}
+.recone td:nth-child(3){grid-column:1;grid-row:2;font-size:16px}
+.recone td:nth-child(4){grid-column:1;grid-row:3;font-size:13px;color:var(--mut)}
+.rectrk tr{display:block;padding:12px 14px;border-top:1px solid var(--line)}
+.rectrk .trk{font-size:16px;margin-bottom:4px}
+.rectrk td:nth-child(3):not(:has(div)){display:none}
+.rectrk td:nth-child(3){margin-top:6px}
+.rectrk td:nth-child(3):before{content:"Best qualifying lap";font:700 11px var(--H);letter-spacing:1.2px;text-transform:uppercase;color:var(--mut)}
+}
