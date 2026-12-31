@@ -15,6 +15,9 @@ window.LEAGUE = {
   history: { sheet: "", gid: 8 },
   // "LBRL Archive" sheet: past seasons. Standings tab (one row per finishing spot) and Awards tab.
   archive: { sheet: "https://docs.google.com/spreadsheets/d/1JujJ3f2Yn-Z-QNCdFZRNrY50u5O4gnkXtagbNga3Bns/edit", standings: 1, awards: 3 },
+  // Finished seasons kept in the Record Book after the site moves to a new season's sheet, for example
+  // { season: "Season 2", file: "data/season2.json" } (same format as data/fallback.json).
+  pastSeasons: [],
   raceTime: "8:00 PM ET",
   qualTime: "7:55 PM ET"
 };
